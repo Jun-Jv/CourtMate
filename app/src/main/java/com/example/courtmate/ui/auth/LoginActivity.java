@@ -1,4 +1,4 @@
-package com.example.courtmate;
+package com.example.courtmate.ui.auth;
 
 import android.content.Intent;
 import android.os.Bundle;
@@ -20,6 +20,9 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 
+import com.example.courtmate.ui.home.MainActivity;
+import com.example.courtmate.R;
+import com.example.courtmate.utils.LocaleHelper;
 import com.facebook.CallbackManager;
 import com.facebook.FacebookCallback;
 import com.facebook.FacebookException;
