@@ -15,7 +15,7 @@
 
         <!-- Màn hình khởi chạy đầu tiên -->
         <activity
-            android:name=".LoginActivity"
+            android:name=".ui.auth.LoginActivity"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -25,12 +25,12 @@
 
         <!-- Màn hình chính sau khi đăng nhập -->
         <activity
-            android:name=".MainActivity"
+            android:name=".ui.home.MainActivity"
             android:exported="false" />
 
         <!-- Màn hình tìm đường đến sân -->
         <activity
-            android:name=".PathfindingActivity"
+            android:name=".ui.pathfinding.PathfindingActivity"
             android:exported="false" />
 
         <!-- Cấu hình Facebook SDK -->

@@ -1,4 +1,4 @@
-package com.example.courtmate;
+package com.example.courtmate.ui.home;
 
 import android.content.Context;
 import android.content.Intent;
@@ -18,6 +18,10 @@ import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.exceptions.ClearCredentialException;
 
+import com.example.courtmate.ui.pathfinding.PathfindingActivity;
+import com.example.courtmate.R;
+import com.example.courtmate.ui.auth.LoginActivity;
+import com.example.courtmate.utils.LocaleHelper;
 import com.facebook.login.LoginManager;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;

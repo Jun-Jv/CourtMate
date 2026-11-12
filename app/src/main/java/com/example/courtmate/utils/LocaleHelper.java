@@ -1,4 +1,4 @@
-package com.example.courtmate;
+package com.example.courtmate.utils;
 
 import android.content.Context;
 import android.content.SharedPreferences;
