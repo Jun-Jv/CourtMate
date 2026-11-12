@@ -1,3 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">CourtMate</string>
+    <string name="app_name" translatable="false">CourtMate</string>
+
+    <!-- Google & Facebook Config -->
+    <string name="default_web_client_id" translatable="false">460672310357-o0dcpovjpb86npsq4au6dl8afi8qn49l.apps.googleusercontent.com</string>
+    <string name="facebook_app_id" translatable="false">4468997356692310</string>
+    <string name="fb_login_protocol_scheme" translatable="false">fb4468997356692310</string>
+    <string name="facebook_client_token" translatable="false">4b21bf0f03d54789057ccdf2def4503c</string>
+
+    <!-- UI Texts -->
+    <string name="login_subtitle">Find courts &amp; play together</string>
+    <string name="btn_login_gg">Continue with Google</string>
+    <string name="btn_login_fb">Continue with Facebook</string>
+    <string name="text_or">OR</string>
+    <string name="btn_change_lang">English</string>
+    <string name="title_home">Welcome to CourtMate</string>
+    <string name="btn_find_court">Find Route to Court</string>
+    <string name="btn_logout">Logout</string>
+    <string name="error_auth_failed">Authentication failed. Please try again.</string>
+    <string name="msg_login_cancelled">Login cancelled.</string>
 </resources>

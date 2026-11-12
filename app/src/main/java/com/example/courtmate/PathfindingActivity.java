@@ -21,7 +21,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.Locale;
 
-public class PathfindingActivity extends AppCompatActivity {
+public class PathfindingActivity extends MainActivity {
 
     private TextView txtResult;
     private Button btnFindRoute;

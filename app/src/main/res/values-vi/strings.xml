@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_subtitle">Tìm sân thể thao &amp; kết nối đồng đội</string>
+    <string name="btn_login_gg">Tiếp tục với Google</string>
+    <string name="btn_login_fb">Tiếp tục với Facebook</string>
+    <string name="text_or">HOẶC</string>
+    <string name="btn_change_lang">Tiếng Việt</string>
+    <string name="title_home">Chào mừng đến với CourtMate</string>
+    <string name="btn_find_court">Tìm đường đến sân</string>
+    <string name="btn_logout">Đăng xuất</string>
+    <string name="error_auth_failed">Xác thực thất bại. Vui lòng thử lại.</string>
+    <string name="msg_login_cancelled">Đã hủy đăng nhập.</string>
+</resources>
