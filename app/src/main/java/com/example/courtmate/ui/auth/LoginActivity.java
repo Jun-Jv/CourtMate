@@ -20,8 +20,9 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 
-import com.example.courtmate.ui.home.MainActivity;
 import com.example.courtmate.R;
+import com.example.courtmate.ui.base.BaseActivity;
+import com.example.courtmate.ui.main.MainActivity;
 import com.example.courtmate.utils.LocaleHelper;
 import com.facebook.CallbackManager;
 import com.facebook.FacebookCallback;
@@ -39,7 +40,7 @@ import com.google.firebase.auth.GoogleAuthProvider;
 import java.util.Arrays;
 import java.util.concurrent.Executors;
 
-public class LoginActivity extends MainActivity {
+public class LoginActivity extends BaseActivity {
     private FirebaseAuth mAuth;
     private CredentialManager credentialManager;
     private CallbackManager callbackManager;
