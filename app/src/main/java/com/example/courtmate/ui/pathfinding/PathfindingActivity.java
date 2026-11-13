@@ -8,7 +8,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import com.example.courtmate.R;
-import com.example.courtmate.ui.home.MainActivity;
+import com.example.courtmate.ui.base.BaseActivity;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -22,7 +22,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.util.Locale;
 
-public class PathfindingActivity extends MainActivity {
+public class PathfindingActivity extends BaseActivity {
 
     private TextView txtResult;
     private Button btnFindRoute;

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Widget.CourtMate.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="materialThemeOverlay">@style/ThemeOverlay.CourtMate.BottomNav</item>
+    </style>
+
+    <style name="ThemeOverlay.CourtMate.BottomNav" parent="">
+        <!-- Viên thuốc của tab đang chọn và màu icon trên nó -->
+        <item name="colorSecondaryContainer">#087F5B</item>
+        <item name="colorOnSecondaryContainer">#FFFFFF</item>
+        <!-- Icon của tab chưa chọn -->
+        <item name="colorOnSurfaceVariant">#5F6B66</item>
+    </style>
+</resources>
