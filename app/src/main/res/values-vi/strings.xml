@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Auth & Home UI Texts -->
+    <string name="login_subtitle">Tìm sân thể thao &amp; kết nối đồng đội</string>
+    <string name="btn_login_gg">Tiếp tục với Google</string>
+    <string name="btn_login_fb">Tiếp tục với Facebook</string>
+    <string name="text_or">HOẶC</string>
+    <string name="btn_change_lang">Tiếng Việt</string>
+    <string name="title_home">Chào mừng đến với CourtMate</string>
+    <string name="btn_find_court">Tìm đường đến sân</string>
+    <string name="btn_logout">Đăng xuất</string>
+    <string name="error_auth_failed">Xác thực thất bại. Vui lòng thử lại.</string>
+    <string name="msg_login_cancelled">Đã hủy đăng nhập.</string>
+
+    <!-- Play Fragment & Tabs -->
+    <string name="tab_find_matches">Tìm Kèo</string>
+    <string name="tab_clubs_courts">CLB &amp; Sân</string>
+    <string name="search_hint">Tìm tên CLB, sân bãi...</string>
+
+    <!-- Filters & Sorting -->
+    <string name="filter_title">Lọc &amp; Sắp xếp</string>
+    <string name="filter_sport">Môn thể thao</string>
+    <string name="filter_all">Tất cả</string>
+    <string name="filter_football">Bóng đá</string>
+    <string name="filter_badminton">Cầu lông</string>
+    <string name="filter_volleyball">Bóng chuyền</string>
+
+    <string name="sort_by">Sắp xếp theo</string>
+    <string name="sort_distance_nearest">Khoảng cách: Gần nhất</string>
+    <string name="sort_price_low">Giá: Thấp đến Cao</string>
+    <string name="sort_price_high">Giá: Cao xuống Thấp</string>
+    <string name="btn_apply">Áp dụng</string>
+
+    <!-- Dates (For Grouping) -->
+    <string name="date_today">Hôm nay</string>
+    <string name="date_tomorrow">Ngày mai</string>
+
+    <!-- Empty State -->
+    <string name="empty_no_results">Không tìm thấy kết quả nào phù hợp.</string>
+
+    <!-- Filter: Skill Level & Date -->
+    <string name="filter_skill_level">Trình độ</string>
+    <string name="filter_level_any">Mọi trình độ</string>
+    <string name="filter_level_beginner">Người mới</string>
+    <string name="filter_level_intermediate">Trung bình</string>
+    <string name="filter_level_advanced">Bán chuyên</string>
+
+    <string name="filter_time">Thời gian</string>
+    <string name="date_any">Bất kỳ</string>
+    <string name="date_this_weekend">Cuối tuần này</string>
+</resources>

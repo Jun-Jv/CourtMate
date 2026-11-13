@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <color name="cm_green_dark">#0B6B4B</color>
+    <color name="cm_green">#087F5B</color>
+    <color name="cm_blob">#2E9E6F</color>
+    <color name="cm_pill_bg">#DDF2E6</color>
+    <color name="cm_bg_top">#F7FAF8</color>
+    <color name="cm_bg_bottom">#DDF2E6</color>
+    <color name="cm_text_sub">#5F6B66</color>
+    <color name="cm_facebook">#1877F2</color>
+</resources>

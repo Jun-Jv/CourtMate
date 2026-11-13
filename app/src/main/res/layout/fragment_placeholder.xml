@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F3F7F5"
+    android:orientation="vertical">
+
+    <!-- Header: Search & Filter -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        android:elevation="4dp"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <!-- Thanh tìm kiếm -->
+        <EditText
+            android:id="@+id/edtSearch"
+            android:layout_width="0dp"
+            android:layout_height="48dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_lang_pill"
+            android:drawableStart="@drawable/ic_nav_search"
+            android:drawablePadding="8dp"
+            android:hint="@string/search_hint"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:singleLine="true"
+            android:textColor="#222222"
+            android:textColorHint="#888888"
+            android:textSize="14sp" />
+
+        <!-- Nút Lọc (Filter) -->
+        <ImageButton
+            android:id="@+id/btnFilter"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:background="@drawable/bg_lang_pill"
+            android:src="@drawable/ic_nav_courts"
+            app:tint="#087F5B" />
+    </LinearLayout>
+
+    <!-- TabLayout (Chuyển đổi 2 Tab) -->
+    <com.google.android.material.tabs.TabLayout
+        android:id="@+id/tabLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@android:color/white"
+        app:tabIndicatorColor="#087F5B"
+        app:tabSelectedTextColor="#087F5B"
+        app:tabTextColor="#5F6B66"
+        app:tabTextAppearance="@style/TextAppearance.AppCompat.Medium" />
+
+    <!-- ViewPager2 (Chứa 2 màn hình danh sách) -->
+    <androidx.viewpager2.widget.ViewPager2
+        android:id="@+id/viewPager"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
+</LinearLayout>
