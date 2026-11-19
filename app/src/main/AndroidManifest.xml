@@ -29,7 +29,20 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.play.ClubDetailActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.pathfinding.PathfindingActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.play.MatchDetailActivity"
+            android:exported="false" />
+
+        <!-- MỚI: phòng chat nhóm của CLB/sân -->
+        <activity
+            android:name=".ui.chat.ChatRoomActivity"
             android:exported="false" />
 
         <meta-data
@@ -50,6 +63,10 @@
             android:name="com.facebook.FacebookActivity"
             android:configChanges="keyboard|keyboardHidden|screenLayout|screenSize|orientation"
             android:label="@string/app_name" />
+
+        <activity
+            android:name=".ui.play.MatchDetailActivity"
+            android:exported="false" />
         <activity
             android:name="com.facebook.CustomTabActivity"
             android:exported="true">
