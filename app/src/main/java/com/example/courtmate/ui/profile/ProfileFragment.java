@@ -1,5 +1,6 @@
 package com.example.courtmate.ui.profile;
 
+import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
 import android.view.View;
@@ -16,6 +17,7 @@ import androidx.fragment.app.Fragment;
 
 import com.example.courtmate.R;
 import com.example.courtmate.ui.auth.SessionManager;
+import com.example.courtmate.ui.settings.SettingsActivity;
 import com.example.courtmate.utils.LocaleHelper;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FacebookAuthProvider;
@@ -36,9 +38,9 @@ public class ProfileFragment extends Fragment {
         bindHeader(view);
         bindStats(view);
         bindMenu(view);
+        bindAvatarEdit(view);
     }
 
-    // ------------------------------------------------------------ header
 
     private void bindHeader(View root) {
         TextView tvName = root.findViewById(R.id.tvName);
@@ -64,18 +66,18 @@ public class ProfileFragment extends Fragment {
         for (UserInfo info : user.getProviderData()) {
             String id = info.getProviderId();
             if (GoogleAuthProvider.PROVIDER_ID.equals(id)) return R.string.profile_signed_in_google;
-            if (FacebookAuthProvider.PROVIDER_ID.equals(id)) return R.string.profile_signed_in_facebook;
+            if (FacebookAuthProvider.PROVIDER_ID.equals(id))
+                return R.string.profile_signed_in_facebook;
         }
         return 0;
     }
 
-    // ------------------------------------------------------------ stats
 
     private void bindStats(View root) {
         // Dữ liệu mẫu. Sau này lấy từ Room / web service.
-        bindStat(root.findViewById(R.id.statMatches), "12", R.string.profile_stat_matches);
-        bindStat(root.findViewById(R.id.statClubs), "3", R.string.profile_stat_clubs);
-        bindStat(root.findViewById(R.id.statRating), "4.9", R.string.profile_stat_rating);
+        bindStat(root.findViewById(R.id.statMatches), "0", R.string.profile_stat_matches);
+        bindStat(root.findViewById(R.id.statClubs), "0", R.string.profile_stat_clubs);
+        bindStat(root.findViewById(R.id.statRating), "0", R.string.profile_stat_rating);
     }
 
     private void bindStat(View stat, String value, @StringRes int label) {
@@ -83,14 +85,13 @@ public class ProfileFragment extends Fragment {
         ((TextView) stat.findViewById(R.id.tvStatLabel)).setText(label);
     }
 
-    // ------------------------------------------------------------ menu
 
-    /** Thêm mục mới: thêm một <include> trong layout và một dòng bindRow ở đây. */
     private void bindMenu(View root) {
         bindRow(root.findViewById(R.id.rowBookings), R.drawable.ic_profile_bookings,
                 R.string.profile_my_bookings, false, v -> comingSoon());
-        bindRow(root.findViewById(R.id.rowLanguage), R.drawable.ic_globe,
-                R.string.profile_language, false, v -> showLanguageDialog());
+        bindRow(root.findViewById(R.id.rowLanguage), R.drawable.ic_profile_settings,
+                R.string.profile_settings, false,
+                v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
         bindRow(root.findViewById(R.id.rowNotifications), R.drawable.ic_profile_notifications,
                 R.string.profile_notifications, false, v -> comingSoon());
         bindRow(root.findViewById(R.id.rowHelp), R.drawable.ic_profile_help,
@@ -137,5 +138,28 @@ public class ProfileFragment extends Fragment {
                     }
                 })
                 .show();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        View root = getView();
+        if (root != null) applyStoredName(root);
+    }
+
+    private void applyStoredName(View root) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String fallback = "";
+        if (user != null) {
+            String name = user.getDisplayName();
+            fallback = (name != null && !name.isEmpty()) ? name : String.valueOf(user.getEmail());
+        }
+        ((TextView) root.findViewById(R.id.tvName))
+                .setText(ProfileStore.getFullName(requireContext(), fallback));
+    }
+
+    private void bindAvatarEdit(View root) {
+        root.findViewById(R.id.avatarContainer).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), EditProfileActivity.class)));
     }
 }

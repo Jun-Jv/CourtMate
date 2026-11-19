@@ -13,10 +13,9 @@ import androidx.navigation.fragment.NavHostFragment;
 import androidx.navigation.ui.NavigationUI;
 
 import com.example.courtmate.R;
-import com.example.courtmate.ui.base.BaseActivity;
+    import com.example.courtmate.ui.base.BaseActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-/** Khung chứa các tab: chỉ lo NavHost và thanh điều hướng, không chứa logic nghiệp vụ. */
 public class MainActivity extends BaseActivity {
 
     @Override
@@ -26,7 +25,6 @@ public class MainActivity extends BaseActivity {
         setContentView(R.layout.activity_main);
 
         View navCard = findViewById(R.id.nav_card);
-        // Lề đáy trong XML (16dp) là lề gốc, phía dưới cộng thêm chiều cao thanh cử chỉ
         int baseBottomMargin =
                 ((ViewGroup.MarginLayoutParams) navCard.getLayoutParams()).bottomMargin;
 
