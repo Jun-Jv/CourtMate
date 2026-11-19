@@ -9,9 +9,9 @@
     <string name="msg_login_cancelled">Đã hủy đăng nhập.</string>
 
     <!-- Play Fragment & Tabs -->
-    <string name="tab_find_matches">Tìm Kèo</string>
-    <string name="tab_clubs_courts">CLB &amp; Sân</string>
-    <string name="search_hint">Tìm tên CLB, sân bãi...</string>
+    <string name="tab_find_matches">Kèo</string>
+    <string name="tab_clubs_courts">Câu lạc bộ</string>
+    <string name="search_hint">Tìm kèo, câu lạc bộ,...</string>
 
     <!-- Filters & Sorting -->
     <string name="filter_title">Lọc &amp; Sắp xếp</string>

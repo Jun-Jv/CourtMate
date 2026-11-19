@@ -11,7 +11,6 @@
         android:orientation="vertical"
         android:padding="20dp">
 
-        <!-- Tiêu đề -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -38,6 +37,7 @@
             app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipSportAll"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -45,18 +45,28 @@
                 android:text="@string/filter_all" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipSportFootball"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_football" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipSportBadminton"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_badminton" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipSportPickleball"
+                style="@style/Widget.MaterialComponents.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Pickleball" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipSportVolleyball"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -80,6 +90,7 @@
             app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipTimeAny"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -87,18 +98,21 @@
                 android:text="@string/date_any" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipTimeToday"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/date_today" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipTimeTomorrow"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/date_tomorrow" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipTimeWeekend"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -122,6 +136,7 @@
             app:singleSelection="true">
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipSkillAny"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -129,25 +144,28 @@
                 android:text="@string/filter_level_any" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipSkillBeginner"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_level_beginner" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipSkillIntermediate"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_level_intermediate" />
 
             <com.google.android.material.chip.Chip
+                android:id="@+id/chipSkillAdvanced"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/filter_level_advanced" />
         </com.google.android.material.chip.ChipGroup>
 
-        <!-- 4. Sắp xếp theo (Giữ nguyên RadioGroup) -->
+        <!-- 4. Sắp xếp theo -->
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -182,7 +200,6 @@
                 android:text="@string/sort_price_high" />
         </RadioGroup>
 
-        <!-- Nút Áp dụng -->
         <Button
             android:id="@+id/btnApplyFilter"
             android:layout_width="match_parent"

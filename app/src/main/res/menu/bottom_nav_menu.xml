@@ -3,9 +3,9 @@
     <item android:id="@+id/homeFragment"
         android:icon="@drawable/ic_nav_home"
         android:title="@string/tab_home" />
-    <item android:id="@+id/courtsFragment"
-        android:icon="@drawable/ic_nav_courts"
-        android:title="@string/tab_courts" />
+    <item android:id="@+id/chatFragment"
+        android:icon="@drawable/ic_nav_chat"
+        android:title="@string/tab_chat" />
     <item android:id="@+id/playFragment"
         android:icon="@drawable/ic_nav_play"
         android:title="@string/tab_play" />
