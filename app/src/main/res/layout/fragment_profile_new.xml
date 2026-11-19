@@ -22,7 +22,6 @@
             android:textSize="26sp"
             android:textStyle="bold" />
 
-        <!-- Khối thông tin người dùng -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -40,15 +39,43 @@
                 android:orientation="vertical"
                 android:padding="24dp">
 
-                <ImageView
-                    android:id="@+id/ivAvatar"
+                <FrameLayout
+                    android:id="@+id/avatarContainer"
                     android:layout_width="88dp"
                     android:layout_height="88dp"
-                    android:background="@drawable/bg_profile_avatar"
-                    android:contentDescription="@null"
-                    android:padding="22dp"
-                    android:src="@drawable/ic_nav_profile"
-                    android:tint="@color/profile_green" />
+                    android:clickable="true"
+                    android:contentDescription="@string/edit_profile_title"
+                    android:focusable="true">
+
+                    <ImageView
+                        android:id="@+id/ivAvatar"
+                        android:layout_width="88dp"
+                        android:layout_height="88dp"
+                        android:background="@drawable/bg_profile_avatar"
+                        android:contentDescription="@null"
+                        android:padding="22dp"
+                        android:src="@drawable/ic_nav_profile"
+                        app:tint="@color/profile_green" />
+
+                    <com.google.android.material.card.MaterialCardView
+                        android:layout_width="28dp"
+                        android:layout_height="28dp"
+                        android:layout_gravity="bottom|end"
+                        app:cardBackgroundColor="@color/profile_green"
+                        app:cardCornerRadius="14dp"
+                        app:cardElevation="0dp"
+                        app:strokeColor="@color/profile_card_bg"
+                        app:strokeWidth="2dp">
+
+                        <ImageView
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_profile_edit"
+                            app:tint="#FFFFFF" />
+                    </com.google.android.material.card.MaterialCardView>
+                </FrameLayout>
 
                 <TextView
                     android:id="@+id/tvName"
@@ -71,7 +98,6 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
-        <!-- Hàng thống kê -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -102,7 +128,6 @@
                 android:layout_weight="1" />
         </LinearLayout>
 
-        <!-- Danh sách mục -->
         <include
             android:id="@+id/rowBookings"
             layout="@layout/item_profile_row"

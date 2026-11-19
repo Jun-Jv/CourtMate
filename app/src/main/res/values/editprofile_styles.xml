@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="ThemeOverlay.CourtMate.Green" parent="">
+        <item name="colorPrimary">@color/profile_green</item>
+        <item name="colorSurfaceContainerHigh">@color/profile_card_bg</item>
+    </style>
+</resources>

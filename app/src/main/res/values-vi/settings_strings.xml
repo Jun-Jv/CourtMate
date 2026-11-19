@@ -1,3 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="profile_settings">Cài đặt</string>
+    <string name="settings_title">Cài đặt</string>
+    <string name="settings_language">Ngôn ngữ</string>
+    <string name="settings_language_english">English</string>
+    <string name="settings_language_vietnamese">Tiếng Việt</string>
+    <string name="settings_appearance">Giao diện</string>
+    <string name="settings_appearance_light">Sáng</string>
+    <string name="settings_appearance_dark">Tối</string>
+    <string name="settings_appearance_system">Hệ thống</string>
+    <string name="settings_notifications">Thông báo</string>
+    <string name="settings_notif_match_reminders">Nhắc lịch trận</string>
+    <string name="settings_notif_new_courts">Sân mới gần tôi</string>
+    <string name="settings_notif_club_announcements">Thông báo từ CLB</string>
+    <string name="settings_version">CourtMate v%1$s</string>
+    <string name="action_back">Quay lại</string>
 </resources>

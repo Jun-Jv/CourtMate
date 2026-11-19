@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="profile_bg">#121816</color>
+    <color name="profile_card_bg">#1C2421</color>
+    <color name="profile_card_stroke">#2E3A36</color>
+    <color name="profile_text">#E8EEEB</color>
+    <color name="profile_text_secondary">#9AA7A2</color>
+    <color name="profile_green_soft">#1B3A2F</color>
+    <color name="profile_red">#FF6B6B</color>
+    <color name="profile_red_soft">#3B2323</color>
+</resources>
