@@ -9,6 +9,6 @@
         <item name="colorSecondaryContainer">#087F5B</item>
         <item name="colorOnSecondaryContainer">#FFFFFF</item>
         <!-- Icon của tab chưa chọn -->
-        <item name="colorOnSurfaceVariant">#5F6B66</item>
+        <item name="colorOnSurfaceVariant">@color/nav_icon_inactive</item>
     </style>
 </resources>

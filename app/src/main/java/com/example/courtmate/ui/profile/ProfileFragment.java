@@ -18,8 +18,6 @@ import androidx.fragment.app.Fragment;
 import com.example.courtmate.R;
 import com.example.courtmate.ui.auth.SessionManager;
 import com.example.courtmate.ui.settings.SettingsActivity;
-import com.example.courtmate.utils.LocaleHelper;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.firebase.auth.FacebookAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -43,15 +41,10 @@ public class ProfileFragment extends Fragment {
 
 
     private void bindHeader(View root) {
-        TextView tvName = root.findViewById(R.id.tvName);
         TextView tvProvider = root.findViewById(R.id.tvProvider);
 
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         if (user == null) return;
-
-        String name = user.getDisplayName();
-        if (name == null || name.isEmpty()) name = user.getEmail();
-        tvName.setText(name);
 
         int label = providerLabel(user);
         if (label != 0) {
@@ -121,23 +114,6 @@ public class ProfileFragment extends Fragment {
 
     private void comingSoon() {
         Toast.makeText(requireContext(), R.string.profile_coming_soon, Toast.LENGTH_SHORT).show();
-    }
-
-    private void showLanguageDialog() {
-        final String[] labels = {"English", "Tiếng Việt"};
-        final String[] codes = {"en", "vi"};
-        final int checked = "vi".equals(LocaleHelper.getLanguage(requireContext())) ? 1 : 0;
-
-        new MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.profile_language)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    if (which != checked) {
-                        LocaleHelper.setLanguage(requireContext(), codes[which]);
-                        requireActivity().recreate();
-                    }
-                })
-                .show();
     }
 
     @Override

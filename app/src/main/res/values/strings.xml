@@ -26,9 +26,6 @@
     <string name="filter_title">Filter &amp; Sort</string>
     <string name="filter_sport">Sport Type</string>
     <string name="filter_all">All</string>
-    <string name="filter_football">Football</string>
-    <string name="filter_badminton">Badminton</string>
-    <string name="filter_volleyball">Volleyball</string>
 
     <string name="sort_by">Sort By</string>
     <string name="sort_distance_nearest">Distance: Nearest first</string>

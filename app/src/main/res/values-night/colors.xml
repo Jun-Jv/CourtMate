@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cm_bg">#121816</color>
+    <color name="cm_bg_top">#121816</color>
+    <color name="cm_bg_bottom">#1C2421</color>
+    <color name="cm_card_bg">#1C2421</color>
+    <color name="cm_card_stroke">#2E3A36</color>
+    <color name="cm_header_bg">#1C2421</color>
+    <color name="cm_text_main">#E8EEEB</color>
+    <color name="cm_text_sub">#9AA7A2</color>
+    <color name="cm_pill_bg">#1B3A2F</color>
+</resources>

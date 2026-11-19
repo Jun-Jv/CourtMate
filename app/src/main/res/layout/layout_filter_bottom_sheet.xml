@@ -49,28 +49,28 @@
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/filter_football" />
+                android:text="@string/sport_football" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipSportBadminton"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/filter_badminton" />
+                android:text="@string/sport_badminton" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipSportPickleball"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Pickleball" />
+                android:text="@string/sport_pickleball" />
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/chipSportVolleyball"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/filter_volleyball" />
+                android:text="@string/sport_volleyball" />
         </com.google.android.material.chip.ChipGroup>
 
         <!-- 2. Thời gian -->

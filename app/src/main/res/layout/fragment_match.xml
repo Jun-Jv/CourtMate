@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F7F5">
+    android:background="@color/cm_bg">
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMatches"
@@ -21,7 +21,7 @@
         android:gravity="center"
         android:padding="24dp"
         android:text="@string/empty_no_results"
-        android:textColor="#5F6B66"
+        android:textColor="@color/cm_text_sub"
         android:textSize="15sp"
         android:visibility="gone" />
 

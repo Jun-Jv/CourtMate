@@ -12,16 +12,16 @@
         tools:layout="@layout/fragment_home" />
 
     <fragment
-        android:id="@+id/chatFragment"
-        android:name="com.example.courtmate.ui.chat.ChatListFragment"
-        android:label="@string/tab_chat"
-        tools:layout="@layout/fragment_chat_list" />
-
-    <fragment
         android:id="@+id/playFragment"
         android:name="com.example.courtmate.ui.play.PlayFragment"
         android:label="@string/tab_play"
         tools:layout="@layout/fragment_placeholder" />
+
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.example.courtmate.ui.chat.ChatListFragment"
+        android:label="@string/tab_chat"
+        tools:layout="@layout/fragment_chat_list" />
 
     <fragment
         android:id="@+id/profileFragment"

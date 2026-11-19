@@ -17,9 +17,6 @@
     <string name="filter_title">Lọc &amp; Sắp xếp</string>
     <string name="filter_sport">Môn thể thao</string>
     <string name="filter_all">Tất cả</string>
-    <string name="filter_football">Bóng đá</string>
-    <string name="filter_badminton">Cầu lông</string>
-    <string name="filter_volleyball">Bóng chuyền</string>
 
     <string name="sort_by">Sắp xếp theo</string>
     <string name="sort_distance_nearest">Khoảng cách: Gần nhất</string>

@@ -3,14 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F3F7F5"
+    android:background="@color/cm_bg"
     android:orientation="vertical">
 
     <!-- Header: Search & Filter -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/cm_header_bg"
         android:elevation="4dp"
         android:orientation="horizontal"
         android:padding="16dp">
@@ -28,8 +28,8 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp"
             android:singleLine="true"
-            android:textColor="#222222"
-            android:textColorHint="#888888"
+            android:textColor="@color/cm_text_main"
+            android:textColorHint="@color/cm_text_sub"
             android:textSize="14sp" />
 
         <!-- Nút Lọc (Filter) -->
@@ -48,10 +48,10 @@
         android:id="@+id/tabLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@android:color/white"
+        android:background="@color/cm_header_bg"
         app:tabIndicatorColor="#087F5B"
         app:tabSelectedTextColor="#087F5B"
-        app:tabTextColor="#5F6B66"
+        app:tabTextColor="@color/cm_text_sub"
         app:tabTextAppearance="@style/TextAppearance.AppCompat.Medium" />
 
     <!-- ViewPager2 (Chứa 2 màn hình danh sách) -->
