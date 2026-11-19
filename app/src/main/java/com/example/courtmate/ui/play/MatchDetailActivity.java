@@ -37,10 +37,8 @@ public class MatchDetailActivity extends BaseActivity {
 
         String matchId = getIntent().getStringExtra(EXTRA_MATCH_ID);
 
-        // TÌM KÈO BẰNG HÀM CHUNG
         match = Match.getMatchById(matchId);
 
-        // Nếu không tìm thấy thì đóng màn hình
         if (match == null) {
             Toast.makeText(this, "Không tìm thấy kèo!", Toast.LENGTH_SHORT).show();
             finish();

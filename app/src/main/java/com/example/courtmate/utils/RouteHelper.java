@@ -19,14 +19,11 @@ import java.util.Map;
 
 public class RouteHelper {
 
-    // API key của bạn lấy từ PathfindingActivity
     private static final String API_KEY = "e3d4523a-2e77-4966-ae44-5a974d4f2550";
 
-    // Tọa độ xuất phát lấy từ PathfindingActivity của bạn
     public static final double START_LAT = 10.870157;
     public static final double START_LON = 106.788644;
 
-    // Cache để lưu kết quả, tránh gọi API nhiều lần cho cùng 1 địa điểm
     private static final Map<String, String> distanceCache = new HashMap<>();
 
     public interface DistanceCallback {
@@ -36,13 +33,11 @@ public class RouteHelper {
     public static void getDistanceAsync(double endLat, double endLon, DistanceCallback callback) {
         String cacheKey = endLat + "," + endLon;
 
-        // Nếu đã tính rồi thì trả về luôn
         if (distanceCache.containsKey(cacheKey)) {
             callback.onResult(distanceCache.get(cacheKey));
             return;
         }
 
-        // Hiển thị tạm "Đang tính..."
         callback.onResult("Đang tính...");
 
         new Thread(() -> {
@@ -86,10 +81,8 @@ public class RouteHelper {
 
                 String resultStr = String.format(Locale.getDefault(), "%.1f km", distanceMeters / 1000.0);
 
-                // Lưu vào cache
                 distanceCache.put(cacheKey, resultStr);
 
-                // Trả về UI Thread
                 new Handler(Looper.getMainLooper()).post(() -> callback.onResult(resultStr));
 
             } catch (Exception e) {

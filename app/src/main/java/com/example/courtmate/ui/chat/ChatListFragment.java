@@ -42,14 +42,12 @@ public class ChatListFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-        // Gọi lại hàm load mỗi khi user chuyển sang tab này để cập nhật CLB mới Join
         loadChatGroups();
     }
 
     private void loadChatGroups() {
         List<ChatGroup> groups = new ArrayList<>();
 
-        // Quét qua tất cả CLB, nếu đã Join thì mới thêm vào danh sách Chat
         for (Club club : Club.sampleClubs()) {
             if (ClubManager.isJoined(requireContext(), club.getId())) {
                 groups.add(new ChatGroup(club.getId(), club.getName(), ChatGroup.TYPE_CLUB));
@@ -58,7 +56,6 @@ public class ChatListFragment extends Fragment {
 
         rvChatGroups.setAdapter(new ChatGroupAdapter(groups, this::openGroup));
 
-        // Nếu không có CLB nào thì hiện chữ "No chat groups yet"
         tvEmptyChat.setVisibility(groups.isEmpty() ? View.VISIBLE : View.GONE);
     }
 

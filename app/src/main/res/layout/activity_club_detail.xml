@@ -4,9 +4,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F3F7F5"
-    android:fitsSystemWindows="true"> <!-- Quan trọng: Đẩy giao diện xuống dưới Status Bar -->
+    android:fitsSystemWindows="true">
 
-    <!-- Thanh Top Bar -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -21,7 +20,6 @@
         android:paddingBottom="12dp"
         app:layout_constraintTop_toTopOf="parent">
 
-        <!-- Nút Back: Hình tròn 44dp, dễ bấm -->
         <ImageButton
             android:id="@+id/btnBack"
             android:layout_width="44dp"
@@ -41,7 +39,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Phần nội dung cuộn được -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -56,7 +53,6 @@
             android:orientation="vertical"
             android:padding="20dp">
 
-            <!-- Avatar -->
             <TextView
                 android:id="@+id/tvClubAvatar"
                 android:layout_width="80dp"
@@ -66,7 +62,6 @@
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
-            <!-- Tên CLB -->
             <TextView
                 android:id="@+id/tvClubName"
                 android:layout_width="wrap_content"
@@ -77,7 +72,6 @@
                 android:textSize="22sp"
                 android:textStyle="bold" />
 
-            <!-- Mô tả -->
             <TextView
                 android:id="@+id/tvClubDesc"
                 android:layout_width="match_parent"
@@ -87,7 +81,6 @@
                 android:textColor="@color/cm_text_sub"
                 android:textSize="14sp" />
 
-            <!-- Khung Stats -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -160,7 +153,6 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Nút Tìm đường -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFindRoute"
                 android:layout_width="match_parent"
@@ -174,7 +166,6 @@
                 app:icon="@drawable/ic_nav_courts"
                 app:iconTint="@color/cm_green" />
 
-            <!-- Tiêu đề Kèo sắp tới -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -198,7 +189,6 @@
                     android:textSize="14sp" />
             </RelativeLayout>
 
-            <!-- Danh sách kèo -->
             <androidx.recyclerview.widget.RecyclerView
                 android:id="@+id/rvUpcomingMatches"
                 android:layout_width="match_parent"
@@ -208,7 +198,6 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Nút Join Club cố định dưới đáy -->
     <LinearLayout
         android:id="@+id/bottomJoinContainer"
         android:layout_width="match_parent"

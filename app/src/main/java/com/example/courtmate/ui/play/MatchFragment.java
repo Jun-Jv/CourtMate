@@ -26,7 +26,6 @@ public class MatchFragment extends Fragment {
     private MatchAdapter adapter;
     private List<Match> allMatches;
 
-    // Biến lưu trữ trạng thái hiện tại
     private String currentQuery = "";
     private String currentSport = "All";
     private String currentTime = "Any Time";
@@ -47,7 +46,6 @@ public class MatchFragment extends Fragment {
         adapter = new MatchAdapter(allMatches);
         rvMatches.setAdapter(adapter);
 
-        // Lắng nghe Bộ lọc
         getParentFragmentManager().setFragmentResultListener("filter_request", getViewLifecycleOwner(), (requestKey, bundle) -> {
             currentSport = bundle.getString("sport", "All");
             currentTime = bundle.getString("time", "Any Time");
@@ -56,7 +54,6 @@ public class MatchFragment extends Fragment {
             applyFilterAndSearch();
         });
 
-        // Lắng nghe Tìm kiếm
         getParentFragmentManager().setFragmentResultListener("search_request", getViewLifecycleOwner(), (requestKey, bundle) -> {
             currentQuery = bundle.getString("query", "").toLowerCase();
             applyFilterAndSearch();
@@ -69,26 +66,21 @@ public class MatchFragment extends Fragment {
         List<Match> filteredList = new ArrayList<>();
 
         for (Match m : allMatches) {
-            // 1. Lọc theo Tìm kiếm (Tên kèo)
             if (!currentQuery.isEmpty() && !m.getTitle().toLowerCase().contains(currentQuery)) continue;
 
-            // 2. Lọc theo Môn
             if (!currentSport.equals("All") && !m.getSport().equalsIgnoreCase(currentSport)) continue;
 
-            // 3. Lọc theo Thời gian
             if (!currentTime.equals("Any Time")) {
                 if (currentTime.equals("Today") && !m.getTime().contains("Today")) continue;
                 if (currentTime.equals("Tomorrow") && !m.getTime().contains("Tomorrow")) continue;
                 if (currentTime.equals("This Weekend") && !m.getTime().contains("Sat") && !m.getTime().contains("Sun")) continue;
             }
 
-            // 4. Lọc theo Trình độ
             if (!currentSkill.equals("Any Level") && !m.getSkillLevel().equalsIgnoreCase(currentSkill)) continue;
 
             filteredList.add(m);
         }
 
-        // 5. Sắp xếp
         if (currentSort == R.id.radioNearest) {
             filteredList.sort((m1, m2) -> {
                 double dist1 = LocationUtils.calculateDistance(RouteHelper.START_LAT, RouteHelper.START_LON, m1.getLatitude(), m1.getLongitude());

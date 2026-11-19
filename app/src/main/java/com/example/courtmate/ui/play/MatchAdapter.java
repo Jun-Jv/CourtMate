@@ -54,10 +54,8 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
             holder.tvLocation.setText("📍 " + match.getLocation() + " · " + distanceText);
         });
 
-        // Cập nhật trạng thái nút Join
         updateJoinButtonUI(holder.btnJoin, match.isJoined(), holder.itemView);
 
-        // 1. SỰ KIỆN BẤM VÀO NÚT JOIN Ở NGOÀI DANH SÁCH
         holder.btnJoin.setOnClickListener(v -> {
             if (!match.isJoined()) {
                 if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
@@ -70,11 +68,9 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
                 match.setCurrentPlayers(match.getCurrentPlayers() - 1);
                 match.setJoined(false);
             }
-            // Cập nhật lại item này
             notifyItemChanged(position);
         });
 
-        // 2. SỰ KIỆN BẤM VÀO THẺ ĐỂ MỞ CHI TIẾT
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(v.getContext(), MatchDetailActivity.class);
             intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, match.getId());
@@ -110,7 +106,7 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
             tvTitle = itemView.findViewById(R.id.tvMatchTitle);
             tvLocation = itemView.findViewById(R.id.tvMatchLocation);
             tvPlayers = itemView.findViewById(R.id.tvMatchPlayers);
-            btnJoin = itemView.findViewById(R.id.btnJoinMatch); // Ánh xạ nút Join
+            btnJoin = itemView.findViewById(R.id.btnJoinMatch);
         }
     }
 }

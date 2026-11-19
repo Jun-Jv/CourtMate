@@ -53,7 +53,6 @@ public class ClubsFragment extends Fragment {
         return view;
     }
 
-    // CẬP NHẬT KHI QUAY LẠI TỪ MÀN CHI TIẾT
     @Override
     public void onResume() {
         super.onResume();

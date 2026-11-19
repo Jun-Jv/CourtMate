@@ -27,7 +27,7 @@ public class PlayFragment extends Fragment {
     private TabLayout tabLayout;
     private ViewPager2 viewPager;
     private ImageButton btnFilter;
-    private EditText edtSearch; // Thêm biến này
+    private EditText edtSearch;
 
     @Nullable
     @Override
@@ -37,11 +37,11 @@ public class PlayFragment extends Fragment {
         tabLayout = view.findViewById(R.id.tabLayout);
         viewPager = view.findViewById(R.id.viewPager);
         btnFilter = view.findViewById(R.id.btnFilter);
-        edtSearch = view.findViewById(R.id.edtSearch); // Ánh xạ
+        edtSearch = view.findViewById(R.id.edtSearch);
 
         setupViewPager();
         setupFilterButton();
-        setupSearchBar(); // Gọi hàm setup search
+        setupSearchBar();
 
         return view;
     }
@@ -59,7 +59,6 @@ public class PlayFragment extends Fragment {
         }).attach();
     }
 
-    // HÀM XỬ LÝ TÌM KIẾM
     private void setupSearchBar() {
         edtSearch.addTextChangedListener(new TextWatcher() {
             @Override
@@ -67,7 +66,6 @@ public class PlayFragment extends Fragment {
 
             @Override
             public void onTextChanged(CharSequence s, int start, int before, int count) {
-                // Gửi từ khóa xuống cho các Fragment con
                 Bundle result = new Bundle();
                 result.putString("query", s.toString().trim());
                 getChildFragmentManager().setFragmentResult("search_request", result);

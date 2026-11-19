@@ -43,7 +43,6 @@ public class EditProfileActivity extends BaseActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_edit_profile);
 
-        // Chừa chỗ cho thanh hệ thống và bàn phím
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.editProfileRoot), (v, insets) -> {
             Insets bars = insets.getInsets(
                     WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.ime());
@@ -74,7 +73,6 @@ public class EditProfileActivity extends BaseActivity {
                 ProfileStore.getFullName(this, fallbackName),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS, 0);
 
-        // Email lấy từ tài khoản đăng nhập nên chỉ để xem
         EditText etEmail = bindField(findViewById(R.id.fieldEmail), R.string.edit_profile_email,
                 email, InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS, 0);
         etEmail.setEnabled(false);

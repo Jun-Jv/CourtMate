@@ -20,6 +20,6 @@ public class PlayPagerAdapter extends FragmentStateAdapter {
     }
     @Override
     public int getItemCount() {
-        return 2; // Khai báo là mình có tổng cộng 2 tab
+        return 2;
     }
 }

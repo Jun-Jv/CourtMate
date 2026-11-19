@@ -5,7 +5,6 @@
     android:background="@color/cm_bg_top"
     android:orientation="vertical">
 
-    <!-- Thanh tiêu đề -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -37,7 +36,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Danh sách tin nhắn -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMessages"
         android:layout_width="match_parent"
@@ -46,7 +44,6 @@
         android:clipToPadding="false"
         android:padding="12dp" />
 
-    <!-- Ô nhập tin nhắn -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

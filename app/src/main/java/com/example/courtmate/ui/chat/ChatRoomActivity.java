@@ -25,7 +25,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Nhóm chat riêng của một CLB hoặc sân. Tin nhắn lưu ở chat_groups/{groupId}/messages. */
 public class ChatRoomActivity extends BaseActivity {
 
     public static final String EXTRA_GROUP_ID = "group_id";
@@ -86,7 +85,6 @@ public class ChatRoomActivity extends BaseActivity {
         return db.collection("chat_groups").document(groupId).collection("messages");
     }
 
-    /** Lắng nghe tin nhắn theo thời gian thực. */
     private void listenForMessages() {
         messagesListener = messagesRef()
                 .orderBy("createdAt", Query.Direction.ASCENDING)

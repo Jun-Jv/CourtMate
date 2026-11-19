@@ -51,7 +51,6 @@ public class LoginActivity extends BaseActivity {
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
 
-        // Đẩy giao diện xuống dưới thanh trạng thái để bấm nút đổi ngôn ngữ không bị kẹt
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.loginRoot), (v, insets) -> {
             Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             int pad = (int) (24 * getResources().getDisplayMetrics().density);

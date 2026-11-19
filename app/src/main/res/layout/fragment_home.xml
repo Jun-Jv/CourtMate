@@ -25,11 +25,4 @@
         android:textColor="@color/cm_text_main"
         android:textSize="16sp" />
 
-    <Button
-        android:id="@+id/btnGoPathfinding"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:backgroundTint="#087F5B"
-        android:text="@string/btn_find_court"
-        android:textColor="#FFFFFF" />
 </LinearLayout>

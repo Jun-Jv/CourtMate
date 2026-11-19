@@ -28,7 +28,7 @@ public class ClubDetailActivity extends BaseActivity {
 
     private Club club;
     private MaterialButton btnJoinClub;
-    private TextView tvMembers; // Thêm biến này để update số lượng
+    private TextView tvMembers;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,7 +63,7 @@ public class ClubDetailActivity extends BaseActivity {
         TextView tvName = findViewById(R.id.tvClubName);
         TextView tvDesc = findViewById(R.id.tvClubDesc);
 
-        tvMembers = findViewById(R.id.tvStatMembers); // Ánh xạ
+        tvMembers = findViewById(R.id.tvStatMembers);
         TextView tvMatches = findViewById(R.id.tvStatMatches);
         TextView tvCourts = findViewById(R.id.tvStatCourts);
 
@@ -74,7 +74,7 @@ public class ClubDetailActivity extends BaseActivity {
 
         tvName.setText(club.getName());
         tvDesc.setText(club.getDescription());
-        updateMembersUI(); // Hàm riêng để update số
+        updateMembersUI();
         tvMatches.setText(club.getMatchCount() + "/wk");
         tvCourts.setText(String.valueOf(club.getCourtCount()));
 
@@ -93,10 +93,10 @@ public class ClubDetailActivity extends BaseActivity {
         btnJoinClub.setOnClickListener(v -> {
             if (ClubManager.isJoined(this, club.getId())) {
                 ClubManager.leaveClub(this, club.getId());
-                club.setMemberCount(club.getMemberCount() - 1); // Trừ 1 member
+                club.setMemberCount(club.getMemberCount() - 1);
             } else {
                 ClubManager.joinClub(this, club.getId());
-                club.setMemberCount(club.getMemberCount() + 1); // Cộng 1 member
+                club.setMemberCount(club.getMemberCount() + 1);
             }
             updateMembersUI();
             updateJoinButton();
@@ -119,7 +119,6 @@ public class ClubDetailActivity extends BaseActivity {
         boolean isJoined = ClubManager.isJoined(this, club.getId());
         if (isJoined) {
             btnJoinClub.setText("Leave Club");
-            // Nền đỏ nhạt, chữ đỏ đậm
             btnJoinClub.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
             btnJoinClub.setTextColor(Color.parseColor("#D32F2F"));
             btnJoinClub.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));

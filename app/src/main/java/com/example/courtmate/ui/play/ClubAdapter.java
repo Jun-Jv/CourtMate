@@ -61,13 +61,11 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
         void bind(Club club) {
             tvName.setText(club.getName());
 
-            // Lấy chữ cái đầu làm Avatar
             String[] words = club.getName().split(" ");
             String initials = words[0].substring(0, 1);
             if (words.length > 1) initials += words[1].substring(0, 1);
             tvLogo.setText(initials.toUpperCase(Locale.getDefault()));
 
-            // Random màu nền cho Avatar
             int[] colors = {0xFF2E9E6F, 0xFF1877F2, 0xFFE67E22, 0xFF9B59B6, 0xFFE74C3C};
             int color = colors[Math.abs(club.getName().hashCode()) % colors.length];
             GradientDrawable bg = new GradientDrawable();
@@ -75,17 +73,13 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
             bg.setColor(color);
             tvLogo.setBackground(bg);
 
-            // Tính khoảng cách từ vị trí hiện tại (tọa độ UIT) đến CLB
             double distance = LocationUtils.calculateDistance(10.870157, 106.788644, club.getLatitude(), club.getLongitude());
 
-            // Hiển thị thông tin: Môn · Số thành viên · Khoảng cách
             String distanceStr = String.format(Locale.getDefault(), "%.1f km", distance);
             tvDesc.setText(club.getSport() + " · " + club.getMemberCount() + " members · Cách bạn " + distanceStr + "\n" + club.getDescription());
 
-            // Cập nhật trạng thái nút Join
             updateJoinButton(btnJoin, ClubManager.isJoined(itemView.getContext(), club.getId()));
 
-            // Bắt sự kiện bấm nút Join
             btnJoin.setOnClickListener(v -> {
                 boolean isJoined = ClubManager.isJoined(itemView.getContext(), club.getId());
                 if (isJoined) {
@@ -96,7 +90,6 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
                 updateJoinButton(btnJoin, !isJoined);
             });
 
-            // Bắt sự kiện bấm vào cả thẻ CLB để mở màn Chi tiết
             itemView.setOnClickListener(v -> {
                 Intent intent = new Intent(itemView.getContext(), ClubDetailActivity.class);
                 intent.putExtra(ClubDetailActivity.EXTRA_CLUB_ID, club.getId());

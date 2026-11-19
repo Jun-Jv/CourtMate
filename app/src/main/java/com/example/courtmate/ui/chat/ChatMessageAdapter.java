@@ -19,7 +19,6 @@ import com.example.courtmate.model.ChatMessage;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Tin nhắn của mình nằm bên phải (xanh), của người khác nằm bên trái (xám nhạt). */
 public class ChatMessageAdapter extends RecyclerView.Adapter<ChatMessageAdapter.MessageViewHolder> {
 
     private final String currentUid;

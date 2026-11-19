@@ -6,7 +6,6 @@
     android:background="#F3F7F5"
     android:fitsSystemWindows="true">
 
-    <!-- Top Bar -->
     <LinearLayout
         android:id="@+id/topBar"
         android:layout_width="match_parent"
@@ -37,7 +36,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Nội dung cuộn được -->
     <androidx.core.widget.NestedScrollView
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -51,7 +49,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Thẻ thông tin trận đấu -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -89,7 +86,6 @@
                         android:textSize="20sp"
                         android:textStyle="bold" />
 
-                    <!-- Thời gian -->
                     <TextView
                         android:id="@+id/tvTime"
                         android:layout_width="wrap_content"
@@ -99,7 +95,6 @@
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
-                    <!-- Địa điểm -->
                     <TextView
                         android:id="@+id/tvLocation"
                         android:layout_width="wrap_content"
@@ -109,7 +104,6 @@
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
-                    <!-- Trình độ -->
                     <TextView
                         android:id="@+id/tvSkill"
                         android:layout_width="wrap_content"
@@ -119,7 +113,6 @@
                         android:textSize="15sp"
                         android:textStyle="bold" />
 
-                    <!-- Giá tiền -->
                     <TextView
                         android:id="@+id/tvPrice"
                         android:layout_width="wrap_content"
@@ -131,7 +124,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Thẻ Host -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -184,7 +176,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Danh sách người tham gia -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -207,7 +198,6 @@
                     android:textSize="14sp" />
             </RelativeLayout>
 
-            <!-- Avatar xếp chồng (Sẽ tự sinh ra bằng code) -->
             <LinearLayout
                 android:id="@+id/layoutAvatars"
                 android:layout_width="match_parent"
@@ -215,7 +205,6 @@
                 android:layout_marginTop="12dp"
                 android:orientation="horizontal" />
 
-            <!-- NÚT FIND ROUTE YÊU CẦU THÊM -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnFindRouteDetail"
                 android:layout_width="match_parent"
@@ -233,7 +222,6 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- Thanh Bottom Bar chứa Giá và Nút Join -->
     <LinearLayout
         android:id="@+id/bottomBar"
         android:layout_width="match_parent"

@@ -3,7 +3,6 @@ package com.example.courtmate.model;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Một nhóm chat: mỗi CLB hoặc sân có một nhóm riêng. */
 public class ChatGroup {
 
     public static final String TYPE_CLUB = "club";
@@ -23,7 +22,6 @@ public class ChatGroup {
     public String getName() { return name; }
     public String getType() { return type; }
 
-    /** Dữ liệu mẫu. Sau này có thể lấy từ Firestore. */
     public static List<ChatGroup> sampleGroups() {
         List<ChatGroup> groups = new ArrayList<>();
         groups.add(new ChatGroup("club_thu_duc_smash", "Thu Duc Smash", TYPE_CLUB));

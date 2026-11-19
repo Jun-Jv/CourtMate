@@ -45,7 +45,6 @@ public class Match {
     public boolean isJoined() { return isJoined; }
     public void setJoined(boolean joined) { isJoined = joined; }
 
-    // Cache cho kèo của Club
     private static Map<String, List<Match>> clubMatchesCache = new HashMap<>();
 
     public static List<Match> getMatchesForClub(Club club) {
@@ -62,7 +61,6 @@ public class Match {
         return clubMatchesCache.get(club.getId());
     }
 
-    // Cache cho kèo toàn cầu
     private static List<Match> globalMatchesCache;
 
     public static List<Match> getGlobalMatches() {
@@ -76,7 +74,6 @@ public class Match {
         return globalMatchesCache;
     }
 
-    // Hàm tìm kèo theo ID (Dùng cho MatchDetailActivity)
     public static Match getMatchById(String id) {
         if (id == null) return null;
 

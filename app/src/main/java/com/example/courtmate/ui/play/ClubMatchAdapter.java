@@ -51,7 +51,6 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
             holder.tvLocation.setText("📍 " + match.getLocation() + " · " + distanceText);
         });
 
-        // Trạng thái nút Join
         if (match.isJoined()) {
             holder.btnJoin.setText("Joined");
             holder.btnJoin.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(holder.itemView.getContext(), R.color.cm_pill_bg)));
@@ -62,7 +61,6 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
             holder.btnJoin.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.white));
         }
 
-        // Bấm nút Join
         holder.btnJoin.setOnClickListener(v -> {
             if (!match.isJoined()) {
                 if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
@@ -78,7 +76,6 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
             notifyItemChanged(position);
         });
 
-        // BẤM VÀO THẺ KÈO ĐỂ MỞ MATCH DETAIL
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(v.getContext(), MatchDetailActivity.class);
             intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, match.getId());

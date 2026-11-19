@@ -8,7 +8,7 @@ public class Club {
     private final String name;
     private final String description;
     private final String sport;
-    private int memberCount; // Bỏ final để cập nhật được
+    private int memberCount;
     private final int matchCount;
     private final int courtCount;
     private final String address;
@@ -33,14 +33,13 @@ public class Club {
     public String getDescription() { return description; }
     public String getSport() { return sport; }
     public int getMemberCount() { return memberCount; }
-    public void setMemberCount(int memberCount) { this.memberCount = memberCount; } // Hàm mới
+    public void setMemberCount(int memberCount) { this.memberCount = memberCount; }
     public int getMatchCount() { return matchCount; }
     public int getCourtCount() { return courtCount; }
     public String getAddress() { return address; }
     public double getLatitude() { return latitude; }
     public double getLongitude() { return longitude; }
 
-    // Dùng Cache để đồng bộ dữ liệu toàn app
     private static List<Club> clubsCache;
 
     public static List<Club> sampleClubs() {

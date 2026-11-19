@@ -32,14 +32,11 @@ public class PathfindingActivity extends BaseActivity {
     private Button btnFindRoute;
     private Button btnOpenMap;
 
-    // API key GraphHopper của bạn
     private static final String API_KEY = "e3d4523a-2e77-4966-ae44-5a974d4f2550";
 
-    // Điểm xuất phát (Vị trí hiện tại của bạn - UIT)
     private static final double START_LAT = 10.870157;
     private static final double START_LON = 106.788644;
 
-    // Điểm đến (Mặc định là ĐH Kinh tế - Luật)
     private double endLat = 10.869446;
     private double endLon = 106.777218;
     private String endName = "Đại học Kinh tế - Luật";
@@ -49,7 +46,6 @@ public class PathfindingActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pathfinding);
 
-        // Nhận dữ liệu từ màn hình Club Detail truyền sang
         if (getIntent().hasExtra(EXTRA_DEST_LAT)) {
             endLat = getIntent().getDoubleExtra(EXTRA_DEST_LAT, endLat);
             endLon = getIntent().getDoubleExtra(EXTRA_DEST_LON, endLon);
@@ -60,7 +56,6 @@ public class PathfindingActivity extends BaseActivity {
         btnFindRoute = findViewById(R.id.btnFindRoute);
         btnOpenMap = findViewById(R.id.btnOpenMap);
 
-        // Cập nhật UI hiển thị tên và tọa độ điểm đến
         TextView txtDestination = findViewById(R.id.txtDestination);
         txtDestination.setText(endName != null ? endName : "Sân thể thao");
 
@@ -87,7 +82,7 @@ public class PathfindingActivity extends BaseActivity {
             try {
                 String apiUrl = "https://graphhopper.com/api/1/route"
                         + "?point=" + START_LAT + "," + START_LON
-                        + "&point=" + endLat + "," + endLon // Dùng tọa độ động
+                        + "&point=" + endLat + "," + endLon
                         + "&profile=car"
                         + "&points_encoded=false"
                         + "&key=" + URLEncoder.encode(API_KEY, "UTF-8");
@@ -121,8 +116,8 @@ public class PathfindingActivity extends BaseActivity {
                 JSONArray paths = json.getJSONArray("paths");
                 JSONObject path = paths.getJSONObject(0);
 
-                double distance = path.getDouble("distance"); // mét
-                long time = path.getLong("time");             // mili giây
+                double distance = path.getDouble("distance");
+                long time = path.getLong("time");
 
                 String result = String.format(
                         Locale.getDefault(),
