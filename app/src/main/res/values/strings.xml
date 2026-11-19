@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
     <string name="app_name" translatable="false">CourtMate</string>
 
     <!-- Google & Facebook Config -->
@@ -8,15 +9,51 @@
     <string name="fb_login_protocol_scheme" translatable="false">fb4468997356692310</string>
     <string name="facebook_client_token" translatable="false">4b21bf0f03d54789057ccdf2def4503c</string>
 
-    <!-- UI Texts -->
+    <!-- Auth & Home UI Texts -->
     <string name="login_subtitle">Find courts &amp; play together</string>
     <string name="btn_login_gg">Continue with Google</string>
     <string name="btn_login_fb">Continue with Facebook</string>
-    <string name="text_or">OR</string>
-    <string name="btn_change_lang">English</string>
-    <string name="title_home">Welcome to CourtMate</string>
-    <string name="btn_find_court">Find Route to Court</string>
     <string name="btn_logout">Logout</string>
     <string name="error_auth_failed">Authentication failed. Please try again.</string>
     <string name="msg_login_cancelled">Login cancelled.</string>
+
+    <!-- Play Fragment & Tabs -->
+    <string name="tab_find_matches">Find Matches</string>
+    <string name="tab_clubs_courts">Clubs &amp; Courts</string>
+    <string name="search_hint">Search clubs, courts...</string>
+
+    <!-- Filters & Sorting -->
+    <string name="filter_title">Filter &amp; Sort</string>
+    <string name="filter_sport">Sport Type</string>
+    <string name="filter_all">All</string>
+    <string name="filter_football">Football</string>
+    <string name="filter_badminton">Badminton</string>
+    <string name="filter_volleyball">Volleyball</string>
+
+    <string name="sort_by">Sort By</string>
+    <string name="sort_distance_nearest">Distance: Nearest first</string>
+    <string name="sort_price_low">Price: Low to High</string>
+    <string name="sort_price_high">Price: High to Low</string>
+    <string name="btn_apply">Apply</string>
+
+    <!-- Dates (For Grouping) -->
+    <string name="date_today">Today</string>
+    <string name="date_tomorrow">Tomorrow</string>
+
+    <!-- Empty State -->
+    <string name="empty_no_results">No results found matching your criteria.</string>
+
+    <!-- Filter: Skill Level & Date -->
+    <string name="filter_skill_level">Skill Level</string>
+    <string name="filter_level_any">Any Level</string>
+    <string name="filter_level_beginner">Beginner</string>
+    <string name="filter_level_intermediate">Intermediate</string>
+    <string name="filter_level_advanced">Advanced</string>
+
+    <string name="filter_time">Time</string>
+    <string name="date_any">Any Time</string>
+    <string name="date_this_weekend">This Weekend</string>
+    <string name="btn_change_lang">English</string>
+    <string name="title_home">Welcome to CourtMate</string>
+    <string name="btn_find_court">Find Route to Court</string>
 </resources>
