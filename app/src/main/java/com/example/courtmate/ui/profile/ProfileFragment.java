@@ -1,0 +1,141 @@
+package com.example.courtmate.ui.profile;
+
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.annotation.DrawableRes;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.annotation.StringRes;
+import androidx.core.content.ContextCompat;
+import androidx.fragment.app.Fragment;
+
+import com.example.courtmate.R;
+import com.example.courtmate.ui.auth.SessionManager;
+import com.example.courtmate.ui.settings.SettingsActivity;
+import com.google.firebase.auth.FacebookAuthProvider;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.auth.UserInfo;
+
+public class ProfileFragment extends Fragment {
+
+    public ProfileFragment() {
+        super(R.layout.fragment_profile_new);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        bindHeader(view);
+        bindStats(view);
+        bindMenu(view);
+        bindAvatarEdit(view);
+    }
+
+
+    private void bindHeader(View root) {
+        TextView tvProvider = root.findViewById(R.id.tvProvider);
+
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        if (user == null) return;
+
+        int label = providerLabel(user);
+        if (label != 0) {
+            tvProvider.setText(label);
+        } else {
+            tvProvider.setVisibility(View.GONE);
+        }
+    }
+
+    @StringRes
+    private int providerLabel(FirebaseUser user) {
+        for (UserInfo info : user.getProviderData()) {
+            String id = info.getProviderId();
+            if (GoogleAuthProvider.PROVIDER_ID.equals(id)) return R.string.profile_signed_in_google;
+            if (FacebookAuthProvider.PROVIDER_ID.equals(id))
+                return R.string.profile_signed_in_facebook;
+        }
+        return 0;
+    }
+
+
+    private void bindStats(View root) {
+        // Dữ liệu mẫu. Sau này lấy từ Room / web service.
+        bindStat(root.findViewById(R.id.statMatches), "0", R.string.profile_stat_matches);
+        bindStat(root.findViewById(R.id.statClubs), "0", R.string.profile_stat_clubs);
+        bindStat(root.findViewById(R.id.statRating), "0", R.string.profile_stat_rating);
+    }
+
+    private void bindStat(View stat, String value, @StringRes int label) {
+        ((TextView) stat.findViewById(R.id.tvStatValue)).setText(value);
+        ((TextView) stat.findViewById(R.id.tvStatLabel)).setText(label);
+    }
+
+
+    private void bindMenu(View root) {
+        bindRow(root.findViewById(R.id.rowBookings), R.drawable.ic_profile_bookings,
+                R.string.profile_my_bookings, false, v -> comingSoon());
+        bindRow(root.findViewById(R.id.rowLanguage), R.drawable.ic_profile_settings,
+                R.string.profile_settings, false,
+                v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
+        bindRow(root.findViewById(R.id.rowNotifications), R.drawable.ic_profile_notifications,
+                R.string.profile_notifications, false, v -> comingSoon());
+        bindRow(root.findViewById(R.id.rowHelp), R.drawable.ic_profile_help,
+                R.string.profile_help, false, v -> comingSoon());
+        bindRow(root.findViewById(R.id.rowLogout), R.drawable.ic_profile_logout,
+                R.string.profile_logout, true, v -> SessionManager.logout(requireActivity()));
+    }
+
+    private void bindRow(View row, @DrawableRes int icon, @StringRes int title,
+                         boolean danger, View.OnClickListener onClick) {
+        ImageView ivIcon = row.findViewById(R.id.ivRowIcon);
+        TextView tvTitle = row.findViewById(R.id.tvRowTitle);
+
+        ivIcon.setImageResource(icon);
+        tvTitle.setText(title);
+
+        int fg = ContextCompat.getColor(requireContext(),
+                danger ? R.color.profile_red : R.color.profile_green);
+        int bg = ContextCompat.getColor(requireContext(),
+                danger ? R.color.profile_red_soft : R.color.profile_green_soft);
+        ivIcon.setImageTintList(ColorStateList.valueOf(fg));
+        ivIcon.setBackgroundTintList(ColorStateList.valueOf(bg));
+        if (danger) tvTitle.setTextColor(fg);
+
+        row.setOnClickListener(onClick);
+    }
+
+    private void comingSoon() {
+        Toast.makeText(requireContext(), R.string.profile_coming_soon, Toast.LENGTH_SHORT).show();
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        View root = getView();
+        if (root != null) applyStoredName(root);
+    }
+
+    private void applyStoredName(View root) {
+        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
+        String fallback = "";
+        if (user != null) {
+            String name = user.getDisplayName();
+            fallback = (name != null && !name.isEmpty()) ? name : String.valueOf(user.getEmail());
+        }
+        ((TextView) root.findViewById(R.id.tvName))
+                .setText(ProfileStore.getFullName(requireContext(), fallback));
+    }
+
+    private void bindAvatarEdit(View root) {
+        root.findViewById(R.id.avatarContainer).setOnClickListener(v ->
+                startActivity(new Intent(requireContext(), EditProfileActivity.class)));
+    }
+}

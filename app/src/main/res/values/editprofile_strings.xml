@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_profile_title">Edit profile</string>
+    <string name="edit_profile_full_name">Full name</string>
+    <string name="edit_profile_email">Email</string>
+    <string name="edit_profile_phone">Phone</string>
+    <string name="edit_profile_location">Location</string>
+    <string name="edit_profile_sports">Favorite sports</string>
+    <string name="edit_profile_add_sport">Add</string>
+    <string name="edit_profile_pick_sports">Choose your sports</string>
+    <string name="edit_profile_done">Done</string>
+    <string name="edit_profile_save">Save changes</string>
+    <string name="edit_profile_saved">Profile saved</string>
+    <string name="edit_profile_name_required">Please enter your name</string>
+    <string name="edit_profile_change_photo">Change photo</string>
+    <string name="sport_badminton">Badminton</string>
+    <string name="sport_pickleball">Pickleball</string>
+    <string name="sport_football">Football</string>
+    <string name="sport_tennis">Tennis</string>
+    <string name="sport_basketball">Basketball</string>
+    <string name="sport_volleyball">Volleyball</string>
+    <string name="sport_table_tennis">Table tennis</string>
+    <string name="sport_running">Running</string>
+</resources>
