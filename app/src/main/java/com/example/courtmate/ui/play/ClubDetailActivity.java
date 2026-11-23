@@ -101,7 +101,7 @@ public class ClubDetailActivity extends BaseActivity {
                 club.setMemberCount(club.getMemberCount() - 1);
                 NotificationStore.addAndNotify(
                         this,
-                        "You left " + club.getName(),
+                        getString(R.string.notification_left_club, club.getName()),
                         AppNotification.CATEGORY_CLUBS,
                         AppNotification.TYPE_CANCELLED
                 );
@@ -110,7 +110,7 @@ public class ClubDetailActivity extends BaseActivity {
                 club.setMemberCount(club.getMemberCount() + 1);
                 NotificationStore.addAndNotify(
                         this,
-                        "You joined " + club.getName(),
+                        getString(R.string.notification_joined_club, club.getName()),
                         AppNotification.CATEGORY_CLUBS,
                         AppNotification.TYPE_CLUB_JOINED
                 );
@@ -149,12 +149,12 @@ public class ClubDetailActivity extends BaseActivity {
     private void updateJoinButton() {
         boolean isJoined = ClubManager.isJoined(this, club.getId());
         if (isJoined) {
-            btnJoinClub.setText("Leave Club");
+            btnJoinClub.setText(R.string.club_leave);
             btnJoinClub.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
             btnJoinClub.setTextColor(Color.parseColor("#D32F2F"));
             btnJoinClub.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
         } else {
-            btnJoinClub.setText("Join club");
+            btnJoinClub.setText(R.string.club_join);
             btnJoinClub.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.cm_green)));
             btnJoinClub.setTextColor(ContextCompat.getColor(this, android.R.color.white));
             btnJoinClub.setStrokeWidth(0);

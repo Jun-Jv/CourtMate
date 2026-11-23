@@ -47,7 +47,7 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
         holder.tvSport.setText(match.getSport());
         holder.tvTime.setText(match.getTime());
         holder.tvTitle.setText(match.getTitle());
-        holder.tvPlayers.setText(match.getCurrentPlayers() + "/" + match.getMaxPlayers() + " players");
+        holder.tvPlayers.setText(holder.itemView.getContext().getString(R.string.match_players_count, match.getCurrentPlayers(), match.getMaxPlayers()));
 
         holder.tvLocation.setText("📍 " + match.getLocation());
         RouteHelper.getDistanceAsync(club.getLatitude(), club.getLongitude(), distanceText -> {
@@ -55,11 +55,11 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
         });
 
         if (match.isJoined()) {
-            holder.btnJoin.setText("Joined");
+            holder.btnJoin.setText(R.string.match_joined_short);
             holder.btnJoin.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(holder.itemView.getContext(), R.color.cm_pill_bg)));
             holder.btnJoin.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), R.color.cm_green));
         } else {
-            holder.btnJoin.setText("Join");
+            holder.btnJoin.setText(R.string.match_join_short);
             holder.btnJoin.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(holder.itemView.getContext(), R.color.cm_green)));
             holder.btnJoin.setTextColor(ContextCompat.getColor(holder.itemView.getContext(), android.R.color.white));
         }
@@ -67,7 +67,7 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
         holder.btnJoin.setOnClickListener(v -> {
             if (!match.isJoined()) {
                 if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
-                    Toast.makeText(v.getContext(), "Kèo đã đủ người!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(v.getContext(), R.string.match_full_toast, Toast.LENGTH_SHORT).show();
                     return;
                 }
                 match.setCurrentPlayers(match.getCurrentPlayers() + 1);
@@ -83,7 +83,7 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
                 match.setJoined(false);
                 NotificationStore.addAndNotify(
                         v.getContext(),
-                        "You left match \"" + match.getTitle() + "\"",
+                        v.getContext().getString(R.string.notification_left_match, match.getTitle()),
                         AppNotification.CATEGORY_MATCHES,
                         AppNotification.TYPE_CANCELLED
                 );

@@ -60,12 +60,20 @@ public class PayAtCourtActivity extends BaseActivity {
 
         TextView tvPayCourtRental = findViewById(R.id.tvPayCourtRental);
         if (tvPayCourtRental != null) {
-            tvPayCourtRental.setText("Court rental (" + hours + "h x " + CourtBookingStore.formatVnd(unitPrice) + "): " + CourtBookingStore.formatVnd(totalAmount));
+            tvPayCourtRental.setText(getString(
+                    R.string.review_rental,
+                    hours,
+                    CourtBookingStore.formatVnd(unitPrice),
+                    CourtBookingStore.formatVnd(totalAmount)
+            ));
         }
 
         TextView tvPayDueAtCourt = findViewById(R.id.tvPayDueAtCourt);
         if (tvPayDueAtCourt != null) {
-            tvPayDueAtCourt.setText("Due at court: " + CourtBookingStore.formatVnd(totalAmount));
+            tvPayDueAtCourt.setText(getString(
+                    R.string.details_due,
+                    CourtBookingStore.formatVnd(totalAmount)
+            ));
         }
 
         MaterialButton btnConfirm = findViewById(R.id.btnConfirmPayAtCourt);
@@ -103,7 +111,11 @@ public class PayAtCourtActivity extends BaseActivity {
                     finish();
 
                 } catch (Exception e) {
-                    Toast.makeText(this, "Có lỗi xảy ra: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(
+                            this,
+                            getString(R.string.error_occurred, e.getMessage()),
+                            Toast.LENGTH_SHORT
+                    ).show();
                     e.printStackTrace();
                 }
             });

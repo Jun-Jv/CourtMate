@@ -33,7 +33,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:text="Club"
+            android:text="@string/club_title"
             android:textColor="#222222"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -105,7 +105,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Members"
+                        android:text="@string/club_stat_members"
                         android:textColor="@color/cm_text_sub"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -126,7 +126,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Matches"
+                        android:text="@string/club_stat_matches"
                         android:textColor="@color/cm_text_sub"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -147,7 +147,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Courts"
+                        android:text="@string/club_stat_courts"
                         android:textColor="@color/cm_text_sub"
                         android:textSize="12sp" />
                 </LinearLayout>
@@ -158,7 +158,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_marginTop="16dp"
-                android:text="Tìm đường đến sân"
+                android:text="@string/club_find_route"
                 android:textAllCaps="false"
                 android:textColor="@color/cm_green"
                 app:backgroundTint="@color/cm_pill_bg"
@@ -173,7 +173,7 @@
                 android:layout_marginTop="10dp"
                 android:insetTop="0dp"
                 android:insetBottom="0dp"
-                android:text="Book a court"
+                android:text="@string/club_book_court"
                 android:textAllCaps="false"
                 android:textColor="@color/white"
                 android:textSize="14sp"
@@ -190,7 +190,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
-                    android:text="Upcoming matches"
+                    android:text="@string/club_upcoming_matches"
                     android:textColor="#222222"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -199,7 +199,7 @@
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
                     android:layout_centerVertical="true"
-                    android:text="See all"
+                    android:text="@string/club_see_all"
                     android:textColor="@color/cm_green"
                     android:textSize="14sp" />
             </RelativeLayout>

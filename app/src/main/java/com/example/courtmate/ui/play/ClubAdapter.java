@@ -77,8 +77,10 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
 
             double distance = LocationUtils.calculateDistance(10.870157, 106.788644, club.getLatitude(), club.getLongitude());
 
-            String distanceStr = String.format(Locale.getDefault(), "%.1f km", distance);
-            tvDesc.setText(club.getSport() + " · " + club.getMemberCount() + " members · Cách bạn " + distanceStr + "\n" + club.getDescription());
+            String distanceStr = itemView.getContext().getString(R.string.club_distance_km, distance);
+            tvDesc.setText(itemView.getContext().getString(
+                    R.string.club_description_meta, club.getSport(), club.getMemberCount(),
+                    distanceStr, club.getDescription()));
 
             updateJoinButton(btnJoin, ClubManager.isJoined(itemView.getContext(), club.getId()));
 
@@ -88,7 +90,7 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
                     ClubManager.leaveClub(itemView.getContext(), club.getId());
                     NotificationStore.addAndNotify(
                             v.getContext(),
-                            "You left " + club.getName(),
+                            v.getContext().getString(R.string.notification_left_club, club.getName()),
                             AppNotification.CATEGORY_CLUBS,
                             AppNotification.TYPE_CANCELLED
                     );
@@ -96,7 +98,7 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
                     ClubManager.joinClub(itemView.getContext(), club.getId());
                     NotificationStore.addAndNotify(
                             v.getContext(),
-                            "You joined " + club.getName(),
+                            v.getContext().getString(R.string.notification_joined_club, club.getName()),
                             AppNotification.CATEGORY_CLUBS,
                             AppNotification.TYPE_CLUB_JOINED
                     );
@@ -113,12 +115,12 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
 
         private void updateJoinButton(MaterialButton btn, boolean isJoined) {
             if (isJoined) {
-                btn.setText("Joined");
+                btn.setText(R.string.match_joined_short);
                 btn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), R.color.cm_pill_bg)));
                 btn.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), R.color.cm_pill_bg)));
                 btn.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.cm_green));
             } else {
-                btn.setText("Join");
+                btn.setText(R.string.match_join_short);
                 btn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), android.R.color.white)));
                 btn.setStrokeColor(ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), R.color.cm_green)));
                 btn.setStrokeWidth((int) (1 * itemView.getResources().getDisplayMetrics().density));

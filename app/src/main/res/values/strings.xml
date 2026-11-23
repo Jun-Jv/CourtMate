@@ -250,4 +250,134 @@
     <string name="cancel_reason_3">I found another court</string>
     <string name="cancel_reason_4">Other reason</string>
 
+    <!-- Rating -->
+    <string name="rating_already">You have already rated this session.</string>
+    <string name="rating_hint">Write a quick review about the court or match...</string>
+    <string name="rating_submit">Submit</string>
+    <string name="rating_select_star">Please select at least 1 star.</string>
+    <string name="rating_thanks">Thank you! Your rating has been updated.</string>
+    <string name="rating_unavailable">Rate Experience (Unavailable)</string>
+    <string name="rating_done">Rated ✓</string>
+    <string name="rating_experience">Rate Experience</string>
+
+    <!-- Common errors -->
+    <string name="error_occurred">An error occurred: %1$s</string>
+
+    <!-- Cancel booking -->
+    <string name="cancel_default_subtitle">Tan Binh badminton court · 19:00</string>
+    <string name="rating_title">Rate %1$s</string>
+    <string name="email_support_subject">CourtMate Support Request</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="notifications_all">All</string>
+    <string name="notifications_matches">Matches</string>
+    <string name="notifications_clubs">Clubs</string>
+    <string name="notifications_empty">No notifications yet.</string>
+
+    <string name="pathfinding_title">COURTMATE</string>
+    <string name="pathfinding_subtitle">Find your way to the sports venue</string>
+    <string name="pathfinding_start_label">STARTING POINT</string>
+    <string name="pathfinding_destination_label">SPORTS VENUE</string>
+    <string name="pathfinding_destination">University of Economics and Law</string>
+    <string name="pathfinding_find_route">FIND ROUTE</string>
+    <string name="pathfinding_result_default">Distance and travel time will be displayed here.</string>
+    <string name="pathfinding_open_map">OPEN MAP</string>
+
+
+    <!-- Pathfinding -->
+    <string name="pathfinding_api_key_error">GraphHopper API key is missing or invalid.</string>
+    <string name="pathfinding_loading">Finding route...</string>
+    <string name="pathfinding_result_success">ROUTE FOUND SUCCESSFULLY!\n\nDistance: %1$.2f km\nEstimated time: %2$d minutes</string>
+    <string name="pathfinding_route_error">Unable to find route.\nPlease check your Internet connection, API key and GraphHopper configuration.</string>
+    <string name="pathfinding_error_toast">An error occurred while finding the route.</string>
+    <string name="pathfinding_map_error">Unable to open the map.</string>
+
+    <!-- Help & Feedback -->
+    <string name="feedback_select_star">Please select a star rating.</string>
+    <string name="feedback_submitted">Thank you for your feedback!</string>
+    <string name="email_send_chooser">Send email</string>
+
+    <!-- Help & Feedback -->
+    <string name="help_feedback_title">Help &amp; Feedback</string>
+    <string name="help_faq_title">Frequently Asked Questions</string>
+
+    <string name="help_faq_q1">How do I book a court?</string>
+    <string name="help_faq_a1">Select a court, choose an available time slot, and follow the instructions to complete your booking.</string>
+
+    <string name="help_faq_q2">How do I cancel a booking?</string>
+    <string name="help_faq_a2">Go to your bookings, select the booking you want to cancel, and follow the cancellation instructions.</string>
+
+    <string name="help_faq_q3">How can I contact the court owner?</string>
+    <string name="help_faq_a3">Open the court details and use the chat feature to contact the court owner.</string>
+
+    <string name="help_rate_send_feedback">Rate &amp; Send Feedback</string>
+    <string name="help_tap_stars">Tap the stars to rate your experience</string>
+
+    <string name="feedback_topic_booking">Court Booking</string>
+    <string name="feedback_topic_matches">Matches &amp; Clubs</string>
+    <string name="feedback_topic_app">App Experience</string>
+    <string name="feedback_comment_hint">Share your feedback with us...</string>
+    <string name="feedback_submit">Submit Feedback</string>
+
+    <string name="help_direct_support">Direct Support</string>
+    <string name="help_call_hotline">Call Hotline</string>
+    <string name="help_email_support">Email Support</string>
+
+
+    <!-- BOOKING AND MATCH LOCALIZATION -->
+    <string name="booking_court_1">Court 1</string>
+    <string name="booking_court_2">Court 2</string>
+    <string name="booking_court_3">Court 3</string>
+    <string name="booking_default_venue">Sports venue</string>
+    <string name="booking_hour_plural">hours</string>
+    <string name="booking_hour_singular">hour</string>
+    <string name="booking_summary_session">%1$d %2$s · %3$s</string>
+
+    <!-- CLUB -->
+    <string name="club_description_meta">%1$s · %2$d members · %3$s · %4$s</string>
+    <string name="club_distance_km">%1$.1f km away</string>
+    <string name="club_find_route">Find route</string>
+    <string name="club_stat_courts">Courts</string>
+    <string name="club_stat_matches">Matches</string>
+    <string name="club_stat_members">Members</string>
+
+    <!-- MATCH -->
+    <string name="match_detail_title">Match details</string>
+    <string name="match_duration_two_hours">2 hours</string>
+    <string name="match_find_route">Find route</string>
+    <string name="match_full_toast">This match is full.</string>
+    <string name="match_host_meta">Host</string>
+    <string name="match_join">Join match</string>
+    <string name="match_join_short">Join</string>
+    <string name="match_joined_short">Joined</string>
+    <string name="match_leave">Leave match</string>
+    <string name="match_location_calculating">%1$s · Calculating distance...</string>
+    <string name="match_location_distance">%1$s · %2$s away</string>
+    <string name="match_not_found">Match not found.</string>
+    <string name="match_players_count">%1$d/%2$d players</string>
+    <string name="match_players_title">Players (%1$d/%2$d)</string>
+    <string name="match_price_details">50k / person</string>
+    <string name="match_skill_details">Skill level: %1$s</string>
+    <string name="match_spots_left">%1$d spots left</string>
+    <string name="match_time_duration">%1$s · %2$s</string>
+
+    <!-- NOTIFICATIONS -->
+    <string name="notification_days_ago">%1$d days ago</string>
+    <string name="notification_hour_ago">1 hour ago</string>
+    <string name="notification_hours_ago">%1$d hours ago</string>
+    <string name="notification_joined_club">You joined %1$s</string>
+    <string name="notification_just_now">Just now</string>
+    <string name="notification_left_club">You left %1$s</string>
+    <string name="notification_left_match">You left match "%1$s"</string>
+    <string name="notification_minutes_ago">%1$d minutes ago</string>
+    <string name="notification_yesterday">Yesterday</string>
+    <string name="match_price_label">Price</string>
+    <string name="notification_joined_match">You joined match "%1$s" (%2$s)</string>
+    <string name="notification_booking_confirmed">Booking confirmed at %1$s on %2$s, %3$s</string>
+    <string name="notification_booking_cancelled">Booking %1$s at %2$s has been cancelled.</string>
+    <string name="notification_feedback_recorded">Thank you! Your %1$s rating (%2$s) has been recorded.</string>
+
+    <!-- Notification channel -->
+    <string name="notification_channel_name">CourtMate Notifications</string>
+    <string name="notification_channel_description">Booking, match and club notifications</string>
+
 </resources>

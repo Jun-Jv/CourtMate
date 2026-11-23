@@ -1,3 +1,4 @@
+
 package com.example.courtmate.ui.pathfinding;
 
 import android.content.Intent;
@@ -32,14 +33,15 @@ public class PathfindingActivity extends BaseActivity {
     private Button btnFindRoute;
     private Button btnOpenMap;
 
-    private static final String API_KEY = "e3d4523a-2e77-4966-ae44-5a974d4f2550";
+    private static final String API_KEY =
+            "e3d4523a-2e77-4966-ae44-5a974d4f2550";
 
     private static final double START_LAT = 10.870157;
     private static final double START_LON = 106.788644;
 
     private double endLat = 10.869446;
     private double endLon = 106.777218;
-    private String endName = "Đại học Kinh tế - Luật";
+    private String endName;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -57,7 +59,12 @@ public class PathfindingActivity extends BaseActivity {
         btnOpenMap = findViewById(R.id.btnOpenMap);
 
         TextView txtDestination = findViewById(R.id.txtDestination);
-        txtDestination.setText(endName != null ? endName : "Sân thể thao");
+
+        if (endName != null && !endName.trim().isEmpty()) {
+            txtDestination.setText(endName);
+        } else {
+            txtDestination.setText(R.string.pathfinding_destination);
+        }
 
         TextView txtCoordinates = findViewById(R.id.txtCoordinates);
         txtCoordinates.setText(endLat + ", " + endLon);
@@ -67,16 +74,19 @@ public class PathfindingActivity extends BaseActivity {
     }
 
     private void findRoute() {
+
         if (API_KEY.trim().isEmpty() || API_KEY.equals("YOUR_API_KEY")) {
-            txtResult.setText("Bạn chưa nhập GraphHopper API key.");
+            txtResult.setText(R.string.pathfinding_api_key_error);
             return;
         }
 
         btnFindRoute.setEnabled(false);
         btnOpenMap.setEnabled(false);
-        txtResult.setText("Đang tìm đường...");
+
+        txtResult.setText(R.string.pathfinding_loading);
 
         new Thread(() -> {
+
             HttpURLConnection connection = null;
 
             try {
@@ -88,28 +98,36 @@ public class PathfindingActivity extends BaseActivity {
                         + "&key=" + URLEncoder.encode(API_KEY, "UTF-8");
 
                 URL url = new URL(apiUrl);
+
                 connection = (HttpURLConnection) url.openConnection();
                 connection.setRequestMethod("GET");
                 connection.setConnectTimeout(15000);
                 connection.setReadTimeout(15000);
 
                 int status = connection.getResponseCode();
+
                 InputStream stream = (status >= 200 && status < 300)
                         ? connection.getInputStream()
                         : connection.getErrorStream();
 
                 StringBuilder response = new StringBuilder();
+
                 if (stream != null) {
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
+                    BufferedReader reader = new BufferedReader(
+                            new InputStreamReader(stream, "UTF-8")
+                    );
+
                     String line;
+
                     while ((line = reader.readLine()) != null) {
                         response.append(line);
                     }
+
                     reader.close();
                 }
 
                 if (status < 200 || status >= 300) {
-                    throw new IOException("HTTP " + status + ": " + response);
+                    throw new IOException("HTTP " + status);
                 }
 
                 JSONObject json = new JSONObject(response.toString());
@@ -119,45 +137,74 @@ public class PathfindingActivity extends BaseActivity {
                 double distance = path.getDouble("distance");
                 long time = path.getLong("time");
 
-                String result = String.format(
-                        Locale.getDefault(),
-                        "TÌM ĐƯỜNG THÀNH CÔNG!\n\n"
-                                + "Khoảng cách: %.2f km\n"
-                                + "Thời gian dự kiến: %d phút",
-                        distance / 1000.0,
-                        Math.round(time / 60000.0));
+                double distanceKm = distance / 1000.0;
+                long minutes = Math.round(time / 60000.0);
 
                 runOnUiThread(() -> {
+
+                    String result = String.format(
+                            Locale.getDefault(),
+                            getString(R.string.pathfinding_result_success),
+                            distanceKm,
+                            minutes
+                    );
+
                     txtResult.setText(result);
+
                     btnFindRoute.setEnabled(true);
                     btnOpenMap.setEnabled(true);
                 });
 
             } catch (Exception e) {
+
                 runOnUiThread(() -> {
-                    txtResult.setText("Không tìm được đường.\nHãy kiểm tra Internet, API key và cấu hình GraphHopper.");
+
+                    txtResult.setText(
+                            R.string.pathfinding_route_error
+                    );
+
                     btnFindRoute.setEnabled(true);
-                    Toast.makeText(PathfindingActivity.this, "Lỗi: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                    btnOpenMap.setEnabled(false);
+
+                    Toast.makeText(
+                            PathfindingActivity.this,
+                            R.string.pathfinding_error_toast,
+                            Toast.LENGTH_LONG
+                    ).show();
                 });
+
             } finally {
+
                 if (connection != null) {
                     connection.disconnect();
                 }
             }
+
         }).start();
     }
 
     private void openMap() {
+
         String mapUrl = "https://www.google.com/maps/dir/?api=1"
                 + "&origin=" + START_LAT + "," + START_LON
                 + "&destination=" + endLat + "," + endLon
                 + "&travelmode=driving";
 
-        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(mapUrl));
+        Intent intent = new Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse(mapUrl)
+        );
+
         try {
             startActivity(intent);
+
         } catch (Exception e) {
-            Toast.makeText(this, "Không mở được bản đồ.", Toast.LENGTH_SHORT).show();
+
+            Toast.makeText(
+                    this,
+                    R.string.pathfinding_map_error,
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 }

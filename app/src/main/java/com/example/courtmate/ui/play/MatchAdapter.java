@@ -48,7 +48,7 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
         holder.tvSport.setText(match.getSport());
         holder.tvTime.setText(match.getTime());
         holder.tvTitle.setText(match.getTitle());
-        holder.tvPlayers.setText(match.getCurrentPlayers() + "/" + match.getMaxPlayers() + " players");
+        holder.tvPlayers.setText(holder.itemView.getContext().getString(R.string.match_players_count, match.getCurrentPlayers(), match.getMaxPlayers()));
 
         holder.tvLocation.setText("📍 " + match.getLocation());
 
@@ -61,7 +61,7 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
         holder.btnJoin.setOnClickListener(v -> {
             if (!match.isJoined()) {
                 if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
-                    Toast.makeText(v.getContext(), "Trận đấu đã đủ người!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(v.getContext(), R.string.match_full_toast, Toast.LENGTH_SHORT).show();
                     return;
                 }
                 match.setCurrentPlayers(match.getCurrentPlayers() + 1);
@@ -81,7 +81,7 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
 
                 NotificationStore.addAndNotify(
                         v.getContext(),
-                        "You left match \"" + match.getTitle() + "\"",
+                        v.getContext().getString(R.string.notification_left_match, match.getTitle()),
                         AppNotification.CATEGORY_MATCHES,
                         AppNotification.TYPE_CANCELLED
                 );
@@ -97,11 +97,11 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
 
     private void updateJoinButtonUI(MaterialButton btn, boolean isJoined, View itemView) {
         if (isJoined) {
-            btn.setText("Joined");
+            btn.setText(R.string.match_joined_short);
             btn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), R.color.cm_pill_bg)));
             btn.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.cm_green));
         } else {
-            btn.setText("Join");
+            btn.setText(R.string.match_join_short);
             btn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), R.color.cm_green)));
             btn.setTextColor(ContextCompat.getColor(itemView.getContext(), android.R.color.white));
         }

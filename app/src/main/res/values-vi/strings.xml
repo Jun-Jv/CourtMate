@@ -241,4 +241,135 @@
     <string name="cancel_reason_4">Lý do khác</string>
     <string name="cancel_booking">Hủy đặt sân</string>
 
+    <!-- Rating -->
+    <string name="rating_already">Bạn đã đánh giá buổi chơi này.</string>
+    <string name="rating_hint">Viết nhận xét ngắn về sân hoặc trận đấu...</string>
+    <string name="rating_submit">Gửi đánh giá</string>
+    <string name="rating_select_star">Vui lòng chọn ít nhất 1 sao.</string>
+    <string name="rating_thanks">Cảm ơn bạn! Đánh giá đã được cập nhật.</string>
+    <string name="rating_unavailable">Không thể đánh giá</string>
+    <string name="rating_done">Đã đánh giá ✓</string>
+    <string name="rating_experience">Đánh giá trải nghiệm</string>
+
+    <!-- Common errors -->
+    <string name="error_occurred">Đã xảy ra lỗi: %1$s</string>
+
+    <!-- Cancel booking -->
+    <string name="cancel_default_subtitle">Sân cầu lông Tân Bình · 19:00</string>
+    <string name="rating_title">Đánh giá %1$s</string>
+    <string name="email_support_subject">Yêu cầu hỗ trợ CourtMate</string>
+    <string name="notifications_title">Thông báo</string>
+    <string name="notifications_all">Tất cả</string>
+    <string name="notifications_matches">Kèo</string>
+    <string name="notifications_clubs">Câu lạc bộ</string>
+    <string name="notifications_empty">Chưa có thông báo nào.</string>
+
+    <string name="pathfinding_title">COURTMATE</string>
+    <string name="pathfinding_subtitle">Tìm đường đến sân thể thao</string>
+    <string name="pathfinding_start_label">ĐIỂM XUẤT PHÁT</string>
+    <string name="pathfinding_destination_label">SÂN THỂ THAO</string>
+    <string name="pathfinding_destination">Đại học Kinh tế - Luật</string>
+    <string name="pathfinding_find_route">TÌM ĐƯỜNG</string>
+    <string name="pathfinding_result_default">Khoảng cách và thời gian sẽ hiển thị tại đây.</string>
+    <string name="pathfinding_open_map">MỞ BẢN ĐỒ</string>
+
+
+    <!-- Pathfinding -->
+    <string name="pathfinding_api_key_error">Bạn chưa nhập GraphHopper API key hoặc API key không hợp lệ.</string>
+    <string name="pathfinding_loading">Đang tìm đường...</string>
+    <string name="pathfinding_result_success">TÌM ĐƯỜNG THÀNH CÔNG!\n\nKhoảng cách: %1$.2f km\nThời gian dự kiến: %2$d phút</string>
+    <string name="pathfinding_route_error">Không tìm được đường.\nVui lòng kiểm tra kết nối Internet, API key và cấu hình GraphHopper.</string>
+    <string name="pathfinding_error_toast">Đã xảy ra lỗi khi tìm đường.</string>
+    <string name="pathfinding_map_error">Không mở được bản đồ.</string>
+
+    <!-- Help & Feedback -->
+    <string name="feedback_select_star">Vui lòng chọn số sao đánh giá.</string>
+    <string name="feedback_submitted">Cảm ơn bạn đã gửi đánh giá!</string>
+    <string name="email_send_chooser">Gửi email</string>
+
+    <!-- Help & Feedback -->
+    <string name="help_feedback_title">Trợ giúp &amp; Phản hồi</string>
+    <string name="help_faq_title">Câu hỏi thường gặp</string>
+
+    <string name="help_faq_q1">Làm thế nào để đặt sân?</string>
+    <string name="help_faq_a1">Chọn sân thể thao, chọn khung giờ còn trống và làm theo hướng dẫn để hoàn tất đặt sân.</string>
+
+    <string name="help_faq_q2">Làm thế nào để hủy lịch đặt sân?</string>
+    <string name="help_faq_a2">Vào mục lịch đặt sân, chọn lịch bạn muốn hủy và làm theo hướng dẫn hủy đặt sân.</string>
+
+    <string name="help_faq_q3">Làm thế nào để liên hệ với chủ sân?</string>
+    <string name="help_faq_a3">Mở thông tin sân và sử dụng tính năng trò chuyện để liên hệ với chủ sân.</string>
+
+    <string name="help_rate_send_feedback">Đánh giá &amp; Gửi phản hồi</string>
+    <string name="help_tap_stars">Nhấn vào số sao để đánh giá trải nghiệm của bạn</string>
+
+    <string name="feedback_topic_booking">Đặt sân</string>
+    <string name="feedback_topic_matches">Kèo &amp; Câu lạc bộ</string>
+    <string name="feedback_topic_app">Trải nghiệm ứng dụng</string>
+    <string name="feedback_comment_hint">Hãy chia sẻ ý kiến của bạn...</string>
+    <string name="feedback_submit">Gửi phản hồi</string>
+
+    <string name="help_direct_support">Hỗ trợ trực tiếp</string>
+    <string name="help_call_hotline">Gọi hotline</string>
+    <string name="help_email_support">Hỗ trợ qua email</string>
+
+
+    <!-- BOOKING AND MATCH LOCALIZATION -->
+    <string name="booking_court_1">Sân 1</string>
+    <string name="booking_court_2">Sân 2</string>
+    <string name="booking_court_3">Sân 3</string>
+    <string name="booking_default_venue">Sân thể thao</string>
+    <string name="booking_hour_plural">giờ</string>
+    <string name="booking_hour_singular">giờ</string>
+    <string name="booking_summary_session">%1$d %2$s · %3$s</string>
+
+    <!-- CLUB -->
+    <string name="club_description_meta">%1$s · %2$d thành viên · %3$s · %4$s</string>
+    <string name="club_distance_km">cách %1$.1f km</string>
+    <string name="club_find_route">Tìm đường</string>
+    <string name="club_stat_courts">Sân</string>
+    <string name="club_stat_matches">Trận đấu</string>
+    <string name="club_stat_members">Thành viên</string>
+
+    <!-- MATCH -->
+    <string name="match_detail_title">Chi tiết kèo</string>
+    <string name="match_duration_two_hours">2 giờ</string>
+    <string name="match_find_route">Tìm đường</string>
+    <string name="match_full_toast">Kèo này đã đủ người.</string>
+    <string name="match_host_meta">Người tổ chức</string>
+    <string name="match_join">Tham gia kèo</string>
+    <string name="match_join_short">Tham gia</string>
+    <string name="match_joined_short">Đã tham gia</string>
+    <string name="match_leave">Rời kèo</string>
+    <string name="match_location_calculating">%1$s · Đang tính khoảng cách...</string>
+    <string name="match_location_distance">%1$s · cách %2$s</string>
+    <string name="match_not_found">Không tìm thấy kèo.</string>
+    <string name="match_players_count">%1$d/%2$d người chơi</string>
+    <string name="match_players_title">Người tham gia (%1$d/%2$d)</string>
+    <string name="match_price_details">50k / người</string>
+    <string name="match_skill_details">Trình độ: %1$s</string>
+    <string name="match_spots_left">Còn %1$d chỗ</string>
+    <string name="match_time_duration">%1$s · %2$s</string>
+
+    <!-- NOTIFICATIONS -->
+    <string name="notification_days_ago">%1$d ngày trước</string>
+    <string name="notification_hour_ago">1 giờ trước</string>
+    <string name="notification_hours_ago">%1$d giờ trước</string>
+    <string name="notification_joined_club">Bạn đã tham gia %1$s</string>
+    <string name="notification_just_now">Vừa xong</string>
+    <string name="notification_left_club">Bạn đã rời %1$s</string>
+    <string name="notification_left_match">Bạn đã rời kèo "%1$s"</string>
+    <string name="notification_minutes_ago">%1$d phút trước</string>
+    <string name="notification_yesterday">Hôm qua</string>
+    <string name="match_price_label">Giá</string>
+    <string name="notification_joined_match">Bạn đã tham gia kèo "%1$s" (%2$s)</string>
+    <string name="notification_booking_confirmed">Đặt sân thành công tại %1$s vào ngày %2$s, lúc %3$s</string>
+    <string name="notification_booking_cancelled">Đặt sân %1$s tại %2$s đã bị hủy.</string>
+    <string name="notification_feedback_recorded">Cảm ơn bạn! Đánh giá %1$s sao (%2$s) của bạn đã được ghi nhận.</string>
+
+    <!-- Notification channel -->
+    <string name="notification_channel_name">Thông báo CourtMate</string>
+    <string name="notification_channel_description">Thông báo về đặt sân, kèo đấu và câu lạc bộ</string>
+
+
 </resources>

@@ -37,7 +37,12 @@ public class HelpFeedbackActivity extends BaseActivity {
             final int baseTop = header.getPaddingTop();
             ViewCompat.setOnApplyWindowInsetsListener(header, (v, insets) -> {
                 Insets bars = insets.getInsets(WindowInsetsCompat.Type.statusBars());
-                v.setPadding(v.getPaddingLeft(), Math.max(baseTop, bars.top + 8), v.getPaddingRight(), v.getPaddingBottom());
+                v.setPadding(
+                        v.getPaddingLeft(),
+                        Math.max(baseTop, bars.top + 8),
+                        v.getPaddingRight(),
+                        v.getPaddingBottom()
+                );
                 return insets;
             });
         }
@@ -61,6 +66,7 @@ public class HelpFeedbackActivity extends BaseActivity {
         chipBooking.setOnClickListener(v -> selectTopic("Court Booking"));
         chipMatch.setOnClickListener(v -> selectTopic("Matches & Clubs"));
         chipBug.setOnClickListener(v -> selectTopic("App Experience"));
+
         selectTopic("Court Booking");
 
         RatingBar ratingBar = findViewById(R.id.ratingBarApp);
@@ -70,11 +76,18 @@ public class HelpFeedbackActivity extends BaseActivity {
         MaterialButton btnSubmit = findViewById(R.id.btnSubmitFeedback);
         btnSubmit.setOnClickListener(v -> {
             float stars = ratingBar.getRating();
+
             if (stars <= 0f) {
-                Toast.makeText(this, "Please select at least 1 star.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(
+                        this,
+                        R.string.feedback_select_star,
+                        Toast.LENGTH_SHORT
+                ).show();
                 return;
             }
+
             String comment = etComment.getText().toString().trim();
+
             RatingStore.submitRatingAndFeedback(
                     this,
                     null,
@@ -82,19 +95,39 @@ public class HelpFeedbackActivity extends BaseActivity {
                     stars,
                     comment
             );
-            Toast.makeText(this, "Feedback submitted! Your Rating has been updated.", Toast.LENGTH_SHORT).show();
+
+            Toast.makeText(
+                    this,
+                    R.string.feedback_submitted,
+                    Toast.LENGTH_SHORT
+            ).show();
+
             finish();
         });
 
         findViewById(R.id.btnCallHotline).setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_DIAL, Uri.parse("tel:02838102024"));
+            Intent intent = new Intent(
+                    Intent.ACTION_DIAL,
+                    Uri.parse("tel:02838102024")
+            );
             startActivity(intent);
         });
 
         findViewById(R.id.btnEmailSupport).setOnClickListener(v -> {
-            Intent intent = new Intent(Intent.ACTION_SENDTO, Uri.parse("mailto:support@courtmate.vn"));
-            intent.putExtra(Intent.EXTRA_SUBJECT, "CourtMate Support Request");
-            startActivity(Intent.createChooser(intent, "Send Email"));
+            Intent intent = new Intent(
+                    Intent.ACTION_SENDTO,
+                    Uri.parse("mailto:support@courtmate.vn")
+            );
+
+            intent.putExtra(
+                    Intent.EXTRA_SUBJECT,
+                    getString(R.string.email_support_subject)
+            );
+
+            startActivity(Intent.createChooser(
+                    intent,
+                    getString(R.string.email_send_chooser)
+            ));
         });
     }
 
@@ -107,6 +140,7 @@ public class HelpFeedbackActivity extends BaseActivity {
 
     private void selectTopic(String topic) {
         selectedTopic = topic;
+
         styleChip(chipBooking, "Court Booking".equals(topic));
         styleChip(chipMatch, "Matches & Clubs".equals(topic));
         styleChip(chipBug, "App Experience".equals(topic));
@@ -114,35 +148,54 @@ public class HelpFeedbackActivity extends BaseActivity {
 
     private void styleChip(TextView chip, boolean selected) {
         float density = getResources().getDisplayMetrics().density;
+
         GradientDrawable bg = new GradientDrawable();
         bg.setCornerRadius(100 * density);
+
         if (selected) {
             bg.setColor(Color.parseColor("#E8F5E9"));
-            bg.setStroke((int) (1 * density), Color.parseColor("#1E9E4A"));
+            bg.setStroke(
+                    (int) (1 * density),
+                    Color.parseColor("#1E9E4A")
+            );
             chip.setTextColor(Color.parseColor("#1E9E4A"));
         } else {
             bg.setColor(Color.WHITE);
-            bg.setStroke((int) (1 * density), Color.parseColor("#E5E7EB"));
+            bg.setStroke(
+                    (int) (1 * density),
+                    Color.parseColor("#E5E7EB")
+            );
             chip.setTextColor(Color.parseColor("#374151"));
         }
+
         chip.setBackground(bg);
     }
 
     private void styleCard(View view) {
         float density = getResources().getDisplayMetrics().density;
+
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.WHITE);
         bg.setCornerRadius(16 * density);
-        bg.setStroke((int) (1 * density), Color.parseColor("#E5E7EB"));
+        bg.setStroke(
+                (int) (1 * density),
+                Color.parseColor("#E5E7EB")
+        );
+
         view.setBackground(bg);
     }
 
     private void styleInputBox(View view) {
         float density = getResources().getDisplayMetrics().density;
+
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.parseColor("#F9FAFB"));
         bg.setCornerRadius(12 * density);
-        bg.setStroke((int) (1 * density), Color.parseColor("#D1D5DB"));
+        bg.setStroke(
+                (int) (1 * density),
+                Color.parseColor("#D1D5DB")
+        );
+
         view.setBackground(bg);
     }
 }

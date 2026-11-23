@@ -120,35 +120,48 @@ public class BookingDetailActivity extends BaseActivity {
 
     private void showRateDialog() {
         if (record == null) return;
+
         if (RatingStore.isTargetRated(this, record.getBookingId())) {
-            Toast.makeText(this, "You have already rated this session.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.rating_already, Toast.LENGTH_SHORT).show();
             return;
         }
 
         float density = getResources().getDisplayMetrics().density;
+
         LinearLayout container = new LinearLayout(this);
         container.setOrientation(LinearLayout.VERTICAL);
-        container.setPadding((int) (20 * density), (int) (16 * density), (int) (20 * density), (int) (8 * density));
+        container.setPadding(
+                (int) (20 * density),
+                (int) (16 * density),
+                (int) (20 * density),
+                (int) (8 * density)
+        );
 
         RatingBar ratingBar = new RatingBar(this);
         ratingBar.setNumStars(5);
         ratingBar.setStepSize(0.5f);
         ratingBar.setRating(5.0f);
-        ratingBar.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#1E9E4A")));
+        ratingBar.setProgressTintList(
+                ColorStateList.valueOf(Color.parseColor("#1E9E4A"))
+        );
+
         LinearLayout.LayoutParams rbParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         );
+
         rbParams.gravity = Gravity.CENTER_HORIZONTAL;
         ratingBar.setLayoutParams(rbParams);
 
         EditText etComment = new EditText(this);
-        etComment.setHint("Write a quick review about the court or match...");
+        etComment.setHint(R.string.rating_hint);
         etComment.setMinLines(2);
+
         LinearLayout.LayoutParams etParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
         );
+
         etParams.topMargin = (int) (12 * density);
         etComment.setLayoutParams(etParams);
 
@@ -156,14 +169,21 @@ public class BookingDetailActivity extends BaseActivity {
         container.addView(etComment);
 
         new AlertDialog.Builder(this)
-                .setTitle("Rate " + record.getVenueName())
+                .setTitle(getString(R.string.rating_title, record.getVenueName()))
                 .setView(container)
-                .setPositiveButton("Submit", (dialog, which) -> {
+                .setPositiveButton(R.string.rating_submit, (dialog, which) -> {
+
                     float stars = ratingBar.getRating();
+
                     if (stars <= 0f) {
-                        Toast.makeText(this, "Please select at least 1 star.", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(
+                                this,
+                                R.string.rating_select_star,
+                                Toast.LENGTH_SHORT
+                        ).show();
                         return;
                     }
+
                     RatingStore.submitRatingAndFeedback(
                             this,
                             record.getBookingId(),
@@ -171,13 +191,18 @@ public class BookingDetailActivity extends BaseActivity {
                             stars,
                             etComment.getText().toString().trim()
                     );
-                    Toast.makeText(this, "Thank you! Your Rating has been updated.", Toast.LENGTH_SHORT).show();
+
+                    Toast.makeText(
+                            this,
+                            R.string.rating_thanks,
+                            Toast.LENGTH_SHORT
+                    ).show();
+
                     updateRateButtonState();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.review_cancel, null)
                 .show();
     }
-
     private void updateRateButtonState() {
         if (record == null || btnRateBooking == null) return;
         boolean isCancelled = "CANCELLED".equalsIgnoreCase(record.getStatus());
@@ -185,18 +210,18 @@ public class BookingDetailActivity extends BaseActivity {
 
         if (isCancelled) {
             btnRateBooking.setEnabled(false);
-            btnRateBooking.setText("Rate Experience (Unavailable)");
+            btnRateBooking.setText(R.string.rating_unavailable);
             btnRateBooking.setTextColor(Color.parseColor("#9CA3AF"));
             btnRateBooking.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#E5E7EB")));
         } else if (alreadyRated) {
             btnRateBooking.setEnabled(false);
-            btnRateBooking.setText("Rated ✓");
+            btnRateBooking.setText(R.string.rating_done);
             btnRateBooking.setTextColor(Color.parseColor("#1E9E4A"));
             btnRateBooking.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
             btnRateBooking.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
         } else {
             btnRateBooking.setEnabled(true);
-            btnRateBooking.setText("Rate Experience");
+            btnRateBooking.setText(R.string.rating_experience);
             btnRateBooking.setTextColor(Color.parseColor("#1E9E4A"));
             btnRateBooking.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
             btnRateBooking.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#1E9E4A")));
@@ -208,7 +233,11 @@ public class BookingDetailActivity extends BaseActivity {
 
         String status = record.getStatus();
         boolean isCancelled = "CANCELLED".equalsIgnoreCase(status);
-        tvStatus.setText(isCancelled ? "Cancelled" : "Confirmed");
+        tvStatus.setText(
+                isCancelled
+                        ? R.string.details_cancelled
+                        : R.string.details_confirmed
+        );
         tvStatus.setTextColor(isCancelled ? Color.parseColor("#D32F2F") : Color.parseColor("#1E9E4A"));
 
         tvBookingId.setText(record.getBookingId());
@@ -223,17 +252,27 @@ public class BookingDetailActivity extends BaseActivity {
 
         tvVenueName.setText(record.getVenueName());
         tvVenueAddress.setText(record.getVenueAddress());
-        tvReception.setText("Reception: " + record.getReceptionPhone());
-        tvBookedBy.setText("Booked by: " + record.getContactName());
+        tvReception.setText(getString(
+                R.string.details_reception,
+                record.getReceptionPhone()
+        ));
+
+        tvBookedBy.setText(getString(
+                R.string.details_booked_by,
+                record.getContactName()
+        ));
         String dueFormatted = CourtBookingStore.formatVnd(record.getTotalAmountVnd());
-        tvDueAtCourt.setText("Due at court: " + dueFormatted);
+        tvDueAtCourt.setText(getString(
+                R.string.details_due,
+                dueFormatted
+        ));
         tvNote.setText("Show booking ID " + record.getBookingId()
                 + " at reception. Pay " + dueFormatted
                 + " directly to the venue. Session: " + record.getTimeSlot() + ".");
 
         if (isCancelled) {
             btnCancelBooking.setEnabled(false);
-            btnCancelBooking.setText("Booking cancelled");
+            btnCancelBooking.setText(R.string.details_cancelled);
         } else {
             btnCancelBooking.setEnabled(true);
             btnCancelBooking.setText(R.string.details_cancel);

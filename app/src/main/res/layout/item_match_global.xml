@@ -86,7 +86,7 @@
             android:layout_height="36dp"
             android:insetTop="0dp"
             android:insetBottom="0dp"
-            android:text="Join"
+            android:text="@string/match_join_short"
             android:textAllCaps="false"
             android:textSize="13sp"
             app:backgroundTint="@color/cm_green"

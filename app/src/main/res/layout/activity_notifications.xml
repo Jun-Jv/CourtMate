@@ -22,7 +22,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="@drawable/bg_circle_outline"
-            android:contentDescription="Back"
+            android:contentDescription="@string/action_back"
             android:padding="10dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="#111827" />
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
-            android:text="Notifications"
+            android:text="@string/notifications_title"
             android:textColor="#111827"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -51,7 +51,7 @@
             android:layout_height="36dp"
             android:gravity="center"
             android:paddingHorizontal="18dp"
-            android:text="All"
+            android:text="@string/notifications_all"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -62,7 +62,7 @@
             android:layout_marginStart="10dp"
             android:gravity="center"
             android:paddingHorizontal="18dp"
-            android:text="Matches"
+            android:text="@string/notifications_matches"
             android:textSize="14sp"
             android:textStyle="bold" />
 
@@ -73,7 +73,7 @@
             android:layout_marginStart="10dp"
             android:gravity="center"
             android:paddingHorizontal="18dp"
-            android:text="Clubs"
+            android:text="@string/notifications_clubs"
             android:textSize="14sp"
             android:textStyle="bold" />
     </LinearLayout>
@@ -97,7 +97,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
-            android:text="No notifications yet."
+            android:text="@string/notifications_empty"
             android:textColor="#6B7280"
             android:textSize="15sp"
             android:visibility="gone" />

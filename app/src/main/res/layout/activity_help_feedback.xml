@@ -22,7 +22,7 @@
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="@drawable/bg_circle_outline"
-            android:contentDescription="Back"
+            android:contentDescription="@string/action_back"
             android:padding="10dp"
             android:src="@drawable/ic_arrow_back"
             app:tint="#111827" />
@@ -31,7 +31,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
-            android:text="Help &amp; feedback"
+            android:text="@string/help_feedback_title"
             android:textColor="#111827"
             android:textSize="22sp"
             android:textStyle="bold" />
@@ -56,7 +56,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="10dp"
-                android:text="Frequently Asked Questions"
+                android:text="@string/help_faq_title"
                 android:textColor="#111827"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -73,7 +73,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="1. How do I cancel a court booking?"
+                    android:text="@string/help_faq_q1"
                     android:textColor="#111827"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -83,7 +83,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Go to Profile → My bookings, tap on your upcoming booking, and select Cancel Booking at the bottom."
+                    android:text="@string/help_faq_a1"
                     android:textColor="#4B5563"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -101,7 +101,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="2. How does 'Pay at the court' work?"
+                    android:text="@string/help_faq_q2"
                     android:textColor="#111827"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -111,7 +111,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Your slot is reserved immediately. Arrive 10 minutes early and pay directly at the court reception using cash or QR transfer."
+                    android:text="@string/help_faq_a2"
                     android:textColor="#4B5563"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -129,7 +129,7 @@
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="3. How is my Profile Rating calculated?"
+                    android:text="@string/help_faq_q3"
                     android:textColor="#111827"
                     android:textSize="14sp"
                     android:textStyle="bold" />
@@ -139,7 +139,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="Your Rating reflects the average score from your match/venue reviews and experience ratings submitted in CourtMate."
+                    android:text="@string/help_faq_a3"
                     android:textColor="#4B5563"
                     android:textSize="13sp"
                     android:visibility="gone" />
@@ -150,7 +150,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:text="Rate Experience &amp; Send Feedback"
+                android:text="@string/help_rate_send_feedback"
                 android:textColor="#111827"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -166,7 +166,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Tap stars to rate (updates your Profile Rating)"
+                    android:text="@string/help_tap_stars"
                     android:textColor="#4B5563"
                     android:textSize="13sp" />
 
@@ -199,7 +199,7 @@
                             android:layout_height="34dp"
                             android:gravity="center"
                             android:paddingHorizontal="14dp"
-                            android:text="Court Booking"
+                            android:text="@string/feedback_topic_booking"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
@@ -210,7 +210,7 @@
                             android:layout_marginStart="8dp"
                             android:gravity="center"
                             android:paddingHorizontal="14dp"
-                            android:text="Matches &amp; Clubs"
+                            android:text="@string/feedback_topic_matches"
                             android:textSize="13sp"
                             android:textStyle="bold" />
 
@@ -221,7 +221,7 @@
                             android:layout_marginStart="8dp"
                             android:gravity="center"
                             android:paddingHorizontal="14dp"
-                            android:text="App Experience"
+                            android:text="@string/feedback_topic_app"
                             android:textSize="13sp"
                             android:textStyle="bold" />
                     </LinearLayout>
@@ -233,7 +233,7 @@
                     android:layout_height="100dp"
                     android:layout_marginTop="12dp"
                     android:gravity="top|start"
-                    android:hint="Tell us what you like or what we can improve..."
+                    android:hint="@string/feedback_comment_hint"
                     android:inputType="textMultiLine"
                     android:padding="12dp"
                     android:textColor="#111827"
@@ -246,7 +246,7 @@
                     android:layout_height="48dp"
                     android:layout_marginTop="14dp"
                     android:backgroundTint="#1E9E4A"
-                    android:text="Submit Feedback"
+                    android:text="@string/feedback_submit"
                     android:textAllCaps="false"
                     android:textColor="@android:color/white"
                     android:textSize="15sp"
@@ -259,7 +259,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:text="Need Direct Support?"
+                android:text="@string/help_direct_support"
                 android:textColor="#111827"
                 android:textSize="16sp"
                 android:textStyle="bold" />
@@ -276,7 +276,7 @@
                     android:layout_height="46dp"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
-                    android:text="Call Hotline"
+                    android:text="@string/help_call_hotline"
                     android:textAllCaps="false"
                     android:textColor="#1E9E4A"
                     app:cornerRadius="12dp"
@@ -289,7 +289,7 @@
                     android:layout_height="46dp"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
-                    android:text="Email Support"
+                    android:text="@string/help_email_support"
                     android:textAllCaps="false"
                     android:textColor="#1E9E4A"
                     app:cornerRadius="12dp"

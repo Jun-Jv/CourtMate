@@ -31,12 +31,6 @@ public class BookCourtActivity extends BaseActivity {
     public static final String EXTRA_LAT = "extra_lat";
     public static final String EXTRA_LON = "extra_lon";
 
-    private static final String[] COURTS = {
-            "Court 1 · Wooden floor",
-            "Court 2 · Wooden floor",
-            "Court 3 · Rubber floor"
-    };
-
     private static final String[] COURT_STATES = {
             "FULL", "SELECTED", "AVAILABLE"
     };
@@ -50,7 +44,7 @@ public class BookCourtActivity extends BaseActivity {
 
     private static final int SLOT_PRICE = 120000;
 
-    private String venueName = "Sân cầu lông Tân Bình";
+    private String venueName;
     private String venueAddress = "123 Hoàng Hoa Thám, Tân Bình, TP.HCM";
 
     private double venueLat = 10.8006;
@@ -75,6 +69,8 @@ public class BookCourtActivity extends BaseActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_book_court);
+
+        venueName = getString(R.string.booking_default_venue);
 
         // Nhận thông tin sân
         String passedName = getIntent().getStringExtra(EXTRA_VENUE_NAME);
@@ -167,7 +163,7 @@ public class BookCourtActivity extends BaseActivity {
     private void updateMonthTitle() {
 
         SimpleDateFormat format =
-                new SimpleDateFormat("MMMM yyyy", Locale.ENGLISH);
+                new SimpleDateFormat("MMMM yyyy", Locale.getDefault());
 
         tvMonthTitle.setText(format.format(selectedDate.getTime()));
     }
@@ -185,7 +181,7 @@ public class BookCourtActivity extends BaseActivity {
         SimpleDateFormat format =
                 new SimpleDateFormat(
                         "EEE, dd MMM yyyy",
-                        Locale.ENGLISH
+                        Locale.getDefault()
                 );
 
         return format.format(date.getTime());
@@ -245,7 +241,7 @@ public class BookCourtActivity extends BaseActivity {
             tvW.setText(
                     new SimpleDateFormat(
                             "EEE",
-                            Locale.ENGLISH
+                            Locale.getDefault()
                     ).format(date.getTime())
             );
 
@@ -289,6 +285,14 @@ public class BookCourtActivity extends BaseActivity {
         }
     }
 
+    private String[] getCourtNames() {
+        return new String[]{
+                getString(R.string.booking_court_1),
+                getString(R.string.booking_court_2),
+                getString(R.string.booking_court_3)
+        };
+    }
+
     // Hiển thị danh sách sân
     private void renderCourts() {
 
@@ -300,7 +304,9 @@ public class BookCourtActivity extends BaseActivity {
         int padH = (int) (10 * getResources()
                 .getDisplayMetrics().density);
 
-        for (int i = 0; i < COURTS.length; i++) {
+        String[] courtNames = getCourtNames();
+
+        for (int i = 0; i < courtNames.length; i++) {
 
             final int idx = i;
 
@@ -338,7 +344,7 @@ public class BookCourtActivity extends BaseActivity {
                     );
 
             tvName.setLayoutParams(nameParams);
-            tvName.setText(COURTS[i]);
+            tvName.setText(courtNames[i]);
             tvName.setTextSize(13f);
 
             tvName.setTextColor(
@@ -352,18 +358,13 @@ public class BookCourtActivity extends BaseActivity {
             tvState.setTextSize(12f);
 
             if (isFull) {
-
-                tvState.setText("Full");
+                tvState.setText(R.string.booking_full);
                 tvState.setTextColor(Color.parseColor("#9CA3AF"));
-
             } else if (isSelected) {
-
-                tvState.setText("Selected");
+                tvState.setText(R.string.booking_selected);
                 tvState.setTextColor(Color.parseColor("#1E9E4A"));
-
             } else {
-
-                tvState.setText("Available");
+                tvState.setText(R.string.booking_available);
                 tvState.setTextColor(Color.parseColor("#1E9E4A"));
             }
 
@@ -440,12 +441,9 @@ public class BookCourtActivity extends BaseActivity {
             tvRight.setTextSize(12f);
 
             if (active) {
-
-                tvRight.setText("Selected");
+                tvRight.setText(R.string.booking_selected);
                 tvRight.setTextColor(Color.parseColor("#1E9E4A"));
-
             } else {
-
                 tvRight.setText("120k");
                 tvRight.setTextColor(Color.parseColor("#111827"));
             }
@@ -467,7 +465,7 @@ public class BookCourtActivity extends BaseActivity {
 
                         Toast.makeText(
                                 this,
-                                "Chọn ít nhất 1 khung giờ",
+                                R.string.booking_select_slot_error,
                                 Toast.LENGTH_SHORT
                         ).show();
                     }
@@ -514,15 +512,13 @@ public class BookCourtActivity extends BaseActivity {
 
         int total = hours * SLOT_PRICE;
 
-        String courtShort =
-                COURTS[selectedCourtIndex].split(" · ")[0];
+        String courtShort = getCourtNames()[selectedCourtIndex].split(" · ")[0];
+        String hourLabel = getString(hours > 1
+                ? R.string.booking_hour_plural
+                : R.string.booking_hour_singular);
 
-        tvSummarySession.setText(
-                hours
-                        + (hours > 1 ? " hours" : " hour")
-                        + " · "
-                        + courtShort
-        );
+        tvSummarySession.setText(getString(
+                R.string.booking_summary_session, hours, hourLabel, courtShort));
 
         tvSummaryTotal.setText(
                 CourtBookingStore.formatVnd(total)
@@ -537,7 +533,7 @@ public class BookCourtActivity extends BaseActivity {
         int total = hours * SLOT_PRICE;
 
         String courtFull =
-                COURTS[selectedCourtIndex].replace(" · ", " - ");
+                getCourtNames()[selectedCourtIndex].replace(" · ", " - ");
 
         Intent intent = new Intent(
                 this,

@@ -42,7 +42,7 @@ public class MatchDetailActivity extends BaseActivity {
         match = Match.getMatchById(matchId);
 
         if (match == null) {
-            Toast.makeText(this, "Không tìm thấy kèo!", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.match_not_found, Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
@@ -80,19 +80,19 @@ public class MatchDetailActivity extends BaseActivity {
 
         tvSport.setText(match.getSport());
         tvTitle.setText(match.getTitle());
-        tvTime.setText("📅 " + match.getTime() + " · 2 hours");
-        tvSkill.setText("📊 " + match.getSkillLevel() + " · Mixed doubles, 2 courts");
-        tvPrice.setText("💵 50k per person\nPay at the court");
+        tvTime.setText("📅 " + getString(R.string.match_time_duration, match.getTime(), getString(R.string.match_duration_two_hours)));
+        tvSkill.setText("📊 " + getString(R.string.match_skill_details, match.getSkillLevel()));
+        tvPrice.setText("💵 " + getString(R.string.match_price_details));
 
-        tvLocation.setText("📍 " + match.getLocation() + " · Đang tính...");
+        tvLocation.setText("📍 " + getString(R.string.match_location_calculating, match.getLocation()));
         RouteHelper.getDistanceAsync(match.getLatitude(), match.getLongitude(), distanceText -> {
-            tvLocation.setText("📍 " + match.getLocation() + " · " + distanceText);
+            tvLocation.setText("📍 " + getString(R.string.match_location_distance, match.getLocation(), distanceText));
         });
 
         btnJoinMatch.setOnClickListener(v -> {
             if (!match.isJoined()) {
                 if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
-                    Toast.makeText(this, "Trận đấu đã đủ người!", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, R.string.match_full_toast, Toast.LENGTH_SHORT).show();
                     return;
                 }
                 match.setCurrentPlayers(match.getCurrentPlayers() + 1);
@@ -115,7 +115,7 @@ public class MatchDetailActivity extends BaseActivity {
 
                 NotificationStore.addAndNotify(
                         this,
-                        "You left match \"" + match.getTitle() + "\"",
+                        getString(R.string.notification_left_match, match.getTitle()),
                         AppNotification.CATEGORY_MATCHES,
                         AppNotification.TYPE_CANCELLED
                 );
@@ -132,9 +132,9 @@ public class MatchDetailActivity extends BaseActivity {
     }
 
     private void updatePlayerUI() {
-        tvPlayersTitle.setText("Players (" + match.getCurrentPlayers() + "/" + match.getMaxPlayers() + ")");
+        tvPlayersTitle.setText(getString(R.string.match_players_title, match.getCurrentPlayers(), match.getMaxPlayers()));
         int spotsLeft = match.getMaxPlayers() - match.getCurrentPlayers();
-        tvSpotsLeft.setText(spotsLeft + " spots left");
+        tvSpotsLeft.setText(getString(R.string.match_spots_left, spotsLeft));
 
         layoutAvatars.removeAllViews();
         generateAvatars(layoutAvatars, match.getCurrentPlayers());
@@ -142,11 +142,11 @@ public class MatchDetailActivity extends BaseActivity {
 
     private void updateJoinButtonUI() {
         if (match.isJoined()) {
-            btnJoinMatch.setText("Leave match");
+            btnJoinMatch.setText(R.string.match_leave);
             btnJoinMatch.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
             btnJoinMatch.setTextColor(Color.parseColor("#D32F2F"));
         } else {
-            btnJoinMatch.setText("Join match");
+            btnJoinMatch.setText(R.string.match_join);
             btnJoinMatch.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.cm_green)));
             btnJoinMatch.setTextColor(ContextCompat.getColor(this, android.R.color.white));
         }

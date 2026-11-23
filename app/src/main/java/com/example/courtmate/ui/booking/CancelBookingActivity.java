@@ -65,7 +65,9 @@ public class CancelBookingActivity extends BaseActivity {
             ));
 
         } else {
-            tvSubtitle.setText("Sân cầu lông Tân Bình · 19:00");
+            tvSubtitle.setText(
+                    getString(R.string.cancel_default_subtitle)
+            );
 
             tvTotal.setText(getString(
                     R.string.cancel_total,

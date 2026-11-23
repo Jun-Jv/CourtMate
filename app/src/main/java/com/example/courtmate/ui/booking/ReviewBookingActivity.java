@@ -77,11 +77,32 @@ public class ReviewBookingActivity extends BaseActivity {
 
         tvVenue.setText(venueName != null ? venueName : "Sân cầu lông Tân Bình");
         tvAddress.setText(venueAddress != null ? venueAddress : "123 Hoàng Hoa Thám, Tân Bình, TP.HCM");
-        tvDate.setText("Date: " + (dateLabel != null ? dateLabel : "Tue, 19 Nov 2024"));
-        tvTime.setText("Time: " + (timeSlot != null ? timeSlot : "19:00 - 21:00"));
-        tvCourt.setText("Court: " + (courtName != null ? courtName : "Court 2 - Indoor"));
-        tvRentalLine.setText("Court rental (" + hours + "h x " + CourtBookingStore.formatVnd(unitPrice) + "): " + CourtBookingStore.formatVnd(totalAmount));
-        tvDueAtCourt.setText("Due at court: " + CourtBookingStore.formatVnd(totalAmount));
+        tvDate.setText(getString(
+                R.string.review_date,
+                dateLabel != null ? dateLabel : "Tue, 19 Nov 2024"
+        ));
+
+        tvTime.setText(getString(
+                R.string.review_time,
+                timeSlot != null ? timeSlot : "19:00 - 21:00"
+        ));
+
+        tvCourt.setText(getString(
+                R.string.review_court,
+                courtName != null ? courtName : "Court 2 - Indoor"
+        ));
+
+        tvRentalLine.setText(getString(
+                R.string.review_rental,
+                hours,
+                CourtBookingStore.formatVnd(unitPrice),
+                CourtBookingStore.formatVnd(totalAmount)
+        ));
+
+        tvDueAtCourt.setText(getString(
+                R.string.pay_due,
+                CourtBookingStore.formatVnd(totalAmount)
+        ));
 
         MaterialButton btnContinue = findViewById(R.id.btnContinueToPayment);
         btnContinue.setOnClickListener(v -> {
@@ -109,20 +130,20 @@ public class ReviewBookingActivity extends BaseActivity {
         container.setPadding(pad, pad / 2, pad, 0);
 
         final EditText edtName = new EditText(this);
-        edtName.setHint("Name");
+        edtName.setHint(R.string.review_name_hint);
         edtName.setText(contactName);
 
         final EditText edtPhone = new EditText(this);
-        edtPhone.setHint("Phone");
+        edtPhone.setHint(R.string.review_phone_input_hint);
         edtPhone.setText(contactPhone);
 
         container.addView(edtName);
         container.addView(edtPhone);
 
         new AlertDialog.Builder(this)
-                .setTitle("Booking contact")
+                .setTitle(R.string.review_contact)
                 .setView(container)
-                .setPositiveButton("Save", (dialog, which) -> {
+                .setPositiveButton(R.string.review_save, (dialog, which) -> {
                     String newName = edtName.getText().toString().trim();
                     String newPhone = edtPhone.getText().toString().trim();
                     if (!newName.isEmpty()) contactName = newName;
@@ -130,19 +151,25 @@ public class ReviewBookingActivity extends BaseActivity {
                     SessionContactHelper.saveCurrentUserContact(this, contactName, contactPhone);
                     updateContactTexts();
                 })
-                .setNegativeButton("Cancel", null)
+                .setNegativeButton(R.string.review_cancel, null)
                 .show();
     }
 
     private void updateContactTexts() {
         if (tvContactName != null) {
-            tvContactName.setText("Name: " + contactName);
+            tvContactName.setText(getString(
+                    R.string.review_name,
+                    contactName
+            ));
         }
         if (tvContactPhone != null) {
             String displayPhone = (contactPhone != null && !contactPhone.isEmpty())
                     ? contactPhone
                     : "Not set (tap to add)";
-            tvContactPhone.setText("Phone: " + displayPhone);
+            tvContactPhone.setText(getString(
+                    R.string.review_phone,
+                    displayPhone
+            ));
         }
     }
 }

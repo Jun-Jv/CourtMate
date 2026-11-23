@@ -1,3 +1,4 @@
+
 package com.example.courtmate.ui.profile;
 
 import android.content.res.ColorStateList;
@@ -31,28 +32,30 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
     @NonNull
     @Override
     public NotifViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_notification, parent, false);
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_notification, parent, false);
         return new NotifViewHolder(view);
     }
 
     @Override
     public void onBindViewHolder(@NonNull NotifViewHolder holder, int position) {
         AppNotification item = items.get(position);
+
         float density = holder.itemView.getResources().getDisplayMetrics().density;
 
-        // Nền thẻ trắng bo góc 16dp có viền mảnh
         GradientDrawable cardBg = new GradientDrawable();
         cardBg.setColor(Color.WHITE);
         cardBg.setCornerRadius(16 * density);
         cardBg.setStroke((int) (1 * density), Color.parseColor("#E5E7EB"));
         holder.itemView.setBackground(cardBg);
 
-        // Nền icon bo góc 12dp màu xanh nhạt
         GradientDrawable iconBg = new GradientDrawable();
         iconBg.setColor(Color.parseColor("#E8F5E9"));
         iconBg.setCornerRadius(12 * density);
         holder.ivIcon.setBackground(iconBg);
-        holder.ivIcon.setImageTintList(ColorStateList.valueOf(Color.parseColor("#1E9E4A")));
+        holder.ivIcon.setImageTintList(
+                ColorStateList.valueOf(Color.parseColor("#1E9E4A"))
+        );
 
         if (item.getIconType() == AppNotification.TYPE_BOOKING_CONFIRMED) {
             holder.ivIcon.setImageResource(R.drawable.ic_profile_bookings);
@@ -60,22 +63,35 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
             holder.ivIcon.setImageResource(R.drawable.ic_profile_notifications);
         }
 
-        holder.tvMessage.setText(item.getMessage());
-        holder.tvTime.setText(NotificationStore.formatRelativeTime(item.getTimestamp()));
+        // Lấy nội dung theo ngôn ngữ hiện tại, kể cả thông báo cũ đã lưu.
+        String message = NotificationStore.getLocalizedMessage(
+                holder.itemView.getContext(),
+                item
+        );
 
-        // Chấm xanh báo chưa đọc
+        holder.tvMessage.setText(message);
+
+        holder.tvTime.setText(
+                NotificationStore.formatRelativeTime(
+                        holder.itemView.getContext(),
+                        item.getTimestamp()
+                )
+        );
+
         GradientDrawable dotBg = new GradientDrawable();
         dotBg.setShape(GradientDrawable.OVAL);
         dotBg.setColor(Color.parseColor("#1E9E4A"));
         holder.viewUnreadDot.setBackground(dotBg);
-        holder.viewUnreadDot.setVisibility(item.isRead() ? View.INVISIBLE : View.VISIBLE);
 
-        // Bấm vào thông báo thì đánh dấu đã đọc (ẩn chấm xanh)
+        holder.viewUnreadDot.setVisibility(
+                item.isRead() ? View.INVISIBLE : View.VISIBLE
+        );
+
         holder.itemView.setOnClickListener(v -> {
             if (!item.isRead()) {
                 item.setRead(true);
                 NotificationStore.markAsRead(v.getContext(), item.getId());
-                notifyItemChanged(position);
+                notifyItemChanged(holder.getBindingAdapterPosition());
             }
         });
     }
@@ -86,12 +102,14 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
     }
 
     static class NotifViewHolder extends RecyclerView.ViewHolder {
+
         ImageView ivIcon;
         TextView tvMessage, tvTime;
         View viewUnreadDot;
 
         NotifViewHolder(@NonNull View itemView) {
             super(itemView);
+
             ivIcon = itemView.findViewById(R.id.ivNotifIcon);
             tvMessage = itemView.findViewById(R.id.tvNotifMessage);
             tvTime = itemView.findViewById(R.id.tvNotifTime);

@@ -37,11 +37,28 @@ public class BookingConfirmedActivity extends BaseActivity {
         TextView tvDue = findViewById(R.id.tvConfirmedDue);
 
         if (record != null) {
-            tvId.setText("Booking ID: " + record.getBookingId());
+            tvId.setText(getString(
+                    R.string.confirmed_booking_id,
+                    record.getBookingId()
+            ));
+
             tvVenue.setText(record.getVenueName());
-            tvDate.setText("Date: " + record.getDateLabel());
-            tvSession.setText("Session: " + record.getTimeSlot() + " · " + record.getCourtName());
-            tvDue.setText("Due at court: " + CourtBookingStore.formatVnd(record.getTotalAmountVnd()));
+
+            tvDate.setText(getString(
+                    R.string.confirmed_date,
+                    record.getDateLabel()
+            ));
+
+            tvSession.setText(getString(
+                    R.string.confirmed_session,
+                    record.getTimeSlot(),
+                    record.getCourtName()
+            ));
+
+            tvDue.setText(getString(
+                    R.string.confirmed_due,
+                    CourtBookingStore.formatVnd(record.getTotalAmountVnd())
+            ));
         }
 
         MaterialButton btnDetails = findViewById(R.id.btnViewBookingDetails);
