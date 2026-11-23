@@ -13,9 +13,11 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.courtmate.R;
+import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Club;
 import com.example.courtmate.utils.ClubManager;
 import com.example.courtmate.utils.LocationUtils;
+import com.example.courtmate.utils.NotificationStore;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
@@ -84,8 +86,20 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
                 boolean isJoined = ClubManager.isJoined(itemView.getContext(), club.getId());
                 if (isJoined) {
                     ClubManager.leaveClub(itemView.getContext(), club.getId());
+                    NotificationStore.addAndNotify(
+                            v.getContext(),
+                            "You left " + club.getName(),
+                            AppNotification.CATEGORY_CLUBS,
+                            AppNotification.TYPE_CANCELLED
+                    );
                 } else {
                     ClubManager.joinClub(itemView.getContext(), club.getId());
+                    NotificationStore.addAndNotify(
+                            v.getContext(),
+                            "You joined " + club.getName(),
+                            AppNotification.CATEGORY_CLUBS,
+                            AppNotification.TYPE_CLUB_JOINED
+                    );
                 }
                 updateJoinButton(btnJoin, !isJoined);
             });

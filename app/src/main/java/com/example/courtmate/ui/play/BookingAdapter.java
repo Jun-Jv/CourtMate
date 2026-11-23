@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.courtmate.R;
 import com.example.courtmate.model.BookingItem;
+import com.example.courtmate.ui.booking.BookingDetailActivity;
 import com.example.courtmate.ui.pathfinding.PathfindingActivity;
 
 import java.util.ArrayList;
@@ -57,11 +58,19 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             holder.tvBookingStatus.setTextColor(Color.parseColor("#1E9E4A"));
         }
 
+        // Bấm vào nút Directions -> Mở bản đồ chỉ đường
         holder.tvDirections.setOnClickListener(v -> {
             Intent intent = new Intent(context, PathfindingActivity.class);
             intent.putExtra(PathfindingActivity.EXTRA_DEST_LAT, item.getLatitude());
             intent.putExtra(PathfindingActivity.EXTRA_DEST_LON, item.getLongitude());
             intent.putExtra(PathfindingActivity.EXTRA_DEST_NAME, item.getTitle());
+            context.startActivity(intent);
+        });
+
+        // Bấm vào thẻ lịch đặt -> Mở màn hình Chi tiết đặt sân
+        holder.itemView.setOnClickListener(v -> {
+            Intent intent = new Intent(context, BookingDetailActivity.class);
+            intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, item.getId());
             context.startActivity(intent);
         });
     }

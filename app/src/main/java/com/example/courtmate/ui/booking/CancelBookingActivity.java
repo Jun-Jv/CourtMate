@@ -1,4 +1,3 @@
-
 package com.example.courtmate.ui.booking;
 
 import android.graphics.Color;
@@ -40,7 +39,8 @@ public class CancelBookingActivity extends BaseActivity {
         btnBack.setOnClickListener(v -> finish());
 
         String bookingId = getIntent().getStringExtra(EXTRA_BOOKING_ID);
-        BookingRecord record = CourtBookingStore.findById(bookingId);
+        // Sửa 1: Truyền thêm 'this' (Context) vào hàm findById
+        BookingRecord record = CourtBookingStore.findById(this, bookingId);
 
         TextView tvSubtitle = findViewById(R.id.tvCancelSubtitle);
         TextView tvTotal = findViewById(R.id.tvCancelTotal);
@@ -81,8 +81,9 @@ public class CancelBookingActivity extends BaseActivity {
 
         MaterialButton btnCancel = findViewById(R.id.btnConfirmCancelBooking);
         btnCancel.setOnClickListener(v -> {
-            if (record != null) {
-                record.setStatus("CANCELLED");
+            // Sửa 2: Gọi cancelBooking để cập nhật trạng thái và lưu vĩnh viễn xuống bộ nhớ máy
+            if (bookingId != null) {
+                CourtBookingStore.cancelBooking(this, bookingId);
             }
 
             Toast.makeText(

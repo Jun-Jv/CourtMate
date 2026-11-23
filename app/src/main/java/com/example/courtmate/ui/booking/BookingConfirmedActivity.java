@@ -27,7 +27,8 @@ public class BookingConfirmedActivity extends BaseActivity {
         btnBack.setOnClickListener(v -> finish());
 
         String bookingId = getIntent().getStringExtra(EXTRA_BOOKING_ID);
-        BookingRecord record = CourtBookingStore.findById(bookingId);
+        // Sửa lỗi tại đây: truyền thêm 'this' (Context) vào hàm findById
+        BookingRecord record = CourtBookingStore.findById(this, bookingId);
 
         TextView tvId = findViewById(R.id.tvConfirmedBookingId);
         TextView tvVenue = findViewById(R.id.tvConfirmedVenue);

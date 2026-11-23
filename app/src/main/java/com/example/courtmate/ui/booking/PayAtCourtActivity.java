@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
@@ -34,7 +35,9 @@ public class PayAtCourtActivity extends BaseActivity {
         setContentView(R.layout.activity_pay_at_court);
 
         ImageButton btnBack = findViewById(R.id.btnBackPay);
-        btnBack.setOnClickListener(v -> finish());
+        if (btnBack != null) {
+            btnBack.setOnClickListener(v -> finish());
+        }
 
         Intent src = getIntent();
         String venueName = src.getStringExtra(EXTRA_VENUE_NAME);
@@ -44,50 +47,66 @@ public class PayAtCourtActivity extends BaseActivity {
         String courtName = src.getStringExtra(EXTRA_COURT_NAME);
         int hours = src.getIntExtra(EXTRA_HOURS, 2);
         int unitPrice = src.getIntExtra(EXTRA_UNIT_PRICE, 120000);
-        int totalAmount = src.getIntExtra(EXTRA_TOTAL_AMOUNT, 240000);
+        int totalAmount = src.getIntExtra(EXTRA_TOTAL_AMOUNT, 0);
         String contactName = src.getStringExtra(EXTRA_CONTACT_NAME);
         String contactPhone = src.getStringExtra(EXTRA_CONTACT_PHONE);
         double lat = src.getDoubleExtra(EXTRA_LAT, 10.8006);
         double lon = src.getDoubleExtra(EXTRA_LON, 106.6526);
 
-        String safeVenue = venueName != null ? venueName : "Sân cầu lông Tân Bình";
-        String safeAddress = venueAddress != null ? venueAddress : "123 Hoàng Hoa Thám, Tân Bình, TP.HCM";
-        String safeDate = dateLabel != null ? dateLabel : "Tue, 19 Nov 2024";
-        String safeTime = timeSlot != null ? timeSlot : "19:00 - 21:00";
-        String safeCourt = courtName != null ? courtName : "Court 2 - Indoor";
-        String safeName = contactName != null ? contactName : "Khoa";
-        String safePhone = contactPhone != null ? contactPhone : "+84 90 123 4567";
+        TextView tvPayVenue = findViewById(R.id.tvPayVenue);
+        if (tvPayVenue != null && venueName != null) {
+            tvPayVenue.setText(venueName);
+        }
 
-        TextView tvVenue = findViewById(R.id.tvPayVenue);
-        TextView tvRental = findViewById(R.id.tvPayCourtRental);
-        TextView tvDue = findViewById(R.id.tvPayDueAtCourt);
+        TextView tvPayCourtRental = findViewById(R.id.tvPayCourtRental);
+        if (tvPayCourtRental != null) {
+            tvPayCourtRental.setText("Court rental (" + hours + "h x " + CourtBookingStore.formatVnd(unitPrice) + "): " + CourtBookingStore.formatVnd(totalAmount));
+        }
 
-        tvVenue.setText("Venue: " + safeVenue);
-        tvRental.setText("Court rental (" + hours + " hours): " + CourtBookingStore.formatVnd(totalAmount));
-        tvDue.setText("Due at court: " + CourtBookingStore.formatVnd(totalAmount));
+        TextView tvPayDueAtCourt = findViewById(R.id.tvPayDueAtCourt);
+        if (tvPayDueAtCourt != null) {
+            tvPayDueAtCourt.setText("Due at court: " + CourtBookingStore.formatVnd(totalAmount));
+        }
 
         MaterialButton btnConfirm = findViewById(R.id.btnConfirmPayAtCourt);
-        btnConfirm.setOnClickListener(v -> {
-            BookingRecord created = CourtBookingStore.createAndSave(
-                    safeVenue,
-                    safeAddress,
-                    "028 3810 2024",
-                    safeDate,
-                    safeTime,
-                    safeCourt,
-                    hours,
-                    unitPrice,
-                    totalAmount,
-                    safeName,
-                    safePhone,
-                    lat,
-                    lon
-            );
+        if (btnConfirm != null) {
+            btnConfirm.setOnClickListener(v -> {
+                try {
+                    String safeVenue = (venueName != null && !venueName.trim().isEmpty()) ? venueName : "Sân cầu lông Tân Bình";
+                    String safeAddress = (venueAddress != null) ? venueAddress : "";
+                    String safeDate = (dateLabel != null) ? dateLabel : "Tue, 19 Nov 2024";
+                    String safeTime = (timeSlot != null) ? timeSlot : "19:00 - 21:00";
+                    String safeCourt = (courtName != null) ? courtName : "Court 2";
 
-            Intent intent = new Intent(this, BookingConfirmedActivity.class);
-            intent.putExtra(BookingConfirmedActivity.EXTRA_BOOKING_ID, created.getBookingId());
-            startActivity(intent);
-            finish();
-        });
+                    // 1. Lưu vĩnh viễn vào CourtBookingStore (truyền thêm 'this' làm Context)
+                    BookingRecord newRecord = CourtBookingStore.createAndSave(
+                            this,
+                            safeVenue,
+                            safeAddress,
+                            "028 3810 2024",
+                            safeDate,
+                            safeTime,
+                            safeCourt,
+                            hours,
+                            unitPrice,
+                            totalAmount,
+                            contactName != null ? contactName : "User",
+                            contactPhone != null ? contactPhone : "",
+                            lat,
+                            lon
+                    );
+
+                    // 2. Chuyển sang màn hình xác nhận và truyền kèm ID lịch vừa đặt
+                    Intent intent = new Intent(PayAtCourtActivity.this, BookingConfirmedActivity.class);
+                    intent.putExtra(BookingConfirmedActivity.EXTRA_BOOKING_ID, newRecord.getBookingId());
+                    startActivity(intent);
+                    finish();
+
+                } catch (Exception e) {
+                    Toast.makeText(this, "Có lỗi xảy ra: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    e.printStackTrace();
+                }
+            });
+        }
     }
 }

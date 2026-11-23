@@ -2,12 +2,16 @@ package com.example.courtmate.ui.chat;
 
 import android.os.Bundle;
 import android.util.Log;
+import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -45,6 +49,26 @@ public class ChatRoomActivity extends BaseActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_chat_room);
+
+        View headerChat = findViewById(R.id.headerChat);
+        if (headerChat != null) {
+            final int baseTop = headerChat.getPaddingTop();
+            ViewCompat.setOnApplyWindowInsetsListener(headerChat, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.statusBars());
+                v.setPadding(v.getPaddingLeft(), baseTop + bars.top, v.getPaddingRight(), v.getPaddingBottom());
+                return insets;
+            });
+        }
+
+        View bottomInputChat = findViewById(R.id.bottomInputChat);
+        if (bottomInputChat != null) {
+            final int baseBottom = bottomInputChat.getPaddingBottom();
+            ViewCompat.setOnApplyWindowInsetsListener(bottomInputChat, (v, insets) -> {
+                Insets bars = insets.getInsets(WindowInsetsCompat.Type.navigationBars() | WindowInsetsCompat.Type.ime());
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), baseBottom + bars.bottom);
+                return insets;
+            });
+        }
 
         groupId = getIntent().getStringExtra(EXTRA_GROUP_ID);
         String groupName = getIntent().getStringExtra(EXTRA_GROUP_NAME);

@@ -57,4 +57,5 @@ dependencies {
 
     // Facebook SDK
     implementation("com.facebook.android:facebook-android-sdk:17.0.0")
+    implementation("com.google.code.gson:gson:2.11.0")
 }

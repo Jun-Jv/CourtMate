@@ -15,7 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.courtmate.R;
 import com.example.courtmate.model.BookingItem;
 import com.example.courtmate.ui.base.BaseActivity;
-import com.example.courtmate.utils.BookingStore;
+import com.example.courtmate.utils.CourtBookingStore;
 import com.google.android.material.tabs.TabLayout;
 
 import java.util.List;
@@ -85,7 +85,8 @@ public class MyBookingsActivity extends BaseActivity {
     }
 
     private void refreshList() {
-        List<BookingItem> list = BookingStore.getByTab(showingUpcoming);
+        // SỬA QUAN TRỌNG: Lấy dữ liệu thật đã lưu trong máy từ CourtBookingStore thay vì BookingStore
+        List<BookingItem> list = CourtBookingStore.getItemsByTab(this, showingUpcoming);
         adapter.setItems(list);
         tvEmptyBookings.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
     }

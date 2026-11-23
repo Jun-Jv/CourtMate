@@ -11,7 +11,7 @@ import com.example.courtmate.R;
 import com.example.courtmate.model.Match;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.main.MainActivity;
-import com.example.courtmate.utils.BookingStore;
+import com.example.courtmate.utils.CourtBookingStore;
 import com.google.android.material.button.MaterialButton;
 
 public class JoinSuccessActivity extends BaseActivity {
@@ -67,7 +67,8 @@ public class JoinSuccessActivity extends BaseActivity {
         tvMatchTime.setText(displayTime);
         tvMatchLocation.setText(displayLocation);
 
-        BookingStore.addJoinedMatch(displayTitle, displayTime, displayLocation);
+        // SỬA QUAN TRỌNG: Lưu trận đã tham gia vào CourtBookingStore để đồng bộ vĩnh viễn với My bookings
+        CourtBookingStore.addJoinedMatch(this, displayTitle, displayTime, displayLocation);
 
         btnViewBookings.setOnClickListener(v -> {
             Intent intent = new Intent(this, MyBookingsActivity.class);

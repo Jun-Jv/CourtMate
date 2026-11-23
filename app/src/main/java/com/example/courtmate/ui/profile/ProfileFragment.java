@@ -1,7 +1,10 @@
 package com.example.courtmate.ui.profile;
 
+import android.Manifest;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.content.res.ColorStateList;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -17,7 +20,11 @@ import androidx.fragment.app.Fragment;
 
 import com.example.courtmate.R;
 import com.example.courtmate.ui.auth.SessionManager;
+import com.example.courtmate.ui.play.MyBookingsActivity;
 import com.example.courtmate.ui.settings.SettingsActivity;
+import com.example.courtmate.utils.ClubManager;
+import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.RatingStore;
 import com.google.firebase.auth.FacebookAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -33,12 +40,21 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        requestNotificationPermissionIfNeeded();
         bindHeader(view);
-        bindStats(view);
+        updateStats(view);
         bindMenu(view);
         bindAvatarEdit(view);
     }
 
+    private void requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
+            }
+        }
+    }
 
     private void bindHeader(View root) {
         TextView tvProvider = root.findViewById(R.id.tvProvider);
@@ -65,12 +81,14 @@ public class ProfileFragment extends Fragment {
         return 0;
     }
 
+    private void updateStats(View root) {
+        int matches = CourtBookingStore.getJoinedMatchesCount(requireContext());
+        int clubs = ClubManager.getJoinedClubsCount(requireContext());
+        String rating = RatingStore.getFormattedAverageRating(requireContext());
 
-    private void bindStats(View root) {
-        // Dữ liệu mẫu. Sau này lấy từ Room / web service.
-        bindStat(root.findViewById(R.id.statMatches), "0", R.string.profile_stat_matches);
-        bindStat(root.findViewById(R.id.statClubs), "0", R.string.profile_stat_clubs);
-        bindStat(root.findViewById(R.id.statRating), "0", R.string.profile_stat_rating);
+        bindStat(root.findViewById(R.id.statMatches), String.valueOf(matches), R.string.profile_stat_matches);
+        bindStat(root.findViewById(R.id.statClubs), String.valueOf(clubs), R.string.profile_stat_clubs);
+        bindStat(root.findViewById(R.id.statRating), rating, R.string.profile_stat_rating);
     }
 
     private void bindStat(View stat, String value, @StringRes int label) {
@@ -78,17 +96,20 @@ public class ProfileFragment extends Fragment {
         ((TextView) stat.findViewById(R.id.tvStatLabel)).setText(label);
     }
 
-
     private void bindMenu(View root) {
         bindRow(root.findViewById(R.id.rowBookings), R.drawable.ic_profile_bookings,
-                R.string.profile_my_bookings, false, v -> comingSoon());
+                R.string.profile_my_bookings, false,
+                v -> startActivity(new Intent(requireContext(), MyBookingsActivity.class)));
+
         bindRow(root.findViewById(R.id.rowLanguage), R.drawable.ic_profile_settings,
                 R.string.profile_settings, false,
                 v -> startActivity(new Intent(requireContext(), SettingsActivity.class)));
         bindRow(root.findViewById(R.id.rowNotifications), R.drawable.ic_profile_notifications,
-                R.string.profile_notifications, false, v -> comingSoon());
+                R.string.profile_notifications, false,
+                v -> startActivity(new Intent(requireContext(), NotificationsActivity.class)));
         bindRow(root.findViewById(R.id.rowHelp), R.drawable.ic_profile_help,
-                R.string.profile_help, false, v -> comingSoon());
+                R.string.profile_help, false,
+                v -> startActivity(new Intent(requireContext(), HelpFeedbackActivity.class)));
         bindRow(root.findViewById(R.id.rowLogout), R.drawable.ic_profile_logout,
                 R.string.profile_logout, true, v -> SessionManager.logout(requireActivity()));
     }
@@ -120,7 +141,10 @@ public class ProfileFragment extends Fragment {
     public void onResume() {
         super.onResume();
         View root = getView();
-        if (root != null) applyStoredName(root);
+        if (root != null) {
+            applyStoredName(root);
+            updateStats(root);
+        }
     }
 
     private void applyStoredName(View root) {

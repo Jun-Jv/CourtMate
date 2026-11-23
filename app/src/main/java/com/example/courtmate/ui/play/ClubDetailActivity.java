@@ -14,12 +14,14 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.courtmate.R;
+import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Club;
 import com.example.courtmate.model.Match;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.booking.BookCourtActivity;
 import com.example.courtmate.ui.pathfinding.PathfindingActivity;
 import com.example.courtmate.utils.ClubManager;
+import com.example.courtmate.utils.NotificationStore;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.Locale;
@@ -97,9 +99,21 @@ public class ClubDetailActivity extends BaseActivity {
             if (ClubManager.isJoined(this, club.getId())) {
                 ClubManager.leaveClub(this, club.getId());
                 club.setMemberCount(club.getMemberCount() - 1);
+                NotificationStore.addAndNotify(
+                        this,
+                        "You left " + club.getName(),
+                        AppNotification.CATEGORY_CLUBS,
+                        AppNotification.TYPE_CANCELLED
+                );
             } else {
                 ClubManager.joinClub(this, club.getId());
                 club.setMemberCount(club.getMemberCount() + 1);
+                NotificationStore.addAndNotify(
+                        this,
+                        "You joined " + club.getName(),
+                        AppNotification.CATEGORY_CLUBS,
+                        AppNotification.TYPE_CLUB_JOINED
+                );
             }
             updateMembersUI();
             updateJoinButton();

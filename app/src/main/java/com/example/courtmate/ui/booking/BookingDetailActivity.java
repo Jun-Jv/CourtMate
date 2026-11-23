@@ -1,10 +1,17 @@
 package com.example.courtmate.ui.booking;
 
+import android.app.AlertDialog;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.EditText;
 import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.RatingBar;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.Nullable;
 
@@ -14,6 +21,7 @@ import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.main.MainActivity;
 import com.example.courtmate.ui.pathfinding.PathfindingActivity;
 import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.RatingStore;
 import com.google.android.material.button.MaterialButton;
 
 public class BookingDetailActivity extends BaseActivity {
@@ -33,6 +41,7 @@ public class BookingDetailActivity extends BaseActivity {
     private TextView tvBookedBy;
     private TextView tvDueAtCourt;
     private TextView tvNote;
+    private MaterialButton btnRateBooking;
     private MaterialButton btnCancelBooking;
 
     @Override
@@ -44,7 +53,7 @@ public class BookingDetailActivity extends BaseActivity {
         btnBack.setOnClickListener(v -> finish());
 
         bookingId = getIntent().getStringExtra(EXTRA_BOOKING_ID);
-        record = CourtBookingStore.findById(bookingId);
+        record = CourtBookingStore.findById(this, bookingId);
 
         tvStatus = findViewById(R.id.tvDetailStatus);
         tvBookingId = findViewById(R.id.tvDetailBookingId);
@@ -58,10 +67,9 @@ public class BookingDetailActivity extends BaseActivity {
         tvNote = findViewById(R.id.tvDetailNote);
 
         MaterialButton btnDirections = findViewById(R.id.btnGetDirections);
+        btnRateBooking = findViewById(R.id.btnRateBooking);
         MaterialButton btnReschedule = findViewById(R.id.btnRescheduleBooking);
         btnCancelBooking = findViewById(R.id.btnOpenCancelBooking);
-
-        // Khai báo nút Về trang chủ
         MaterialButton btnBackToHome = findViewById(R.id.btnBackToHome);
 
         btnDirections.setOnClickListener(v -> {
@@ -72,6 +80,8 @@ public class BookingDetailActivity extends BaseActivity {
             intent.putExtra(PathfindingActivity.EXTRA_DEST_NAME, record.getVenueName());
             startActivity(intent);
         });
+
+        btnRateBooking.setOnClickListener(v -> showRateDialog());
 
         btnReschedule.setOnClickListener(v -> {
             Intent intent = new Intent(this, BookCourtActivity.class);
@@ -91,7 +101,6 @@ public class BookingDetailActivity extends BaseActivity {
             startActivity(intent);
         });
 
-        // Xử lý sự kiện khi bấm nút Về trang chủ
         btnBackToHome.setOnClickListener(v -> {
             Intent intent = new Intent(BookingDetailActivity.this, MainActivity.class);
             intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -105,8 +114,93 @@ public class BookingDetailActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        record = CourtBookingStore.findById(bookingId);
+        record = CourtBookingStore.findById(this, bookingId);
         bindData();
+    }
+
+    private void showRateDialog() {
+        if (record == null) return;
+        if (RatingStore.isTargetRated(this, record.getBookingId())) {
+            Toast.makeText(this, "You have already rated this session.", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        float density = getResources().getDisplayMetrics().density;
+        LinearLayout container = new LinearLayout(this);
+        container.setOrientation(LinearLayout.VERTICAL);
+        container.setPadding((int) (20 * density), (int) (16 * density), (int) (20 * density), (int) (8 * density));
+
+        RatingBar ratingBar = new RatingBar(this);
+        ratingBar.setNumStars(5);
+        ratingBar.setStepSize(0.5f);
+        ratingBar.setRating(5.0f);
+        ratingBar.setProgressTintList(ColorStateList.valueOf(Color.parseColor("#1E9E4A")));
+        LinearLayout.LayoutParams rbParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        rbParams.gravity = Gravity.CENTER_HORIZONTAL;
+        ratingBar.setLayoutParams(rbParams);
+
+        EditText etComment = new EditText(this);
+        etComment.setHint("Write a quick review about the court or match...");
+        etComment.setMinLines(2);
+        LinearLayout.LayoutParams etParams = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+        );
+        etParams.topMargin = (int) (12 * density);
+        etComment.setLayoutParams(etParams);
+
+        container.addView(ratingBar);
+        container.addView(etComment);
+
+        new AlertDialog.Builder(this)
+                .setTitle("Rate " + record.getVenueName())
+                .setView(container)
+                .setPositiveButton("Submit", (dialog, which) -> {
+                    float stars = ratingBar.getRating();
+                    if (stars <= 0f) {
+                        Toast.makeText(this, "Please select at least 1 star.", Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+                    RatingStore.submitRatingAndFeedback(
+                            this,
+                            record.getBookingId(),
+                            record.getVenueName(),
+                            stars,
+                            etComment.getText().toString().trim()
+                    );
+                    Toast.makeText(this, "Thank you! Your Rating has been updated.", Toast.LENGTH_SHORT).show();
+                    updateRateButtonState();
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void updateRateButtonState() {
+        if (record == null || btnRateBooking == null) return;
+        boolean isCancelled = "CANCELLED".equalsIgnoreCase(record.getStatus());
+        boolean alreadyRated = RatingStore.isTargetRated(this, record.getBookingId());
+
+        if (isCancelled) {
+            btnRateBooking.setEnabled(false);
+            btnRateBooking.setText("Rate Experience (Unavailable)");
+            btnRateBooking.setTextColor(Color.parseColor("#9CA3AF"));
+            btnRateBooking.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#E5E7EB")));
+        } else if (alreadyRated) {
+            btnRateBooking.setEnabled(false);
+            btnRateBooking.setText("Rated ✓");
+            btnRateBooking.setTextColor(Color.parseColor("#1E9E4A"));
+            btnRateBooking.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
+            btnRateBooking.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#E8F5E9")));
+        } else {
+            btnRateBooking.setEnabled(true);
+            btnRateBooking.setText("Rate Experience");
+            btnRateBooking.setTextColor(Color.parseColor("#1E9E4A"));
+            btnRateBooking.setBackgroundTintList(ColorStateList.valueOf(Color.TRANSPARENT));
+            btnRateBooking.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#1E9E4A")));
+        }
     }
 
     private void bindData() {
@@ -144,5 +238,7 @@ public class BookingDetailActivity extends BaseActivity {
             btnCancelBooking.setEnabled(true);
             btnCancelBooking.setText(R.string.details_cancel);
         }
+
+        updateRateButtonState();
     }
 }

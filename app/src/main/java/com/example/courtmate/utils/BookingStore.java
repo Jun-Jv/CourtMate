@@ -60,6 +60,13 @@ public class BookingStore {
         ));
     }
 
+    public static void addBooking(BookingItem item) {
+        ensureSeeded();
+        if (item != null) {
+            ITEMS.add(0, item);
+        }
+    }
+
     public static void addJoinedMatch(String matchTitle, String matchTime, String matchLocation) {
         ensureSeeded();
         String safeTitle = (matchLocation != null && !matchLocation.trim().isEmpty())
@@ -91,5 +98,10 @@ public class BookingStore {
             }
         }
         return result;
+    }
+
+    public static int getTotalCount() {
+        ensureSeeded();
+        return ITEMS.size();
     }
 }

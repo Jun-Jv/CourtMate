@@ -15,9 +15,11 @@ import android.widget.Toast;
 import androidx.core.content.ContextCompat;
 
 import com.example.courtmate.R;
+import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Match;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.pathfinding.PathfindingActivity;
+import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
 import com.google.android.material.button.MaterialButton;
 
@@ -98,6 +100,7 @@ public class MatchDetailActivity extends BaseActivity {
                 updateJoinButtonUI();
                 updatePlayerUI();
 
+                // JoinSuccessActivity sẽ tự động lưu trận đấu này vào CourtBookingStore và bắn thông báo
                 JoinSuccessActivity.start(
                         MatchDetailActivity.this,
                         match.getTitle(),
@@ -109,6 +112,13 @@ public class MatchDetailActivity extends BaseActivity {
                 match.setJoined(false);
                 updateJoinButtonUI();
                 updatePlayerUI();
+
+                NotificationStore.addAndNotify(
+                        this,
+                        "You left match \"" + match.getTitle() + "\"",
+                        AppNotification.CATEGORY_MATCHES,
+                        AppNotification.TYPE_CANCELLED
+                );
             }
         });
 

@@ -13,7 +13,9 @@ import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.courtmate.R;
+import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Match;
+import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
 import com.google.android.material.button.MaterialButton;
 
@@ -76,6 +78,13 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
                 match.setCurrentPlayers(match.getCurrentPlayers() - 1);
                 match.setJoined(false);
                 notifyItemChanged(position);
+
+                NotificationStore.addAndNotify(
+                        v.getContext(),
+                        "You left match \"" + match.getTitle() + "\"",
+                        AppNotification.CATEGORY_MATCHES,
+                        AppNotification.TYPE_CANCELLED
+                );
             }
         });
 
