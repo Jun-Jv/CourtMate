@@ -18,6 +18,7 @@ public class PlayPagerAdapter extends FragmentStateAdapter {
         }
         return new MatchFragment();
     }
+
     @Override
     public int getItemCount() {
         return 2;

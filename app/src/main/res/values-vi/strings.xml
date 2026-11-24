@@ -116,7 +116,7 @@
     <string name="payment_pay_at_court">Thanh toán: Tại sân</string>
     <string name="before_you_arrive">Trước khi đến sân</string>
     <string name="arrival_instructions">1. Đến trước giờ chơi 10 phút.\n2. Xuất trình mã đặt sân tại quầy lễ tân.\n3. Thanh toán trực tiếp tại sân.</string>
-    <string name="view_booking_details">Xem chi tiết đặt sân</string>
+    <string name="confirmed_view_details">Xem chi tiết đặt sân</string>
     <string name="back_to_home">Về trang chủ</string>
 
     <!-- Booking Details -->
@@ -143,12 +143,8 @@
     <string name="cancel_success_message">Lịch đặt sân của bạn đã được hủy.</string>
     <string name="cancel_reason_selected">Đã chọn</string>
 
-
-    <!-- BOOKING SCREENS - VIETNAMESE -->
-
     <!-- Book Court -->
     <string name="booking_title">Đặt sân</string>
-
     <string name="booking_change_month">Đổi tháng</string>
     <string name="booking_choose_court">Chọn sân</string>
     <string name="booking_available_times">Các khung giờ còn trống</string>
@@ -205,7 +201,6 @@
     <string name="confirmed_payment">Thanh toán: Tại sân</string>
     <string name="confirmed_before_arrival">Trước khi đến sân</string>
     <string name="confirmed_instructions">1. Đến trước giờ chơi 10 phút.\n2. Xuất trình mã đặt sân tại quầy lễ tân.\n3. Thanh toán trực tiếp tại sân.</string>
-    <string name="confirmed_view_details">Xem chi tiết đặt sân</string>
     <string name="confirmed_home">Về trang chủ</string>
 
     <!-- Booking Details -->
@@ -254,7 +249,6 @@
     <!-- Common errors -->
     <string name="error_occurred">Đã xảy ra lỗi: %1$s</string>
 
-    <!-- Cancel booking -->
     <string name="cancel_default_subtitle">Sân cầu lông Tân Bình · 19:00</string>
     <string name="rating_title">Đánh giá %1$s</string>
     <string name="email_support_subject">Yêu cầu hỗ trợ CourtMate</string>
@@ -273,8 +267,6 @@
     <string name="pathfinding_result_default">Khoảng cách và thời gian sẽ hiển thị tại đây.</string>
     <string name="pathfinding_open_map">MỞ BẢN ĐỒ</string>
 
-
-    <!-- Pathfinding -->
     <string name="pathfinding_api_key_error">Bạn chưa nhập GraphHopper API key hoặc API key không hợp lệ.</string>
     <string name="pathfinding_loading">Đang tìm đường...</string>
     <string name="pathfinding_result_success">TÌM ĐƯỜNG THÀNH CÔNG!\n\nKhoảng cách: %1$.2f km\nThời gian dự kiến: %2$d phút</string>
@@ -287,7 +279,6 @@
     <string name="feedback_submitted">Cảm ơn bạn đã gửi đánh giá!</string>
     <string name="email_send_chooser">Gửi email</string>
 
-    <!-- Help & Feedback -->
     <string name="help_feedback_title">Trợ giúp &amp; Phản hồi</string>
     <string name="help_faq_title">Câu hỏi thường gặp</string>
 
@@ -313,8 +304,6 @@
     <string name="help_call_hotline">Gọi hotline</string>
     <string name="help_email_support">Hỗ trợ qua email</string>
 
-
-    <!-- BOOKING AND MATCH LOCALIZATION -->
     <string name="booking_court_1">Sân 1</string>
     <string name="booking_court_2">Sân 2</string>
     <string name="booking_court_3">Sân 3</string>
@@ -323,7 +312,6 @@
     <string name="booking_hour_singular">giờ</string>
     <string name="booking_summary_session">%1$d %2$s · %3$s</string>
 
-    <!-- CLUB -->
     <string name="club_description_meta">%1$s · %2$d thành viên · %3$s · %4$s</string>
     <string name="club_distance_km">cách %1$.1f km</string>
     <string name="club_find_route">Tìm đường</string>
@@ -331,7 +319,6 @@
     <string name="club_stat_matches">Trận đấu</string>
     <string name="club_stat_members">Thành viên</string>
 
-    <!-- MATCH -->
     <string name="match_detail_title">Chi tiết kèo</string>
     <string name="match_duration_two_hours">2 giờ</string>
     <string name="match_find_route">Tìm đường</string>
@@ -351,7 +338,6 @@
     <string name="match_spots_left">Còn %1$d chỗ</string>
     <string name="match_time_duration">%1$s · %2$s</string>
 
-    <!-- NOTIFICATIONS -->
     <string name="notification_days_ago">%1$d ngày trước</string>
     <string name="notification_hour_ago">1 giờ trước</string>
     <string name="notification_hours_ago">%1$d giờ trước</string>
@@ -367,9 +353,46 @@
     <string name="notification_booking_cancelled">Đặt sân %1$s tại %2$s đã bị hủy.</string>
     <string name="notification_feedback_recorded">Cảm ơn bạn! Đánh giá %1$s sao (%2$s) của bạn đã được ghi nhận.</string>
 
-    <!-- Notification channel -->
     <string name="notification_channel_name">Thông báo CourtMate</string>
     <string name="notification_channel_description">Thông báo về đặt sân, kèo đấu và câu lạc bộ</string>
 
+    <string name="default_user_name">bạn</string>
+    <string name="home_welcome">Xin chào, %1$s! 👋</string>
+
+    <string name="home_subtitle">Cùng CourtMate tận hưởng\nthể thao mỗi ngày nhé!</string>
+    <string name="home_about_title">Về CourtMate</string>
+    <string name="home_about_description">CourtMate là ứng dụng giúp bạn tìm kiếm và đặt sân thể thao, tham gia trận đấu và kết nối với cộng đồng người chơi.</string>
+    <string name="home_cta_title">Bắt đầu hành trình\nthể thao của bạn\ncùng CourtMate!</string>
+    <string name="home_explore">Khám phá ngay  →</string>
+    <string name="home_sports_title">Khám phá môn thể thao</string>
+
+    <string name="banner_title_1">Kết nối đam mê\nThỏa sức thể thao</string>
+    <string name="banner_description_1">Cùng CourtMate khám phá cộng đồng thể thao năng động!</string>
+    <string name="banner_title_2">Tìm kiếm sân chơi\nĐặt sân dễ dàng</string>
+    <string name="banner_description_2">Tìm kiếm sân thể thao phù hợp và đặt lịch nhanh chóng.</string>
+    <string name="banner_title_3">Kết nối cộng đồng\nCùng nhau tạo trận đấu</string>
+    <string name="banner_description_3">Gặp gỡ bạn bè, tìm đồng đội và tham gia những trận đấu thú vị!</string>
+
+    <string name="home_welcome_default">Xin chào! 👋</string>
+    <string name="home_profile_description">Tài khoản cá nhân</string>
+
+    <string name="club_nong_lam_desc">Sân cầu lông tiêu chuẩn, không gian thoáng mát, phù hợp cho sinh viên và người chơi.</string>
+    <string name="club_tan_binh_desc">Cộng đồng cầu lông dành cho người chơi ở nhiều trình độ.</string>
+    <string name="club_thu_duc_badminton_desc">Giao lưu cầu lông, luyện tập kỹ thuật và kết nối người chơi.</string>
+
+    <string name="club_thao_dien_desc">Cộng đồng Pickleball thân thiện, phù hợp cả người mới bắt đầu.</string>
+    <string name="club_binh_thanh_pickleball_desc">Giao lưu Pickleball cuối tuần và luyện tập theo nhóm.</string>
+    <string name="club_district7_pickleball_desc">Cộng đồng dành cho người yêu thích Pickleball ở nhiều trình độ.</string>
+
+    <string name="club_phu_nhuan_football_desc">Cộng đồng bóng đá giao lưu, tổ chức các trận đấu sân mini.</string>
+    <string name="club_thu_duc_football_desc">Tìm đồng đội, tổ chức trận bóng và giao lưu cuối tuần.</string>
+    <string name="club_go_vap_football_desc">Cộng đồng bóng đá phong trào dành cho người yêu thể thao.</string>
+
+    <string name="club_binh_thanh_volleyball_desc">Cộng đồng bóng chuyền giao lưu, phù hợp với nhiều trình độ.</string>
+    <string name="club_thu_duc_volleyball_desc">Tổ chức luyện tập và các trận bóng chuyền giao hữu.</string>
+    <string name="club_go_vap_volleyball_desc">Kết nối người chơi bóng chuyền và tìm đội tham gia thi đấu.</string>
+
+    <string name="club_default_desc">Thông tin giới thiệu câu lạc bộ.</string>
+    <string name="club_matches_per_week">%1$d trận/tuần</string>
 
 </resources>

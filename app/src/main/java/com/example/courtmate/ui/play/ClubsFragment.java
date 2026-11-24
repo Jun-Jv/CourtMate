@@ -16,61 +16,208 @@ import com.example.courtmate.model.Club;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class ClubsFragment extends Fragment {
 
     private RecyclerView rvClubs;
     private View tvEmptyClubs;
-    private ClubAdapter adapter;
+
     private List<Club> allClubs;
+    private final List<Club> filteredClubs = new ArrayList<>();
+
     private String currentQuery = "";
-    private String currentSport = "All";
+    private String currentSport = "sport_all";
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_clubs, container, false);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+
+        View view = inflater.inflate(
+                R.layout.fragment_clubs,
+                container,
+                false
+        );
 
         rvClubs = view.findViewById(R.id.rvClubs);
         tvEmptyClubs = view.findViewById(R.id.tvEmptyClubs);
 
-        rvClubs.setLayoutManager(new LinearLayoutManager(requireContext()));
+        rvClubs.setLayoutManager(
+                new LinearLayoutManager(requireContext())
+        );
 
         allClubs = Club.sampleClubs();
-        adapter = new ClubAdapter(allClubs);
+
+        adapter = new ClubAdapter(filteredClubs);
         rvClubs.setAdapter(adapter);
 
-        getParentFragmentManager().setFragmentResultListener("filter_request", getViewLifecycleOwner(), (requestKey, bundle) -> {
-            currentSport = bundle.getString("sport", "All");
-            applyFilterAndSearch();
-        });
+        Bundle arguments = getParentFragment() != null ? getParentFragment().getArguments() : null;
 
-        getParentFragmentManager().setFragmentResultListener("search_request", getViewLifecycleOwner(), (requestKey, bundle) -> {
-            currentQuery = bundle.getString("query", "").toLowerCase();
-            applyFilterAndSearch();
-        });
+        if (arguments != null) {
+            currentSport = arguments.getString(
+                    "selectedSport",
+                    "sport_all"
+            );
+        }
+
+        getParentFragmentManager().setFragmentResultListener(
+                "filter_request",
+                getViewLifecycleOwner(),
+                (requestKey, bundle) -> {
+
+                    currentSport = bundle.getString(
+                            "sport",
+                            currentSport
+                    );
+
+                    applyFilterAndSearch();
+                }
+        );
+
+        getParentFragmentManager().setFragmentResultListener(
+                "search_request",
+                getViewLifecycleOwner(),
+                (requestKey, bundle) -> {
+
+                    currentQuery = bundle.getString(
+                            "query",
+                            ""
+                    ).trim().toLowerCase(Locale.ROOT);
+
+                    applyFilterAndSearch();
+                }
+        );
+
+        applyFilterAndSearch();
 
         return view;
+    }
+
+    private ClubAdapter adapter;
+
+    private void applyFilterAndSearch() {
+
+        if (allClubs == null || adapter == null) {
+            return;
+        }
+
+        filteredClubs.clear();
+
+        for (Club club : allClubs) {
+
+            if (club == null) {
+                continue;
+            }
+
+            if (!isSameSport(
+                    club.getSport(),
+                    currentSport
+            )) {
+                continue;
+            }
+
+            String name = safeLower(club.getName());
+            String description = safeLower(club.getDescription());
+            String address = safeLower(club.getAddress());
+            String sport = safeLower(club.getSport());
+
+            if (!currentQuery.isEmpty()
+                    && !name.contains(currentQuery)
+                    && !description.contains(currentQuery)
+                    && !address.contains(currentQuery)
+                    && !sport.contains(currentQuery)) {
+
+                continue;
+            }
+
+            filteredClubs.add(club);
+        }
+
+        adapter.notifyDataSetChanged();
+
+        tvEmptyClubs.setVisibility(
+                filteredClubs.isEmpty()
+                        ? View.VISIBLE
+                        : View.GONE
+        );
+
+        rvClubs.setVisibility(
+                filteredClubs.isEmpty()
+                        ? View.GONE
+                        : View.VISIBLE
+        );
+    }
+
+    private String safeLower(String value) {
+
+        return value == null
+                ? ""
+                : value.trim().toLowerCase(Locale.ROOT);
+    }
+
+    private boolean isSameSport(
+            String clubSport,
+            String selectedSport) {
+
+        if (selectedSport == null) {
+            return false;
+        }
+
+        String selected = selectedSport
+                .trim()
+                .toLowerCase(Locale.ROOT);
+
+        String sport = safeLower(clubSport);
+
+        if (selected.isEmpty()
+                || selected.equals("all")
+                || selected.equals("sport_all")) {
+
+            return true;
+        }
+
+        switch (selected) {
+
+            case "sport_football":
+            case "football":
+            case "bóng đá":
+
+                return sport.equals("football")
+                        || sport.equals("bóng đá");
+
+            case "sport_badminton":
+            case "badminton":
+            case "cầu lông":
+
+                return sport.equals("badminton")
+                        || sport.equals("cầu lông");
+
+            case "sport_pickleball":
+            case "pickleball":
+
+                return sport.equals("pickleball");
+
+            case "sport_volleyball":
+            case "volleyball":
+            case "bóng chuyền":
+
+                return sport.equals("volleyball")
+                        || sport.equals("bóng chuyền");
+
+            default:
+                return sport.equals(selected);
+        }
     }
 
     @Override
     public void onResume() {
         super.onResume();
+
         if (adapter != null) {
             adapter.notifyDataSetChanged();
         }
-    }
-
-    private void applyFilterAndSearch() {
-        List<Club> filteredList = new ArrayList<>();
-        for (Club c : allClubs) {
-            if (!currentQuery.isEmpty() && !c.getName().toLowerCase().contains(currentQuery)) continue;
-            if (!currentSport.equals("All") && !c.getSport().equalsIgnoreCase(currentSport)) continue;
-            filteredList.add(c);
-        }
-
-        adapter = new ClubAdapter(filteredList);
-        rvClubs.setAdapter(adapter);
-        tvEmptyClubs.setVisibility(filteredList.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }

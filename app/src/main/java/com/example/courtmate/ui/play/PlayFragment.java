@@ -22,6 +22,8 @@ import com.google.android.material.chip.ChipGroup;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
+import java.util.Locale;
+
 public class PlayFragment extends Fragment {
 
     private TabLayout tabLayout;
@@ -29,98 +31,314 @@ public class PlayFragment extends Fragment {
     private ImageButton btnFilter;
     private EditText edtSearch;
 
+    private String currentSport = "sport_all";
+    private String currentTime = "time_any";
+    private String currentSkill = "skill_any";
+
+    private int currentSortId = R.id.radioNearest;
+
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_play, container, false);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState) {
+
+        View view = inflater.inflate(
+                R.layout.fragment_play,
+                container,
+                false
+        );
 
         tabLayout = view.findViewById(R.id.tabLayout);
         viewPager = view.findViewById(R.id.viewPager);
         btnFilter = view.findViewById(R.id.btnFilter);
         edtSearch = view.findViewById(R.id.edtSearch);
 
+        Bundle args = getArguments();
+
+        if (args != null) {
+            currentSport = normalizeSport(
+                    args.getString("selectedSport", "sport_all")
+            );
+        }
+
         setupViewPager();
         setupFilterButton();
         setupSearchBar();
 
+        viewPager.post(this::sendFilterResult);
+
         return view;
     }
 
-    private void setupViewPager() {
-        PlayPagerAdapter adapter = new PlayPagerAdapter(this);
-        viewPager.setAdapter(adapter);
+    private String normalizeSport(String sport) {
 
-        new TabLayoutMediator(tabLayout, viewPager, (tab, position) -> {
-            if (position == 0) {
-                tab.setText(getString(R.string.tab_find_matches));
-            } else {
-                tab.setText(getString(R.string.tab_clubs_courts));
-            }
-        }).attach();
+        if (sport == null) {
+            return "sport_all";
+        }
+
+        switch (sport.trim().toLowerCase(Locale.ROOT)) {
+
+            case "football":
+            case "bóng đá":
+            case "sport_football":
+                return "sport_football";
+
+            case "badminton":
+            case "cầu lông":
+            case "sport_badminton":
+                return "sport_badminton";
+
+            case "pickleball":
+            case "sport_pickleball":
+                return "sport_pickleball";
+
+            case "volleyball":
+            case "bóng chuyền":
+            case "sport_volleyball":
+                return "sport_volleyball";
+
+            case "all":
+            case "sport_all":
+            default:
+                return "sport_all";
+        }
+    }
+
+    private void setupViewPager() {
+
+        PlayPagerAdapter pagerAdapter = new PlayPagerAdapter(this);
+        viewPager.setAdapter(pagerAdapter);
+
+        new TabLayoutMediator(
+                tabLayout,
+                viewPager,
+                (tab, position) -> {
+
+                    if (position == 0) {
+                        tab.setText(
+                                getString(R.string.tab_find_matches)
+                        );
+                    } else {
+                        tab.setText(
+                                getString(R.string.tab_clubs_courts)
+                        );
+                    }
+                }
+        ).attach();
+    }
+
+    private void sendFilterResult() {
+
+        Bundle result = new Bundle();
+
+        result.putString("sport", currentSport);
+        result.putString("time", currentTime);
+        result.putString("skill", currentSkill);
+        result.putInt("sort", currentSortId);
+
+        getChildFragmentManager().setFragmentResult(
+                "filter_request",
+                result
+        );
     }
 
     private void setupSearchBar() {
+
         edtSearch.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
 
             @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                Bundle result = new Bundle();
-                result.putString("query", s.toString().trim());
-                getChildFragmentManager().setFragmentResult("search_request", result);
+            public void beforeTextChanged(
+                    CharSequence s,
+                    int start,
+                    int count,
+                    int after) {
             }
 
             @Override
-            public void afterTextChanged(Editable s) {}
+            public void onTextChanged(
+                    CharSequence s,
+                    int start,
+                    int before,
+                    int count) {
+
+                Bundle result = new Bundle();
+
+                result.putString(
+                        "query",
+                        s.toString().trim()
+                );
+
+                getChildFragmentManager().setFragmentResult(
+                        "search_request",
+                        result
+                );
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+            }
         });
     }
 
     private void setupFilterButton() {
-        btnFilter.setOnClickListener(v -> {
-            BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(requireContext());
-            View sheetView = getLayoutInflater().inflate(R.layout.layout_filter_bottom_sheet, null);
-            bottomSheetDialog.setContentView(sheetView);
 
-            ChipGroup chipGroupSport = sheetView.findViewById(R.id.chipGroupSport);
-            ChipGroup chipGroupTime = sheetView.findViewById(R.id.chipGroupTime);
-            ChipGroup chipGroupSkill = sheetView.findViewById(R.id.chipGroupSkill);
-            RadioGroup radioGroupSort = sheetView.findViewById(R.id.radioGroupSort);
-            Button btnApply = sheetView.findViewById(R.id.btnApplyFilter);
+        btnFilter.setOnClickListener(v -> {
+
+            BottomSheetDialog dialog =
+                    new BottomSheetDialog(requireContext());
+
+            View sheetView = getLayoutInflater().inflate(
+                    R.layout.layout_filter_bottom_sheet,
+                    null
+            );
+
+            dialog.setContentView(sheetView);
+
+            ChipGroup chipGroupSport =
+                    sheetView.findViewById(R.id.chipGroupSport);
+
+            ChipGroup chipGroupTime =
+                    sheetView.findViewById(R.id.chipGroupTime);
+
+            ChipGroup chipGroupSkill =
+                    sheetView.findViewById(R.id.chipGroupSkill);
+
+            RadioGroup radioGroupSort =
+                    sheetView.findViewById(R.id.radioGroupSort);
+
+            Button btnApply =
+                    sheetView.findViewById(R.id.btnApplyFilter);
+
+            switch (currentSport) {
+
+                case "sport_football":
+                    chipGroupSport.check(R.id.chipSportFootball);
+                    break;
+
+                case "sport_badminton":
+                    chipGroupSport.check(R.id.chipSportBadminton);
+                    break;
+
+                case "sport_pickleball":
+                    chipGroupSport.check(R.id.chipSportPickleball);
+                    break;
+
+                case "sport_volleyball":
+                    chipGroupSport.check(R.id.chipSportVolleyball);
+                    break;
+
+                default:
+                    chipGroupSport.check(R.id.chipSportAll);
+                    break;
+            }
+
+            switch (currentTime) {
+
+                case "time_today":
+                    chipGroupTime.check(R.id.chipTimeToday);
+                    break;
+
+                case "time_tomorrow":
+                    chipGroupTime.check(R.id.chipTimeTomorrow);
+                    break;
+
+                case "time_weekend":
+                    chipGroupTime.check(R.id.chipTimeWeekend);
+                    break;
+
+                default:
+                    chipGroupTime.check(R.id.chipTimeAny);
+                    break;
+            }
+
+            switch (currentSkill) {
+
+                case "skill_beginner":
+                    chipGroupSkill.check(R.id.chipSkillBeginner);
+                    break;
+
+                case "skill_intermediate":
+                    chipGroupSkill.check(R.id.chipSkillIntermediate);
+                    break;
+
+                case "skill_advanced":
+                    chipGroupSkill.check(R.id.chipSkillAdvanced);
+                    break;
+
+                default:
+                    chipGroupSkill.check(R.id.chipSkillAny);
+                    break;
+            }
+
+            radioGroupSort.check(currentSortId);
 
             btnApply.setOnClickListener(applyView -> {
-                String selectedSport = "All";
+
+                String selectedSport = "sport_all";
+
                 int sportId = chipGroupSport.getCheckedChipId();
-                if (sportId == R.id.chipSportFootball) selectedSport = "Football";
-                else if (sportId == R.id.chipSportBadminton) selectedSport = "Badminton";
-                else if (sportId == R.id.chipSportPickleball) selectedSport = "Pickleball";
-                else if (sportId == R.id.chipSportVolleyball) selectedSport = "Volleyball";
 
-                String selectedTime = "Any Time";
+                if (sportId == R.id.chipSportFootball) {
+                    selectedSport = "sport_football";
+
+                } else if (sportId == R.id.chipSportBadminton) {
+                    selectedSport = "sport_badminton";
+
+                } else if (sportId == R.id.chipSportPickleball) {
+                    selectedSport = "sport_pickleball";
+
+                } else if (sportId == R.id.chipSportVolleyball) {
+                    selectedSport = "sport_volleyball";
+                }
+
+                String selectedTime = "time_any";
+
                 int timeId = chipGroupTime.getCheckedChipId();
-                if (timeId == R.id.chipTimeToday) selectedTime = "Today";
-                else if (timeId == R.id.chipTimeTomorrow) selectedTime = "Tomorrow";
-                else if (timeId == R.id.chipTimeWeekend) selectedTime = "This Weekend";
 
-                String selectedSkill = "Any Level";
+                if (timeId == R.id.chipTimeToday) {
+                    selectedTime = "time_today";
+
+                } else if (timeId == R.id.chipTimeTomorrow) {
+                    selectedTime = "time_tomorrow";
+
+                } else if (timeId == R.id.chipTimeWeekend) {
+                    selectedTime = "time_weekend";
+                }
+
+                String selectedSkill = "skill_any";
+
                 int skillId = chipGroupSkill.getCheckedChipId();
-                if (skillId == R.id.chipSkillBeginner) selectedSkill = "Beginner";
-                else if (skillId == R.id.chipSkillIntermediate) selectedSkill = "Intermediate";
-                else if (skillId == R.id.chipSkillAdvanced) selectedSkill = "Advanced";
 
-                int selectedSortId = radioGroupSort.getCheckedRadioButtonId();
+                if (skillId == R.id.chipSkillBeginner) {
+                    selectedSkill = "skill_beginner";
 
-                Bundle result = new Bundle();
-                result.putString("sport", selectedSport);
-                result.putString("time", selectedTime);
-                result.putString("skill", selectedSkill);
-                result.putInt("sort", selectedSortId);
+                } else if (skillId == R.id.chipSkillIntermediate) {
+                    selectedSkill = "skill_intermediate";
 
-                getChildFragmentManager().setFragmentResult("filter_request", result);
-                bottomSheetDialog.dismiss();
+                } else if (skillId == R.id.chipSkillAdvanced) {
+                    selectedSkill = "skill_advanced";
+                }
+
+                int selectedSort =
+                        radioGroupSort.getCheckedRadioButtonId();
+
+                if (selectedSort == -1) {
+                    selectedSort = R.id.radioNearest;
+                }
+
+                currentSport = selectedSport;
+                currentTime = selectedTime;
+                currentSkill = selectedSkill;
+                currentSortId = selectedSort;
+
+                sendFilterResult();
+
+                dialog.dismiss();
             });
 
-            bottomSheetDialog.show();
+            dialog.show();
         });
     }
 }

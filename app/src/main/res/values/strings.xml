@@ -82,8 +82,6 @@
     <string name="club_join">Join club</string>
     <string name="club_leave">Leave club</string>
 
-    <!-- Book Court -->
-
     <string name="change_month">Change month</string>
     <string name="choose_court">Choose a court</string>
     <string name="available_start_times">Available start times</string>
@@ -95,7 +93,6 @@
     <string name="hour">hour</string>
     <string name="select_at_least_one_slot">Select at least 1 time slot</string>
 
-    <!-- Review Booking -->
     <string name="review_booking_title">Review booking</string>
     <string name="check_your_booking">Check your booking</string>
     <string name="booking_step_2">Step 2 of 3 · Review your details</string>
@@ -107,7 +104,6 @@
     <string name="pay_venue_note">Pay the venue directly when you arrive. No payment is collected in this app.</string>
     <string name="continue_confirmation">Continue to booking confirmation</string>
 
-    <!-- Pay at Court -->
     <string name="pay_at_court_title">Pay at the court</string>
     <string name="book_pay_at_court">Book now, pay at the court</string>
     <string name="booking_step_3">Step 3 of 3 · No in-app payment</string>
@@ -117,7 +113,6 @@
     <string name="show_booking_id">Show your booking ID at reception and settle payment directly with the venue.</string>
     <string name="confirm_pay_at_court">Confirm booking · Pay at court</string>
 
-    <!-- Booking Confirmed -->
     <string name="booking_confirmed">Booking confirmed</string>
     <string name="your_court_booked">Your court is booked!</string>
     <string name="reservation_confirmed_note">Your reservation is confirmed. Pay the venue directly when you arrive.</string>
@@ -127,7 +122,6 @@
     <string name="view_booking_details">View booking details</string>
     <string name="back_to_home">Back to home</string>
 
-    <!-- Booking Details -->
     <string name="booking_details">Booking details</string>
     <string name="confirmed">Confirmed</string>
     <string name="cancelled">Cancelled</string>
@@ -140,7 +134,6 @@
     <string name="due_at_court">Due at court: %1$s</string>
     <string name="booked_by">Booked by: %1$s</string>
 
-    <!-- Cancel Booking -->
     <string name="cancel_this_booking">Cancel this booking?</string>
     <string name="paid_in_app">Paid in this app: 0đ</string>
     <string name="no_payment_collected">No payment was collected by this app.</string>
@@ -152,10 +145,6 @@
     <string name="cancel_reason_selected">Selected</string>
     <string name="cancel_booking">Cancel booking</string>
 
-
-    <!-- BOOKING SCREENS - ENGLISH -->
-
-    <!-- Book Court -->
     <string name="booking_title">Book a court</string>
     <string name="booking_step_1">Step 1 of 3 · Choose your session</string>
     <string name="booking_change_month">Change month</string>
@@ -170,7 +159,6 @@
     <string name="booking_hour">hour</string>
     <string name="booking_select_slot_error">Select at least 1 time slot</string>
 
-    <!-- Review Booking -->
     <string name="review_title">Review booking</string>
     <string name="review_check">Check your booking</string>
     <string name="review_step">Step 2 of 3 · Review your details</string>
@@ -191,7 +179,6 @@
     <string name="review_save">Save</string>
     <string name="review_cancel">Cancel</string>
 
-    <!-- Pay At Court -->
     <string name="pay_title">Pay at the court</string>
     <string name="pay_heading">Book now, pay at the court</string>
     <string name="pay_step">Step 3 of 3 · No in-app payment</string>
@@ -204,7 +191,6 @@
     <string name="pay_venue">Venue: %1$s</string>
     <string name="pay_rental">Court rental (%1$d hours): %2$s</string>
 
-    <!-- Booking Confirmed -->
     <string name="confirmed_title">Booking confirmed</string>
     <string name="confirmed_heading">Your court is booked!</string>
     <string name="confirmed_description">Your reservation is confirmed. Pay the venue directly when you arrive.</string>
@@ -218,7 +204,6 @@
     <string name="confirmed_view_details">View booking details</string>
     <string name="confirmed_home">Back to home</string>
 
-    <!-- Booking Details -->
     <string name="details_title">Booking details</string>
     <string name="details_confirmed">Confirmed</string>
     <string name="details_cancelled">Cancelled</string>
@@ -233,7 +218,6 @@
     <string name="details_reschedule">Reschedule booking</string>
     <string name="details_cancel">Cancel booking</string>
 
-    <!-- Cancel Booking -->
     <string name="cancel_title">Cancel booking</string>
     <string name="cancel_question">Cancel this booking?</string>
     <string name="cancel_total">Booking total: %1$s</string>
@@ -250,7 +234,6 @@
     <string name="cancel_reason_3">I found another court</string>
     <string name="cancel_reason_4">Other reason</string>
 
-    <!-- Rating -->
     <string name="rating_already">You have already rated this session.</string>
     <string name="rating_hint">Write a quick review about the court or match...</string>
     <string name="rating_submit">Submit</string>
@@ -260,10 +243,8 @@
     <string name="rating_done">Rated ✓</string>
     <string name="rating_experience">Rate Experience</string>
 
-    <!-- Common errors -->
     <string name="error_occurred">An error occurred: %1$s</string>
 
-    <!-- Cancel booking -->
     <string name="cancel_default_subtitle">Tan Binh badminton court · 19:00</string>
     <string name="rating_title">Rate %1$s</string>
     <string name="email_support_subject">CourtMate Support Request</string>
@@ -282,8 +263,6 @@
     <string name="pathfinding_result_default">Distance and travel time will be displayed here.</string>
     <string name="pathfinding_open_map">OPEN MAP</string>
 
-
-    <!-- Pathfinding -->
     <string name="pathfinding_api_key_error">GraphHopper API key is missing or invalid.</string>
     <string name="pathfinding_loading">Finding route...</string>
     <string name="pathfinding_result_success">ROUTE FOUND SUCCESSFULLY!\n\nDistance: %1$.2f km\nEstimated time: %2$d minutes</string>
@@ -291,12 +270,10 @@
     <string name="pathfinding_error_toast">An error occurred while finding the route.</string>
     <string name="pathfinding_map_error">Unable to open the map.</string>
 
-    <!-- Help & Feedback -->
     <string name="feedback_select_star">Please select a star rating.</string>
     <string name="feedback_submitted">Thank you for your feedback!</string>
     <string name="email_send_chooser">Send email</string>
 
-    <!-- Help & Feedback -->
     <string name="help_feedback_title">Help &amp; Feedback</string>
     <string name="help_faq_title">Frequently Asked Questions</string>
 
@@ -322,8 +299,6 @@
     <string name="help_call_hotline">Call Hotline</string>
     <string name="help_email_support">Email Support</string>
 
-
-    <!-- BOOKING AND MATCH LOCALIZATION -->
     <string name="booking_court_1">Court 1</string>
     <string name="booking_court_2">Court 2</string>
     <string name="booking_court_3">Court 3</string>
@@ -332,7 +307,6 @@
     <string name="booking_hour_singular">hour</string>
     <string name="booking_summary_session">%1$d %2$s · %3$s</string>
 
-    <!-- CLUB -->
     <string name="club_description_meta">%1$s · %2$d members · %3$s · %4$s</string>
     <string name="club_distance_km">%1$.1f km away</string>
     <string name="club_find_route">Find route</string>
@@ -340,7 +314,6 @@
     <string name="club_stat_matches">Matches</string>
     <string name="club_stat_members">Members</string>
 
-    <!-- MATCH -->
     <string name="match_detail_title">Match details</string>
     <string name="match_duration_two_hours">2 hours</string>
     <string name="match_find_route">Find route</string>
@@ -360,7 +333,6 @@
     <string name="match_spots_left">%1$d spots left</string>
     <string name="match_time_duration">%1$s · %2$s</string>
 
-    <!-- NOTIFICATIONS -->
     <string name="notification_days_ago">%1$d days ago</string>
     <string name="notification_hour_ago">1 hour ago</string>
     <string name="notification_hours_ago">%1$d hours ago</string>
@@ -376,8 +348,46 @@
     <string name="notification_booking_cancelled">Booking %1$s at %2$s has been cancelled.</string>
     <string name="notification_feedback_recorded">Thank you! Your %1$s rating (%2$s) has been recorded.</string>
 
-    <!-- Notification channel -->
     <string name="notification_channel_name">CourtMate Notifications</string>
     <string name="notification_channel_description">Booking, match and club notifications</string>
+
+    <string name="default_user_name">you</string>
+    <string name="home_welcome">Hello, %1$s! 👋</string>
+
+    <string name="home_welcome_default">Hello! 👋</string>
+    <string name="home_subtitle">Enjoy sports every day\nwith CourtMate!</string>
+    <string name="home_about_title">About CourtMate</string>
+    <string name="home_about_description">CourtMate helps you find and book sports courts, join matches, and connect with the player community.</string>
+    <string name="home_cta_title">Start your sports\njourney with\nCourtMate!</string>
+    <string name="home_explore">Explore now  →</string>
+    <string name="home_sports_title">Explore sports</string>
+
+    <string name="banner_title_1">Connect through passion\nEnjoy every sport</string>
+    <string name="banner_description_1">Explore an exciting sports community with CourtMate!</string>
+    <string name="banner_title_2">Find your court\nBook with ease</string>
+    <string name="banner_description_2">Find the right sports court and book your time easily.</string>
+    <string name="banner_title_3">Connect with the community\nCreate matches together</string>
+    <string name="banner_description_3">Meet new friends, find teammates, and join exciting matches!</string>
+
+    <string name="home_profile_description">Personal profile</string>
+
+    <string name="club_nong_lam_desc">A standard badminton facility with a spacious and airy environment, suitable for students and players.</string>
+    <string name="club_tan_binh_desc">A badminton community for players of different skill levels.</string>
+    <string name="club_thu_duc_badminton_desc">Connect with badminton players, practice techniques, and enjoy friendly games.</string>
+
+    <string name="club_thao_dien_desc">A friendly Pickleball community suitable for beginners and experienced players.</string>
+    <string name="club_binh_thanh_pickleball_desc">Enjoy weekend Pickleball games and group practice sessions.</string>
+    <string name="club_district7_pickleball_desc">A community for Pickleball enthusiasts of all skill levels.</string>
+
+    <string name="club_phu_nhuan_football_desc">A football community that organizes friendly matches on mini football pitches.</string>
+    <string name="club_thu_duc_football_desc">Find teammates, organize football matches, and connect through weekend games.</string>
+    <string name="club_go_vap_football_desc">A recreational football community for sports enthusiasts.</string>
+
+    <string name="club_binh_thanh_volleyball_desc">A volleyball community for friendly games and players of different skill levels.</string>
+    <string name="club_thu_duc_volleyball_desc">Organizes volleyball practice sessions and friendly matches.</string>
+    <string name="club_go_vap_volleyball_desc">Connect with volleyball players and find teams to join in matches.</string>
+
+    <string name="club_default_desc">Club introduction information.</string>
+    <string name="club_matches_per_week">%1$d matches/week</string>
 
 </resources>

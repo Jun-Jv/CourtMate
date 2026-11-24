@@ -36,52 +36,121 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
 
     @NonNull
     @Override
-    public MatchViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_match_global, parent, false);
+    public MatchViewHolder onCreateViewHolder(
+            @NonNull ViewGroup parent,
+            int viewType
+    ) {
+        View view = LayoutInflater.from(parent.getContext())
+                .inflate(R.layout.item_match_global, parent, false);
+
         return new MatchViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull MatchViewHolder holder, int position) {
+    public void onBindViewHolder(
+            @NonNull MatchViewHolder holder,
+            int position
+    ) {
         Match match = matches.get(position);
 
         holder.tvSport.setText(match.getSport());
         holder.tvTime.setText(match.getTime());
         holder.tvTitle.setText(match.getTitle());
-        holder.tvPlayers.setText(holder.itemView.getContext().getString(R.string.match_players_count, match.getCurrentPlayers(), match.getMaxPlayers()));
+
+        holder.tvPlayers.setText(
+                holder.itemView.getContext().getString(
+                        R.string.match_players_count,
+                        match.getCurrentPlayers(),
+                        match.getMaxPlayers()
+                )
+        );
 
         holder.tvLocation.setText("📍 " + match.getLocation());
 
-        RouteHelper.getDistanceAsync(match.getLatitude(), match.getLongitude(), distanceText -> {
-            holder.tvLocation.setText("📍 " + match.getLocation() + " · " + distanceText);
-        });
+        String matchId = match.getId();
 
-        updateJoinButtonUI(holder.btnJoin, match.isJoined(), holder.itemView);
+        RouteHelper.getDistanceAsync(
+                match.getLatitude(),
+                match.getLongitude(),
+                distanceText -> {
+
+                    int currentPosition = holder.getBindingAdapterPosition();
+
+                    if (currentPosition != RecyclerView.NO_POSITION
+                            && currentPosition < matches.size()
+                            && matches.get(currentPosition).getId().equals(matchId)) {
+
+                        holder.tvLocation.setText(
+                                "📍 " + match.getLocation()
+                                        + " · " + distanceText
+                        );
+                    }
+                }
+        );
+
+        updateJoinButtonUI(
+                holder.btnJoin,
+                match.isJoined(),
+                holder.itemView
+        );
 
         holder.btnJoin.setOnClickListener(v -> {
-            if (!match.isJoined()) {
-                if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
-                    Toast.makeText(v.getContext(), R.string.match_full_toast, Toast.LENGTH_SHORT).show();
+
+            int currentPosition = holder.getBindingAdapterPosition();
+
+            if (currentPosition == RecyclerView.NO_POSITION) {
+                return;
+            }
+
+            Match selectedMatch = matches.get(currentPosition);
+
+            if (!selectedMatch.isJoined()) {
+
+                if (selectedMatch.getCurrentPlayers()
+                        >= selectedMatch.getMaxPlayers()) {
+
+                    Toast.makeText(
+                            v.getContext(),
+                            R.string.match_full_toast,
+                            Toast.LENGTH_SHORT
+                    ).show();
+
                     return;
                 }
-                match.setCurrentPlayers(match.getCurrentPlayers() + 1);
-                match.setJoined(true);
-                notifyItemChanged(position);
+
+                selectedMatch.setCurrentPlayers(
+                        selectedMatch.getCurrentPlayers() + 1
+                );
+
+                selectedMatch.setJoined(true);
+
+                notifyItemChanged(currentPosition);
 
                 JoinSuccessActivity.start(
                         v.getContext(),
-                        match.getTitle(),
-                        match.getTime(),
-                        match.getLocation()
+                        selectedMatch.getTitle(),
+                        selectedMatch.getTime(),
+                        selectedMatch.getLocation()
                 );
+
             } else {
-                match.setCurrentPlayers(match.getCurrentPlayers() - 1);
-                match.setJoined(false);
-                notifyItemChanged(position);
+
+                selectedMatch.setCurrentPlayers(
+                        Math.max(0, selectedMatch.getCurrentPlayers() - 1)
+                );
+
+                selectedMatch.setJoined(false);
+
+                notifyItemChanged(currentPosition);
 
                 NotificationStore.addAndNotify(
                         v.getContext(),
-                        v.getContext().getString(R.string.notification_left_match, match.getTitle()),
+
+                        v.getContext().getString(
+                                R.string.notification_left_match,
+                                selectedMatch.getTitle()
+                        ),
+
                         AppNotification.CATEGORY_MATCHES,
                         AppNotification.TYPE_CANCELLED
                 );
@@ -89,35 +158,82 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
         });
 
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(v.getContext(), MatchDetailActivity.class);
-            intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, match.getId());
+
+            Intent intent = new Intent(
+                    v.getContext(),
+                    MatchDetailActivity.class
+            );
+
+            intent.putExtra(
+                    MatchDetailActivity.EXTRA_MATCH_ID,
+                    match.getId()
+            );
+
             v.getContext().startActivity(intent);
         });
     }
 
-    private void updateJoinButtonUI(MaterialButton btn, boolean isJoined, View itemView) {
+    private void updateJoinButtonUI(
+            MaterialButton btn,
+            boolean isJoined,
+            View itemView
+    ) {
+
         if (isJoined) {
+
             btn.setText(R.string.match_joined_short);
-            btn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), R.color.cm_pill_bg)));
-            btn.setTextColor(ContextCompat.getColor(itemView.getContext(), R.color.cm_green));
+
+            btn.setBackgroundTintList(
+                    ColorStateList.valueOf(
+                            ContextCompat.getColor(
+                                    itemView.getContext(),
+                                    R.color.cm_pill_bg
+                            )
+                    )
+            );
+
+            btn.setTextColor(
+                    ContextCompat.getColor(
+                            itemView.getContext(),
+                            R.color.cm_green
+                    )
+            );
+
         } else {
+
             btn.setText(R.string.match_join_short);
-            btn.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(itemView.getContext(), R.color.cm_green)));
-            btn.setTextColor(ContextCompat.getColor(itemView.getContext(), android.R.color.white));
+
+            btn.setBackgroundTintList(
+                    ColorStateList.valueOf(
+                            ContextCompat.getColor(
+                                    itemView.getContext(),
+                                    R.color.cm_green
+                            )
+                    )
+            );
+
+            btn.setTextColor(
+                    ContextCompat.getColor(
+                            itemView.getContext(),
+                            android.R.color.white
+                    )
+            );
         }
     }
 
     @Override
     public int getItemCount() {
-        return matches.size();
+        return matches == null ? 0 : matches.size();
     }
 
     static class MatchViewHolder extends RecyclerView.ViewHolder {
+
         TextView tvSport, tvTime, tvTitle, tvLocation, tvPlayers;
         MaterialButton btnJoin;
 
         public MatchViewHolder(@NonNull View itemView) {
             super(itemView);
+
             tvSport = itemView.findViewById(R.id.tvMatchSport);
             tvTime = itemView.findViewById(R.id.tvMatchTime);
             tvTitle = itemView.findViewById(R.id.tvMatchTitle);

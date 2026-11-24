@@ -40,7 +40,11 @@ public class ClubDetailActivity extends BaseActivity {
         setContentView(R.layout.activity_club_detail);
 
         String clubId = getIntent().getStringExtra(EXTRA_CLUB_ID);
-        if (clubId == null) { finish(); return; }
+
+        if (clubId == null) {
+            finish();
+            return;
+        }
 
         for (Club c : Club.sampleClubs()) {
             if (c.getId().equals(clubId)) {
@@ -49,7 +53,10 @@ public class ClubDetailActivity extends BaseActivity {
             }
         }
 
-        if (club == null) { finish(); return; }
+        if (club == null) {
+            finish();
+            return;
+        }
 
         setupViews();
         setupMatches();
@@ -58,11 +65,15 @@ public class ClubDetailActivity extends BaseActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        updateJoinButton();
+
+        if (club != null && btnJoinClub != null) {
+            updateJoinButton();
+        }
     }
 
     private void setupViews() {
         ImageButton btnBack = findViewById(R.id.btnBack);
+
         TextView tvAvatar = findViewById(R.id.tvClubAvatar);
         TextView tvName = findViewById(R.id.tvClubName);
         TextView tvDesc = findViewById(R.id.tvClubDesc);
@@ -72,24 +83,44 @@ public class ClubDetailActivity extends BaseActivity {
         TextView tvCourts = findViewById(R.id.tvStatCourts);
 
         btnJoinClub = findViewById(R.id.btnJoinClub);
+
         MaterialButton btnFindRoute = findViewById(R.id.btnFindRoute);
         View btnBookCourt = findViewById(R.id.btnBookCourt);
 
         btnBack.setOnClickListener(v -> finish());
 
         tvName.setText(club.getName());
-        tvDesc.setText(club.getDescription());
+
+        tvDesc.setText(getString(getClubDescriptionResId()));
+
         updateMembersUI();
-        tvMatches.setText(club.getMatchCount() + "/wk");
+
+        tvMatches.setText(getString(
+                R.string.club_matches_per_week,
+                club.getMatchCount()
+        ));
+
         tvCourts.setText(String.valueOf(club.getCourtCount()));
 
         String[] words = club.getName().split(" ");
         String initials = words[0].substring(0, 1);
-        if (words.length > 1) initials += words[1].substring(0, 1);
+
+        if (words.length > 1) {
+            initials += words[1].substring(0, 1);
+        }
+
         tvAvatar.setText(initials.toUpperCase(Locale.getDefault()));
 
-        int[] colors = {0xFF2E9E6F, 0xFF1877F2, 0xFFE67E22, 0xFF9B59B6, 0xFFE74C3C};
+        int[] colors = {
+                0xFF2E9E6F,
+                0xFF1877F2,
+                0xFFE67E22,
+                0xFF9B59B6,
+                0xFFE74C3C
+        };
+
         int color = colors[Math.abs(club.getName().hashCode()) % colors.length];
+
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
         bg.setColor(color);
@@ -97,48 +128,139 @@ public class ClubDetailActivity extends BaseActivity {
 
         btnJoinClub.setOnClickListener(v -> {
             if (ClubManager.isJoined(this, club.getId())) {
+
                 ClubManager.leaveClub(this, club.getId());
-                club.setMemberCount(club.getMemberCount() - 1);
+
+                club.setMemberCount(
+                        Math.max(0, club.getMemberCount() - 1)
+                );
+
                 NotificationStore.addAndNotify(
                         this,
-                        getString(R.string.notification_left_club, club.getName()),
+                        getString(
+                                R.string.notification_left_club,
+                                club.getName()
+                        ),
                         AppNotification.CATEGORY_CLUBS,
                         AppNotification.TYPE_CANCELLED
                 );
+
             } else {
+
                 ClubManager.joinClub(this, club.getId());
+
                 club.setMemberCount(club.getMemberCount() + 1);
+
                 NotificationStore.addAndNotify(
                         this,
-                        getString(R.string.notification_joined_club, club.getName()),
+                        getString(
+                                R.string.notification_joined_club,
+                                club.getName()
+                        ),
                         AppNotification.CATEGORY_CLUBS,
                         AppNotification.TYPE_CLUB_JOINED
                 );
             }
+
             updateMembersUI();
             updateJoinButton();
         });
 
         btnFindRoute.setOnClickListener(v -> {
             Intent intent = new Intent(this, PathfindingActivity.class);
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_LAT, club.getLatitude());
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_LON, club.getLongitude());
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_NAME, club.getName());
+
+            intent.putExtra(
+                    PathfindingActivity.EXTRA_DEST_LAT,
+                    club.getLatitude()
+            );
+
+            intent.putExtra(
+                    PathfindingActivity.EXTRA_DEST_LON,
+                    club.getLongitude()
+            );
+
+            intent.putExtra(
+                    PathfindingActivity.EXTRA_DEST_NAME,
+                    club.getName()
+            );
+
             startActivity(intent);
         });
 
         if (btnBookCourt != null) {
             btnBookCourt.setOnClickListener(v -> openBookCourt());
         }
+
         tvCourts.setOnClickListener(v -> openBookCourt());
+    }
+
+    private int getClubDescriptionResId() {
+        switch (club.getId()) {
+
+            case "club_nong_lam":
+                return R.string.club_nong_lam_desc;
+
+            case "club_tan_binh":
+                return R.string.club_tan_binh_desc;
+
+            case "club_thu_duc_badminton":
+                return R.string.club_thu_duc_badminton_desc;
+
+            case "club_thao_dien":
+                return R.string.club_thao_dien_desc;
+
+            case "club_binh_thanh_pickleball":
+                return R.string.club_binh_thanh_pickleball_desc;
+
+            case "club_district7_pickleball":
+                return R.string.club_district7_pickleball_desc;
+
+            case "club_phu_nhuan_football":
+                return R.string.club_phu_nhuan_football_desc;
+
+            case "club_thu_duc_football":
+                return R.string.club_thu_duc_football_desc;
+
+            case "club_go_vap_football":
+                return R.string.club_go_vap_football_desc;
+
+            case "club_binh_thanh_volleyball":
+                return R.string.club_binh_thanh_volleyball_desc;
+
+            case "club_thu_duc_volleyball":
+                return R.string.club_thu_duc_volleyball_desc;
+
+            case "club_go_vap_volleyball":
+                return R.string.club_go_vap_volleyball_desc;
+
+            default:
+                return R.string.club_default_desc;
+        }
     }
 
     private void openBookCourt() {
         Intent intent = new Intent(this, BookCourtActivity.class);
-        intent.putExtra(BookCourtActivity.EXTRA_VENUE_NAME, club.getName());
-        intent.putExtra(BookCourtActivity.EXTRA_VENUE_ADDRESS, club.getDescription());
-        intent.putExtra(BookCourtActivity.EXTRA_LAT, club.getLatitude());
-        intent.putExtra(BookCourtActivity.EXTRA_LON, club.getLongitude());
+
+        intent.putExtra(
+                BookCourtActivity.EXTRA_VENUE_NAME,
+                club.getName()
+        );
+
+        intent.putExtra(
+                BookCourtActivity.EXTRA_VENUE_ADDRESS,
+                club.getAddress()
+        );
+
+        intent.putExtra(
+                BookCourtActivity.EXTRA_LAT,
+                club.getLatitude()
+        );
+
+        intent.putExtra(
+                BookCourtActivity.EXTRA_LON,
+                club.getLongitude()
+        );
+
         startActivity(intent);
     }
 
@@ -148,22 +270,47 @@ public class ClubDetailActivity extends BaseActivity {
 
     private void updateJoinButton() {
         boolean isJoined = ClubManager.isJoined(this, club.getId());
+
         if (isJoined) {
             btnJoinClub.setText(R.string.club_leave);
-            btnJoinClub.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
+
+            btnJoinClub.setBackgroundTintList(
+                    ColorStateList.valueOf(Color.parseColor("#FFEBEE"))
+            );
+
             btnJoinClub.setTextColor(Color.parseColor("#D32F2F"));
-            btnJoinClub.setStrokeColor(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
+
+            btnJoinClub.setStrokeColor(
+                    ColorStateList.valueOf(Color.parseColor("#FFEBEE"))
+            );
+
         } else {
             btnJoinClub.setText(R.string.club_join);
-            btnJoinClub.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.cm_green)));
-            btnJoinClub.setTextColor(ContextCompat.getColor(this, android.R.color.white));
+
+            btnJoinClub.setBackgroundTintList(
+                    ColorStateList.valueOf(
+                            ContextCompat.getColor(this, R.color.cm_green)
+                    )
+            );
+
+            btnJoinClub.setTextColor(
+                    ContextCompat.getColor(this, android.R.color.white)
+            );
+
             btnJoinClub.setStrokeWidth(0);
         }
     }
 
     private void setupMatches() {
         RecyclerView rvMatches = findViewById(R.id.rvUpcomingMatches);
+
         rvMatches.setLayoutManager(new LinearLayoutManager(this));
-        rvMatches.setAdapter(new ClubMatchAdapter(Match.getMatchesForClub(club), club));
+
+        rvMatches.setAdapter(
+                new ClubMatchAdapter(
+                        Match.getMatchesForClub(club),
+                        club
+                )
+        );
     }
 }
