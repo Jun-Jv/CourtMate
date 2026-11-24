@@ -31,7 +31,6 @@ public class MatchFragment extends Fragment {
 
     private String currentQuery = "";
 
-    // Các mã bộ lọc cố định.
     private String currentSport = "sport_all";
     private String currentTime = "time_any";
     private String currentSkill = "skill_any";
@@ -94,7 +93,7 @@ public class MatchFragment extends Fragment {
                 }
         );
 
-        // Nhận nội dung tìm kiếm từ PlayFragment.
+        // Nhận nội dung tìm kiếm.
         getParentFragmentManager().setFragmentResultListener(
                 "search_request",
                 getViewLifecycleOwner(),
@@ -150,6 +149,7 @@ public class MatchFragment extends Fragment {
     }
 
     private String safeLower(String value) {
+
         return value == null
                 ? ""
                 : value.trim().toLowerCase(Locale.ROOT);
@@ -230,7 +230,9 @@ public class MatchFragment extends Fragment {
                 case "skill_beginner":
 
                     if (!skill.equals("beginner")
-                            && !skill.equals("người mới bắt đầu")) {
+                            && !skill.equals("người mới bắt đầu")
+                            && !skill.equals("all levels")
+                            && !skill.equals("mọi trình độ")) {
                         continue;
                     }
 
@@ -239,7 +241,9 @@ public class MatchFragment extends Fragment {
                 case "skill_intermediate":
 
                     if (!skill.equals("intermediate")
-                            && !skill.equals("trung bình")) {
+                            && !skill.equals("trung bình")
+                            && !skill.equals("all levels")
+                            && !skill.equals("mọi trình độ")) {
                         continue;
                     }
 
@@ -248,7 +252,9 @@ public class MatchFragment extends Fragment {
                 case "skill_advanced":
 
                     if (!skill.equals("advanced")
-                            && !skill.equals("nâng cao")) {
+                            && !skill.equals("nâng cao")
+                            && !skill.equals("all levels")
+                            && !skill.equals("mọi trình độ")) {
                         continue;
                     }
 
@@ -259,7 +265,6 @@ public class MatchFragment extends Fragment {
         }
 
         // 5. Sắp xếp danh sách.
-        // Dùng if-else để tương thích với AGP mới.
 
         // Gần nhất đến xa nhất.
         if (currentSort == R.id.radioNearest) {
@@ -310,16 +315,14 @@ public class MatchFragment extends Fragment {
         adapter.updateData(filteredList);
 
         // Hiển thị thông báo nếu không có trận đấu.
+        boolean isEmpty = filteredList.isEmpty();
+
         tvEmptyMatches.setVisibility(
-                filteredList.isEmpty()
-                        ? View.VISIBLE
-                        : View.GONE
+                isEmpty ? View.VISIBLE : View.GONE
         );
 
         rvMatches.setVisibility(
-                filteredList.isEmpty()
-                        ? View.GONE
-                        : View.VISIBLE
+                isEmpty ? View.GONE : View.VISIBLE
         );
     }
 

@@ -32,7 +32,6 @@ public class PlayFragment extends Fragment {
     private ImageButton btnFilter;
     private EditText edtSearch;
 
-    // Các mã bộ lọc cố định, không phụ thuộc ngôn ngữ.
     private String currentSport = "sport_all";
     private String currentTime = "time_any";
     private String currentSkill = "skill_any";
@@ -70,13 +69,12 @@ public class PlayFragment extends Fragment {
         setupFilterButton();
         setupSearchBar();
 
-        // Gửi bộ lọc ban đầu đến Fragment con.
+        // Gửi bộ lọc ban đầu sau khi ViewPager được thiết lập.
         viewPager.post(this::sendFilterResult);
 
         return view;
     }
 
-    // Chuẩn hóa mã môn thể thao.
     private String normalizeSport(String sport) {
 
         if (sport == null) {
@@ -111,7 +109,6 @@ public class PlayFragment extends Fragment {
         }
     }
 
-    // Thiết lập ViewPager và tên tab.
     private void setupViewPager() {
 
         PlayPagerAdapter pagerAdapter = new PlayPagerAdapter(this);
@@ -123,13 +120,9 @@ public class PlayFragment extends Fragment {
                 (tab, position) -> {
 
                     if (position == 0) {
-                        tab.setText(
-                                getString(R.string.tab_find_matches)
-                        );
+                        tab.setText(getString(R.string.tab_find_matches));
                     } else {
-                        tab.setText(
-                                getString(R.string.tab_clubs_courts)
-                        );
+                        tab.setText(getString(R.string.tab_clubs_courts));
                     }
                 }
         ).attach();
@@ -145,6 +138,8 @@ public class PlayFragment extends Fragment {
         result.putString("skill", currentSkill);
         result.putInt("sort", currentSortId);
 
+        // Phải dùng ChildFragmentManager vì MatchFragment
+        // là Fragment con của PlayFragment.
         getChildFragmentManager().setFragmentResult(
                 "filter_request",
                 result
@@ -178,6 +173,7 @@ public class PlayFragment extends Fragment {
                         s.toString().trim()
                 );
 
+                // Gửi tìm kiếm đến Fragment con.
                 getChildFragmentManager().setFragmentResult(
                         "search_request",
                         result
@@ -351,7 +347,7 @@ public class PlayFragment extends Fragment {
                 currentSkill = selectedSkill;
                 currentSortId = selectedSort;
 
-                // Gửi kết quả lọc đến Fragment con.
+                // Gửi kết quả lọc.
                 sendFilterResult();
 
                 dialog.dismiss();
