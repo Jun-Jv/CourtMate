@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_type_club">Club</string>
+    <string name="group_type_court">Court</string>
+    <string name="chat_empty">No chat groups yet</string>
+    <string name="chat_hint">Type a message</string>
+    <string name="chat_send">Send</string>
+    <string name="chat_login_required">Please log in first</string>
+    <string name="chat_send_failed">Failed to send message</string>
+</resources>

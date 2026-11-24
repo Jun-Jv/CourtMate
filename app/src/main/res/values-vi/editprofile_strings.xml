@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="edit_profile_title">Chỉnh sửa hồ sơ</string>
+    <string name="edit_profile_full_name">Họ và tên</string>
+    <string name="edit_profile_email">Email</string>
+    <string name="edit_profile_phone">Số điện thoại</string>
+    <string name="edit_profile_location">Địa điểm</string>
+    <string name="edit_profile_sports">Môn thể thao yêu thích</string>
+    <string name="edit_profile_add_sport">Thêm</string>
+    <string name="edit_profile_pick_sports">Chọn môn thể thao</string>
+    <string name="edit_profile_done">Xong</string>
+    <string name="edit_profile_save">Lưu thay đổi</string>
+    <string name="edit_profile_saved">Đã lưu hồ sơ</string>
+    <string name="edit_profile_name_required">Vui lòng nhập họ tên</string>
+    <string name="edit_profile_change_photo">Đổi ảnh</string>
+    <string name="sport_tennis">Tennis</string>
+    <string name="sport_basketball">Bóng rổ</string>
+    <string name="sport_table_tennis">Bóng bàn</string>
+    <string name="sport_running">Chạy bộ</string>
+</resources>

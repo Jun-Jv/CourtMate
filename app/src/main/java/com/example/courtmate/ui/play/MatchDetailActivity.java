@@ -1,0 +1,183 @@
+package com.example.courtmate.ui.play;
+
+import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.widget.ImageButton;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.core.content.ContextCompat;
+
+import com.example.courtmate.R;
+import com.example.courtmate.model.AppNotification;
+import com.example.courtmate.model.Match;
+import com.example.courtmate.ui.base.BaseActivity;
+import com.example.courtmate.ui.pathfinding.PathfindingActivity;
+import com.example.courtmate.utils.NotificationStore;
+import com.example.courtmate.utils.RouteHelper;
+import com.google.android.material.button.MaterialButton;
+
+public class MatchDetailActivity extends BaseActivity {
+
+    public static final String EXTRA_MATCH_ID = "match_id";
+
+    private Match match;
+    private MaterialButton btnJoinMatch;
+    private TextView tvPlayersTitle, tvSpotsLeft;
+    private LinearLayout layoutAvatars;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_match_detail);
+
+        String matchId = getIntent().getStringExtra(EXTRA_MATCH_ID);
+
+        match = Match.getMatchById(matchId);
+
+        if (match == null) {
+            Toast.makeText(this, R.string.match_not_found, Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+
+        setupViews();
+        updatePlayerUI();
+        updateJoinButtonUI();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (match != null) {
+            updatePlayerUI();
+            updateJoinButtonUI();
+        }
+    }
+
+    private void setupViews() {
+        ImageButton btnBack = findViewById(R.id.btnBack);
+        btnBack.setOnClickListener(v -> finish());
+
+        TextView tvSport = findViewById(R.id.tvSport);
+        TextView tvTitle = findViewById(R.id.tvTitle);
+        TextView tvTime = findViewById(R.id.tvTime);
+        TextView tvLocation = findViewById(R.id.tvLocation);
+        TextView tvSkill = findViewById(R.id.tvSkill);
+        TextView tvPrice = findViewById(R.id.tvPrice);
+
+        tvPlayersTitle = findViewById(R.id.tvPlayersTitle);
+        tvSpotsLeft = findViewById(R.id.tvSpotsLeft);
+        layoutAvatars = findViewById(R.id.layoutAvatars);
+        btnJoinMatch = findViewById(R.id.btnJoinMatch);
+        MaterialButton btnFindRoute = findViewById(R.id.btnFindRouteDetail);
+
+        tvSport.setText(match.getSport());
+        tvTitle.setText(match.getTitle());
+        tvTime.setText("📅 " + getString(R.string.match_time_duration, match.getTime(), getString(R.string.match_duration_two_hours)));
+        tvSkill.setText("📊 " + getString(R.string.match_skill_details, match.getSkillLevel()));
+        tvPrice.setText("💵 " + getString(R.string.match_price_details));
+
+        tvLocation.setText("📍 " + getString(R.string.match_location_calculating, match.getLocation()));
+        RouteHelper.getDistanceAsync(match.getLatitude(), match.getLongitude(), distanceText -> {
+            tvLocation.setText("📍 " + getString(R.string.match_location_distance, match.getLocation(), distanceText));
+        });
+
+        btnJoinMatch.setOnClickListener(v -> {
+            if (!match.isJoined()) {
+                if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
+                    Toast.makeText(this, R.string.match_full_toast, Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                match.setCurrentPlayers(match.getCurrentPlayers() + 1);
+                match.setJoined(true);
+                updateJoinButtonUI();
+                updatePlayerUI();
+
+                // JoinSuccessActivity sẽ tự động lưu trận đấu này vào CourtBookingStore và bắn thông báo
+                JoinSuccessActivity.start(
+                        MatchDetailActivity.this,
+                        match.getTitle(),
+                        match.getTime(),
+                        match.getLocation()
+                );
+            } else {
+                match.setCurrentPlayers(match.getCurrentPlayers() - 1);
+                match.setJoined(false);
+                updateJoinButtonUI();
+                updatePlayerUI();
+
+                NotificationStore.addAndNotify(
+                        this,
+                        getString(R.string.notification_left_match, match.getTitle()),
+                        AppNotification.CATEGORY_MATCHES,
+                        AppNotification.TYPE_CANCELLED
+                );
+            }
+        });
+
+        btnFindRoute.setOnClickListener(v -> {
+            Intent intent = new Intent(this, PathfindingActivity.class);
+            intent.putExtra(PathfindingActivity.EXTRA_DEST_LAT, match.getLatitude());
+            intent.putExtra(PathfindingActivity.EXTRA_DEST_LON, match.getLongitude());
+            intent.putExtra(PathfindingActivity.EXTRA_DEST_NAME, match.getLocation());
+            startActivity(intent);
+        });
+    }
+
+    private void updatePlayerUI() {
+        tvPlayersTitle.setText(getString(R.string.match_players_title, match.getCurrentPlayers(), match.getMaxPlayers()));
+        int spotsLeft = match.getMaxPlayers() - match.getCurrentPlayers();
+        tvSpotsLeft.setText(getString(R.string.match_spots_left, spotsLeft));
+
+        layoutAvatars.removeAllViews();
+        generateAvatars(layoutAvatars, match.getCurrentPlayers());
+    }
+
+    private void updateJoinButtonUI() {
+        if (match.isJoined()) {
+            btnJoinMatch.setText(R.string.match_leave);
+            btnJoinMatch.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
+            btnJoinMatch.setTextColor(Color.parseColor("#D32F2F"));
+        } else {
+            btnJoinMatch.setText(R.string.match_join);
+            btnJoinMatch.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.cm_green)));
+            btnJoinMatch.setTextColor(ContextCompat.getColor(this, android.R.color.white));
+        }
+    }
+
+    private void generateAvatars(LinearLayout container, int count) {
+        String[] sampleNames = {"MA", "TL", "HN", "DK", "BP", "DV", "QA", "LM"};
+        int[] colors = {0xFF2E9E6F, 0xFF1877F2, 0xFFE67E22, 0xFF9B59B6, 0xFFE74C3C, 0xFF00BCD4};
+
+        for (int i = 0; i < count; i++) {
+            TextView avatar = new TextView(this);
+            int size = (int) (40 * getResources().getDisplayMetrics().density);
+            int margin = (int) (-8 * getResources().getDisplayMetrics().density);
+
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(size, size);
+            if (i > 0) params.setMarginStart(margin);
+            avatar.setLayoutParams(params);
+
+            GradientDrawable bg = new GradientDrawable();
+            bg.setShape(GradientDrawable.OVAL);
+            bg.setColor(colors[i % colors.length]);
+            bg.setStroke((int) (2 * getResources().getDisplayMetrics().density), 0xFFFFFFFF);
+
+            avatar.setBackground(bg);
+            avatar.setGravity(Gravity.CENTER);
+            avatar.setTextColor(0xFFFFFFFF);
+            avatar.setTextSize(14);
+            avatar.setTypeface(null, Typeface.BOLD);
+            avatar.setText(sampleNames[i % sampleNames.length]);
+
+            container.addView(avatar);
+        }
+    }
+}
