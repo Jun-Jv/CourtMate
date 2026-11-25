@@ -11,11 +11,11 @@ import com.example.courtmate.R;
 import com.example.courtmate.model.Match;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.main.MainActivity;
-import com.example.courtmate.utils.CourtBookingStore;
 import com.google.android.material.button.MaterialButton;
 
 public class JoinSuccessActivity extends BaseActivity {
 
+    public static final String EXTRA_MATCH_ID = "extra_match_id";
     public static final String EXTRA_MATCH_TITLE = "extra_match_title";
     public static final String EXTRA_MATCH_TIME = "extra_match_time";
     public static final String EXTRA_MATCH_LOCATION = "extra_match_location";
@@ -23,6 +23,7 @@ public class JoinSuccessActivity extends BaseActivity {
     public static void start(Context context, Match match) {
         Intent intent = new Intent(context, JoinSuccessActivity.class);
         if (match != null) {
+            intent.putExtra(EXTRA_MATCH_ID, match.getId());
             intent.putExtra(EXTRA_MATCH_TITLE, match.getTitle());
             intent.putExtra(EXTRA_MATCH_TIME, match.getTime());
             intent.putExtra(EXTRA_MATCH_LOCATION, match.getLocation());
@@ -66,9 +67,6 @@ public class JoinSuccessActivity extends BaseActivity {
         tvMatchTitle.setText(displayTitle);
         tvMatchTime.setText(displayTime);
         tvMatchLocation.setText(displayLocation);
-
-        // SỬA QUAN TRỌNG: Lưu trận đã tham gia vào CourtBookingStore để đồng bộ vĩnh viễn với My bookings
-        CourtBookingStore.addJoinedMatch(this, displayTitle, displayTime, displayLocation);
 
         btnViewBookings.setOnClickListener(v -> {
             Intent intent = new Intent(this, MyBookingsActivity.class);

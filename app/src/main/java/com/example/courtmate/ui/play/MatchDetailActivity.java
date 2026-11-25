@@ -17,6 +17,7 @@ import androidx.core.content.ContextCompat;
 import com.example.courtmate.R;
 import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Match;
+import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.pathfinding.PathfindingActivity;
 import com.example.courtmate.utils.NotificationStore;
@@ -31,14 +32,16 @@ public class MatchDetailActivity extends BaseActivity {
     private MaterialButton btnJoinMatch;
     private TextView tvPlayersTitle, tvSpotsLeft;
     private LinearLayout layoutAvatars;
+    private JoinedMatchRepository joinedMatchRepository;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_match_detail);
 
-        String matchId = getIntent().getStringExtra(EXTRA_MATCH_ID);
+        joinedMatchRepository = new JoinedMatchRepository(this);
 
+        String matchId = getIntent().getStringExtra(EXTRA_MATCH_ID);
         match = Match.getMatchById(matchId);
 
         if (match == null) {
@@ -48,17 +51,24 @@ public class MatchDetailActivity extends BaseActivity {
         }
 
         setupViews();
-        updatePlayerUI();
-        updateJoinButtonUI();
+        syncJoinedState();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         if (match != null) {
+            syncJoinedState();
+        }
+    }
+
+    private void syncJoinedState() {
+        if (match == null) return;
+        joinedMatchRepository.isJoined(this, match.getId(), isJoined -> {
+            match.setJoined(isJoined);
             updatePlayerUI();
             updateJoinButtonUI();
-        }
+        });
     }
 
     private void setupViews() {
@@ -100,18 +110,19 @@ public class MatchDetailActivity extends BaseActivity {
                 updateJoinButtonUI();
                 updatePlayerUI();
 
-                // JoinSuccessActivity sẽ tự động lưu trận đấu này vào CourtBookingStore và bắn thông báo
+                joinedMatchRepository.joinMatch(this, match, match.getTitle(), match.getTime(), match.getLocation(), res -> {});
+
                 JoinSuccessActivity.start(
                         MatchDetailActivity.this,
-                        match.getTitle(),
-                        match.getTime(),
-                        match.getLocation()
+                        match
                 );
             } else {
                 match.setCurrentPlayers(match.getCurrentPlayers() - 1);
                 match.setJoined(false);
                 updateJoinButtonUI();
                 updatePlayerUI();
+
+                joinedMatchRepository.leaveMatch(this, match.getId(), res -> {});
 
                 NotificationStore.addAndNotify(
                         this,

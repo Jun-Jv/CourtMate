@@ -16,7 +16,7 @@ import com.example.courtmate.R;
 import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Club;
 import com.example.courtmate.model.Match;
-import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
 import com.google.android.material.button.MaterialButton;
@@ -43,6 +43,7 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
     @Override
     public void onBindViewHolder(@NonNull MatchViewHolder holder, int position) {
         Match match = matches.get(position);
+        JoinedMatchRepository joinedMatchRepository = new JoinedMatchRepository(holder.itemView.getContext());
 
         holder.tvSport.setText(match.getSport());
         holder.tvTime.setText(match.getTime());
@@ -72,15 +73,11 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
                 }
                 match.setCurrentPlayers(match.getCurrentPlayers() + 1);
                 match.setJoined(true);
-                CourtBookingStore.addJoinedMatch(
-                        v.getContext(),
-                        match.getTitle(),
-                        match.getTime(),
-                        match.getLocation()
-                );
+                joinedMatchRepository.joinMatch(v.getContext(), match, match.getTitle(), match.getTime(), match.getLocation(), res -> {});
             } else {
                 match.setCurrentPlayers(match.getCurrentPlayers() - 1);
                 match.setJoined(false);
+                joinedMatchRepository.leaveMatch(v.getContext(), match.getId(), res -> {});
                 NotificationStore.addAndNotify(
                         v.getContext(),
                         v.getContext().getString(R.string.notification_left_match, match.getTitle()),

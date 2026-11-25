@@ -31,9 +31,10 @@ import java.util.concurrent.Executors;
                 AppDatabase.SanField.class,
                 AppDatabase.TimeSlot.class,
                 AppDatabase.Booking.class,
-                AppDatabase.BookingParticipant.class
+                AppDatabase.BookingParticipant.class,
+                AppDatabase.JoinedMatch.class
         },
-        version = 2,
+        version = 4,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -42,13 +43,15 @@ public abstract class AppDatabase extends RoomDatabase {
             tableName = "users",
             indices = {
                     @Index(value = {"phone"}, unique = true),
-                    @Index(value = {"firebaseUid"}, unique = true)
+                    @Index(value = {"firebaseUid"}, unique = true),
+                    @Index(value = {"guestKey"}, unique = true)
             }
     )
     public static class User {
         @PrimaryKey(autoGenerate = true)
         public int userId;
         public String firebaseUid;
+        public String guestKey;
         public String name;
         public String phone;
         public String password;
@@ -196,6 +199,37 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     }
 
+    @Entity(
+            tableName = "joined_matches",
+            foreignKeys = {
+                    @ForeignKey(
+                            entity = User.class,
+                            parentColumns = "userId",
+                            childColumns = "userId",
+                            onDelete = ForeignKey.CASCADE
+                    )
+            },
+            indices = {
+                    @Index(value = {"userId"}),
+                    @Index(value = {"matchId", "userId"}, unique = true),
+                    @Index(value = {"legacyId", "userId"}, unique = true)
+            }
+    )
+    public static class JoinedMatch {
+        @PrimaryKey(autoGenerate = true)
+        public int id;
+        public int userId;
+        public String matchId;
+        public String title;
+        public String time;
+        public String location;
+        public double latitude;
+        public double longitude;
+        public String status = "JOINED";
+        public long joinedAt = System.currentTimeMillis();
+        public String legacyId;
+    }
+
     public static class SlotUsage {
         public int slotId;
         public int joined;
@@ -214,6 +248,9 @@ public abstract class AppDatabase extends RoomDatabase {
 
         @Query("SELECT * FROM users WHERE firebaseUid = :firebaseUid LIMIT 1")
         User getByFirebaseUid(String firebaseUid);
+
+        @Query("SELECT * FROM users WHERE guestKey = :guestKey LIMIT 1")
+        User getByGuestKey(String guestKey);
     }
 
     @Dao
@@ -305,11 +342,39 @@ public abstract class AppDatabase extends RoomDatabase {
         void refundAll(int bookingId);
     }
 
+    @Dao
+    public interface JoinedMatchDao {
+        @Insert(onConflict = OnConflictStrategy.IGNORE)
+        long insert(JoinedMatch match);
+
+        @Query("SELECT * FROM joined_matches WHERE userId = :userId AND status = 'JOINED' ORDER BY joinedAt DESC")
+        LiveData<List<JoinedMatch>> observeJoinedMatches(int userId);
+
+        @Query("SELECT * FROM joined_matches WHERE userId = :userId AND status = 'JOINED' ORDER BY joinedAt DESC")
+        List<JoinedMatch> getJoinedMatchesSync(int userId);
+
+        @Query("SELECT COUNT(*) FROM joined_matches WHERE userId = :userId AND status = 'JOINED'")
+        int countJoinedMatches(int userId);
+
+        @Query("SELECT * FROM joined_matches WHERE userId = :userId AND matchId = :matchId LIMIT 1")
+        JoinedMatch getByMatchId(int userId, String matchId);
+
+        @Query("SELECT * FROM joined_matches WHERE legacyId = :legacyId AND userId = :userId LIMIT 1")
+        JoinedMatch getByLegacyId(String legacyId, int userId);
+
+        @Query("UPDATE joined_matches SET status = 'LEFT' WHERE userId = :userId AND matchId = :matchId")
+        int leaveMatch(int userId, String matchId);
+
+        @Query("UPDATE joined_matches SET status = 'JOINED', joinedAt = :time WHERE userId = :userId AND matchId = :matchId")
+        int updateJoinedStatus(int userId, String matchId, long time);
+    }
+
     public abstract UserDao userDao();
     public abstract FieldDao fieldDao();
     public abstract TimeSlotDao timeSlotDao();
     public abstract BookingDao bookingDao();
     public abstract ParticipantDao participantDao();
+    public abstract JoinedMatchDao joinedMatchDao();
 
     private static volatile AppDatabase INSTANCE;
 
@@ -325,6 +390,41 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_2_3 = new Migration(2, 3) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `joined_matches` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`userId` INTEGER NOT NULL, " +
+                    "`matchId` TEXT, " +
+                    "`title` TEXT, " +
+                    "`time` TEXT, " +
+                    "`location` TEXT, " +
+                    "`latitude` REAL NOT NULL, " +
+                    "`longitude` REAL NOT NULL, " +
+                    "`status` TEXT, " +
+                    "`joinedAt` INTEGER NOT NULL, " +
+                    "`legacyId` TEXT, " +
+                    "FOREIGN KEY(`userId`) REFERENCES `users`(`userId`) ON UPDATE NO ACTION ON DELETE CASCADE)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_joined_matches_userId` ON `joined_matches` (`userId`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_joined_matches_matchId_userId` ON `joined_matches` (`matchId`, `userId`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_joined_matches_legacyId` ON `joined_matches` (`legacyId`)");
+        }
+    };
+
+    public static final Migration MIGRATION_3_4 = new Migration(3, 4) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `users` ADD COLUMN `guestKey` TEXT");
+            db.execSQL("UPDATE `users` SET `guestKey` = CASE " +
+                    "WHEN EXISTS (SELECT 1 FROM `users` u2 WHERE u2.`guestKey` = 'guest_user') THEN 'legacy_guest_user_' || `userId` " +
+                    "ELSE 'guest_user' END, `firebaseUid` = NULL WHERE `firebaseUid` = 'guest_user'");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_guestKey` ON `users` (`guestKey`)");
+            db.execSQL("DROP INDEX IF EXISTS `index_joined_matches_legacyId`");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_joined_matches_legacyId_userId` ON `joined_matches` (`legacyId`, `userId`)");
+        }
+    };
+
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
@@ -333,7 +433,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     AppDatabase.class,
                                     "san_booking.db")
-                            .addMigrations(MIGRATION_1_2)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                             .addCallback(seedCallback)
                             .build();
                 }
