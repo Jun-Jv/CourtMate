@@ -1,6 +1,8 @@
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.gms.google-services")
+    // Add the dependency for the Google services Gradle plugin
+
 }
 
 android {
@@ -36,11 +38,28 @@ dependencies {
     implementation(libs.activity.ktx)
     implementation(libs.appcompat)
     implementation(libs.constraintlayout)
+    implementation(libs.ext.junit)
+    implementation(libs.firebase.firestore)
     implementation(libs.material)
     implementation("androidx.cardview:cardview:1.0.0")
     testImplementation(libs.junit)
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
+// roomdatabase
+    val roomVersion = "2.6.1"
+
+    implementation("androidx.room:room-runtime:$roomVersion")
+    annotationProcessor("androidx.room:room-compiler:$roomVersion")
+
+
+    // 1. Local Unit Test (thư mục src/test/java)
+    testImplementation("junit:junit:4.13.2")
+
+    // 2. Instrumented Test (thư mục src/androidTest/java)
+    androidTestImplementation("androidx.test.ext:junit:1.2.1")
+    androidTestImplementation("androidx.test.espresso:espresso-core:3.6.1")
+    androidTestImplementation("androidx.room:room-testing:2.6.1")
+    androidTestImplementation("androidx.arch.core:core-testing:2.2.0")
 
     // Firebase
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
