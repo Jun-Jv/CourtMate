@@ -16,6 +16,7 @@ import androidx.room.PrimaryKey;
 import androidx.room.Query;
 import androidx.room.Room;
 import androidx.room.RoomDatabase;
+import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
 
 import java.util.ArrayList;
@@ -32,15 +33,22 @@ import java.util.concurrent.Executors;
                 AppDatabase.Booking.class,
                 AppDatabase.BookingParticipant.class
         },
-        version = 1,
+        version = 2,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
 
-    @Entity(tableName = "users", indices = {@Index(value = {"phone"}, unique = true)})
+    @Entity(
+            tableName = "users",
+            indices = {
+                    @Index(value = {"phone"}, unique = true),
+                    @Index(value = {"firebaseUid"}, unique = true)
+            }
+    )
     public static class User {
         @PrimaryKey(autoGenerate = true)
         public int userId;
+        public String firebaseUid;
         public String name;
         public String phone;
         public String password;
@@ -148,6 +156,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public double totalPrice;
         public double pricePerPerson;
         public String status = "CONFIRMED";
+        public String syncStatus = "PENDING_SYNC";
+        public String chatRoomSyncStatus = "PENDING_SYNC";
         public String inviteCode;
         public long createdAt = System.currentTimeMillis();
         public Long cancelledAt;
@@ -201,11 +211,14 @@ public abstract class AppDatabase extends RoomDatabase {
 
         @Query("SELECT * FROM users WHERE userId = :id")
         User getById(int id);
+
+        @Query("SELECT * FROM users WHERE firebaseUid = :firebaseUid LIMIT 1")
+        User getByFirebaseUid(String firebaseUid);
     }
 
     @Dao
     public interface FieldDao {
-        @Insert
+        @Insert(onConflict = OnConflictStrategy.IGNORE)
         List<Long> insertAll(List<SanField> fields);
 
         @Query("SELECT * FROM fields")
@@ -216,11 +229,14 @@ public abstract class AppDatabase extends RoomDatabase {
 
         @Query("SELECT * FROM fields WHERE sanId = :id")
         SanField getById(int id);
+
+        @Query("SELECT COUNT(*) FROM fields")
+        int getRowCount();
     }
 
     @Dao
     public interface TimeSlotDao {
-        @Insert
+        @Insert(onConflict = OnConflictStrategy.IGNORE)
         void insertAll(List<TimeSlot> slots);
 
         @Query("SELECT * FROM time_slots WHERE sanId = :sanId ORDER BY startTime")
@@ -254,6 +270,12 @@ public abstract class AppDatabase extends RoomDatabase {
                 "WHERE b.sanId = :sanId AND b.bookingDate = :date AND b.status != 'CANCELLED' " +
                 "GROUP BY b.bookingId, b.slotId")
         List<SlotUsage> getSlotUsage(int sanId, String date);
+
+        @Query("SELECT * FROM bookings WHERE syncStatus = 'PENDING_SYNC' OR chatRoomSyncStatus = 'PENDING_SYNC'")
+        List<Booking> getPendingSyncBookings();
+
+        @Query("UPDATE bookings SET syncStatus = :syncStatus, chatRoomSyncStatus = :chatStatus WHERE bookingId = :bookingId")
+        void updateSyncStatus(int bookingId, String syncStatus, String chatStatus);
 
         @Query("UPDATE bookings SET status = 'CANCELLED', cancelledAt = :time WHERE bookingId = :id")
         void cancel(int id, long time);
@@ -293,6 +315,16 @@ public abstract class AppDatabase extends RoomDatabase {
 
     public static final ExecutorService databaseWriteExecutor = Executors.newFixedThreadPool(4);
 
+    public static final Migration MIGRATION_1_2 = new Migration(1, 2) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE users ADD COLUMN firebaseUid TEXT");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_users_firebaseUid` ON `users` (`firebaseUid`)");
+            db.execSQL("ALTER TABLE bookings ADD COLUMN syncStatus TEXT NOT NULL DEFAULT 'PENDING_SYNC'");
+            db.execSQL("ALTER TABLE bookings ADD COLUMN chatRoomSyncStatus TEXT NOT NULL DEFAULT 'PENDING_SYNC'");
+        }
+    };
+
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
@@ -301,6 +333,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     AppDatabase.class,
                                     "san_booking.db")
+                            .addMigrations(MIGRATION_1_2)
                             .addCallback(seedCallback)
                             .build();
                 }
@@ -309,7 +342,7 @@ public abstract class AppDatabase extends RoomDatabase {
         return INSTANCE;
     }
 
-    private static final RoomDatabase.Callback seedCallback = new RoomDatabase.Callback() {
+    private static final Callback seedCallback = new Callback() {
         @Override
         public void onCreate(@NonNull SupportSQLiteDatabase db) {
             super.onCreate(db);
@@ -318,6 +351,10 @@ public abstract class AppDatabase extends RoomDatabase {
     };
 
     private static void seed(AppDatabase db) {
+        if (db.fieldDao().getRowCount() > 0) {
+            return;
+        }
+
         List<SanField> fields = new ArrayList<>();
         fields.add(new SanField("Sân 5 Số 1", "Sân 5", "123 Đường A, Quận 1, TP.HCM",
                 10.7769, 106.7009, "06:00", "23:00", "Anh Hùng", "0900000001",
@@ -371,6 +408,9 @@ public abstract class AppDatabase extends RoomDatabase {
             b.endTime = slot.endTime;
             b.totalPrice = total;
             b.pricePerPerson = perPerson;
+            b.status = "CONFIRMED";
+            b.syncStatus = "PENDING_SYNC";
+            b.chatRoomSyncStatus = "PENDING_SYNC";
             b.inviteCode = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
             int bookingId = (int) bookingDao().insert(b);
