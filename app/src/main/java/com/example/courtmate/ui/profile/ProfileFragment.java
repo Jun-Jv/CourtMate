@@ -85,6 +85,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void updateStats(View root) {
+        if (root == null) return;
         int clubs = ClubManager.getJoinedClubsCount(requireContext());
         String rating = RatingStore.getFormattedAverageRating(requireContext());
 
@@ -96,12 +97,19 @@ public class ProfileFragment extends Fragment {
                 joinedMatchRepository = new JoinedMatchRepository(requireContext());
             }
             joinedMatchRepository.countJoinedMatches(requireContext(), count -> {
-                bindStat(root.findViewById(R.id.statMatches), String.valueOf(count), R.string.profile_stat_matches);
+                if (isAdded() && getView() != null) {
+                    View currentRoot = getView();
+                    View statMatches = currentRoot.findViewById(R.id.statMatches);
+                    if (statMatches != null) {
+                        bindStat(statMatches, String.valueOf(count), R.string.profile_stat_matches);
+                    }
+                }
             });
         }
     }
 
     private void bindStat(View stat, String value, @StringRes int label) {
+        if (stat == null) return;
         ((TextView) stat.findViewById(R.id.tvStatValue)).setText(value);
         ((TextView) stat.findViewById(R.id.tvStatLabel)).setText(label);
     }
@@ -126,6 +134,7 @@ public class ProfileFragment extends Fragment {
 
     private void bindRow(View row, @DrawableRes int icon, @StringRes int title,
                          boolean danger, View.OnClickListener onClick) {
+        if (row == null) return;
         ImageView ivIcon = row.findViewById(R.id.ivRowIcon);
         TextView tvTitle = row.findViewById(R.id.tvRowTitle);
 
@@ -158,6 +167,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void applyStoredName(View root) {
+        if (root == null) return;
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         String fallback = "";
         if (user != null) {
@@ -169,6 +179,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void bindAvatarEdit(View root) {
+        if (root == null) return;
         root.findViewById(R.id.avatarContainer).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), EditProfileActivity.class)));
     }

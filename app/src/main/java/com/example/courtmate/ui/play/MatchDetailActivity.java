@@ -63,8 +63,9 @@ public class MatchDetailActivity extends BaseActivity {
     }
 
     private void syncJoinedState() {
-        if (match == null) return;
+        if (match == null || isFinishing() || isDestroyed()) return;
         joinedMatchRepository.isJoined(this, match.getId(), isJoined -> {
+            if (isFinishing() || isDestroyed()) return;
             match.setJoined(isJoined);
             updatePlayerUI();
             updateJoinButtonUI();
@@ -96,40 +97,54 @@ public class MatchDetailActivity extends BaseActivity {
 
         tvLocation.setText("📍 " + getString(R.string.match_location_calculating, match.getLocation()));
         RouteHelper.getDistanceAsync(match.getLatitude(), match.getLongitude(), distanceText -> {
+            if (isFinishing() || isDestroyed()) return;
             tvLocation.setText("📍 " + getString(R.string.match_location_distance, match.getLocation(), distanceText));
         });
 
         btnJoinMatch.setOnClickListener(v -> {
+            btnJoinMatch.setEnabled(false);
             if (!match.isJoined()) {
                 if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
                     Toast.makeText(this, R.string.match_full_toast, Toast.LENGTH_SHORT).show();
+                    btnJoinMatch.setEnabled(true);
                     return;
                 }
-                match.setCurrentPlayers(match.getCurrentPlayers() + 1);
-                match.setJoined(true);
-                updateJoinButtonUI();
-                updatePlayerUI();
-
-                joinedMatchRepository.joinMatch(this, match, match.getTitle(), match.getTime(), match.getLocation(), res -> {});
-
-                JoinSuccessActivity.start(
-                        MatchDetailActivity.this,
-                        match
-                );
+                joinedMatchRepository.joinMatch(this, match, match.getTitle(), match.getTime(), match.getLocation(), success -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    btnJoinMatch.setEnabled(true);
+                    if (Boolean.TRUE.equals(success)) {
+                        match.setCurrentPlayers(match.getCurrentPlayers() + 1);
+                        match.setJoined(true);
+                        updateJoinButtonUI();
+                        updatePlayerUI();
+                        JoinSuccessActivity.start(MatchDetailActivity.this, match);
+                    } else {
+                        Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
+                        updateJoinButtonUI();
+                        updatePlayerUI();
+                    }
+                });
             } else {
-                match.setCurrentPlayers(match.getCurrentPlayers() - 1);
-                match.setJoined(false);
-                updateJoinButtonUI();
-                updatePlayerUI();
-
-                joinedMatchRepository.leaveMatch(this, match.getId(), res -> {});
-
-                NotificationStore.addAndNotify(
-                        this,
-                        getString(R.string.notification_left_match, match.getTitle()),
-                        AppNotification.CATEGORY_MATCHES,
-                        AppNotification.TYPE_CANCELLED
-                );
+                joinedMatchRepository.leaveMatch(this, match.getId(), success -> {
+                    if (isFinishing() || isDestroyed()) return;
+                    btnJoinMatch.setEnabled(true);
+                    if (Boolean.TRUE.equals(success)) {
+                        match.setCurrentPlayers(Math.max(0, match.getCurrentPlayers() - 1));
+                        match.setJoined(false);
+                        updateJoinButtonUI();
+                        updatePlayerUI();
+                        NotificationStore.addAndNotify(
+                                this,
+                                getString(R.string.notification_left_match, match.getTitle()),
+                                AppNotification.CATEGORY_MATCHES,
+                                AppNotification.TYPE_CANCELLED
+                        );
+                    } else {
+                        Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
+                        updateJoinButtonUI();
+                        updatePlayerUI();
+                    }
+                });
             }
         });
 
