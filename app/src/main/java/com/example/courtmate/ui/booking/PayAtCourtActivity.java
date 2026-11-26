@@ -9,7 +9,8 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 
 import com.example.courtmate.R;
-import com.example.courtmate.model.BookingRecord;
+import com.example.courtmate.repository.BookingRepository;
+import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.CourtBookingStore;
 import com.google.android.material.button.MaterialButton;
@@ -29,10 +30,16 @@ public class PayAtCourtActivity extends BaseActivity {
     public static final String EXTRA_LAT = "extra_lat";
     public static final String EXTRA_LON = "extra_lon";
 
+    private BookingRepository bookingRepository;
+    private UserRepository userRepository;
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_pay_at_court);
+
+        bookingRepository = new BookingRepository(this);
+        userRepository = new UserRepository(this);
 
         ImageButton btnBack = findViewById(R.id.btnBackPay);
         if (btnBack != null) {
@@ -79,16 +86,23 @@ public class PayAtCourtActivity extends BaseActivity {
         MaterialButton btnConfirm = findViewById(R.id.btnConfirmPayAtCourt);
         if (btnConfirm != null) {
             btnConfirm.setOnClickListener(v -> {
-                try {
+                btnConfirm.setEnabled(false);
+                userRepository.getOrCreateUserForSession(this, userId -> {
+                    if (userId == -1) {
+                        btnConfirm.setEnabled(true);
+                        Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
+                        return;
+                    }
+
                     String safeVenue = (venueName != null && !venueName.trim().isEmpty()) ? venueName : "Sân cầu lông Tân Bình";
                     String safeAddress = (venueAddress != null) ? venueAddress : "";
                     String safeDate = (dateLabel != null) ? dateLabel : "Tue, 19 Nov 2024";
                     String safeTime = (timeSlot != null) ? timeSlot : "19:00 - 21:00";
                     String safeCourt = (courtName != null) ? courtName : "Court 2";
 
-                    // 1. Lưu vĩnh viễn vào CourtBookingStore (truyền thêm 'this' làm Context)
-                    BookingRecord newRecord = CourtBookingStore.createAndSave(
+                    bookingRepository.createDirectCourtBooking(
                             this,
+                            userId,
                             safeVenue,
                             safeAddress,
                             "028 3810 2024",
@@ -101,23 +115,31 @@ public class PayAtCourtActivity extends BaseActivity {
                             contactName != null ? contactName : "User",
                             contactPhone != null ? contactPhone : "",
                             lat,
-                            lon
+                            lon,
+                            new BookingRepository.BookingCallback() {
+                                @Override
+                                public void onSuccess(int bookingId) {
+                                    bookingRepository.getBookingById(bookingId, userId, booking -> {
+                                        String legacyId = (booking != null && booking.legacyBookingId != null) ? booking.legacyBookingId : String.valueOf(bookingId);
+                                        Intent intent = new Intent(PayAtCourtActivity.this, BookingConfirmedActivity.class);
+                                        intent.putExtra(BookingConfirmedActivity.EXTRA_BOOKING_ID, legacyId);
+                                        startActivity(intent);
+                                        finish();
+                                    });
+                                }
+
+                                @Override
+                                public void onError(String errorMessage) {
+                                    btnConfirm.setEnabled(true);
+                                    Toast.makeText(
+                                            PayAtCourtActivity.this,
+                                            getString(R.string.error_occurred, errorMessage),
+                                            Toast.LENGTH_SHORT
+                                    ).show();
+                                }
+                            }
                     );
-
-                    // 2. Chuyển sang màn hình xác nhận và truyền kèm ID lịch vừa đặt
-                    Intent intent = new Intent(PayAtCourtActivity.this, BookingConfirmedActivity.class);
-                    intent.putExtra(BookingConfirmedActivity.EXTRA_BOOKING_ID, newRecord.getBookingId());
-                    startActivity(intent);
-                    finish();
-
-                } catch (Exception e) {
-                    Toast.makeText(
-                            this,
-                            getString(R.string.error_occurred, e.getMessage()),
-                            Toast.LENGTH_SHORT
-                    ).show();
-                    e.printStackTrace();
-                }
+                });
             });
         }
     }

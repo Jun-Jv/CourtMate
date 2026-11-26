@@ -64,6 +64,7 @@ public class CourtBookingStore {
         prefs.edit().putString("bookings_" + activeUserKey, json).apply();
     }
 
+    @Deprecated
     public static BookingRecord createAndSave(Context context,
                                               String venueName,
                                               String venueAddress,
@@ -78,10 +79,9 @@ public class CourtBookingStore {
                                               String contactPhone,
                                               double latitude,
                                               double longitude) {
-        ensureLoaded(context);
         long suffix = 10000000L + (System.currentTimeMillis() % 89999999L);
         String id = "#BK" + suffix;
-        BookingRecord record = new BookingRecord(
+        return new BookingRecord(
                 id,
                 venueName,
                 venueAddress,
@@ -98,17 +98,6 @@ public class CourtBookingStore {
                 latitude,
                 longitude
         );
-        RECORDS.add(0, record);
-        saveToDisk(context);
-
-        NotificationStore.addAndNotify(
-                context,
-                "Booking confirmed at " + venueName + " (" + dateLabel + ", " + timeSlot + ")",
-                AppNotification.CATEGORY_MATCHES,
-                AppNotification.TYPE_BOOKING_CONFIRMED
-        );
-
-        return record;
     }
 
     public static BookingRecord addJoinedMatch(Context context, String matchTitle, String matchTime, String matchLocation) {
@@ -154,6 +143,7 @@ public class CourtBookingStore {
         return record;
     }
 
+    @Deprecated
     public static BookingRecord findById(Context context, String bookingId) {
         ensureLoaded(context);
         if (bookingId == null) return null;
@@ -165,79 +155,13 @@ public class CourtBookingStore {
         return null;
     }
 
+    @Deprecated
     public static void cancelBooking(Context context, String bookingId) {
-        ensureLoaded(context);
-        if (bookingId == null) return;
-        for (int i = 0; i < RECORDS.size(); i++) {
-            BookingRecord old = RECORDS.get(i);
-            if (bookingId.equals(old.getBookingId())) {
-                BookingRecord cancelledRecord = new BookingRecord(
-                        old.getBookingId(),
-                        old.getVenueName(),
-                        old.getVenueAddress(),
-                        old.getReceptionPhone(),
-                        old.getDateLabel(),
-                        old.getTimeSlot(),
-                        old.getCourtName(),
-                        old.getHours(),
-                        old.getUnitPriceVnd(),
-                        old.getTotalAmountVnd(),
-                        old.getContactName(),
-                        old.getContactPhone(),
-                        "CANCELLED",
-                        old.getLatitude(),
-                        old.getLongitude()
-                );
-                RECORDS.set(i, cancelledRecord);
-                saveToDisk(context);
-
-                NotificationStore.addAndNotify(
-                        context,
-                        "Booking " + old.getBookingId() + " at " + old.getVenueName() + " has been cancelled",
-                        AppNotification.CATEGORY_MATCHES,
-                        AppNotification.TYPE_CANCELLED
-                );
-                break;
-            }
-        }
     }
 
+    @Deprecated
     public static List<BookingItem> getItemsByTab(Context context, boolean upcoming) {
-        ensureLoaded(context);
-        List<BookingItem> result = new ArrayList<>();
-        for (BookingRecord rec : RECORDS) {
-            boolean isCancelled = "CANCELLED".equalsIgnoreCase(rec.getStatus());
-            boolean isItemUpcoming = !isCancelled;
-
-            if (isItemUpcoming == upcoming) {
-                String dayNumber = "19";
-                String monthShort = "NOV";
-                if (rec.getDateLabel() != null) {
-                    String[] parts = rec.getDateLabel().split(" ");
-                    if (parts.length >= 3) {
-                        dayNumber = parts[1];
-                        monthShort = parts[2].toUpperCase(Locale.ENGLISH);
-                    }
-                }
-                String shortCourt = (rec.getCourtName() != null && rec.getCourtName().contains(" - "))
-                        ? rec.getCourtName().split(" - ")[0]
-                        : (rec.getCourtName() != null ? rec.getCourtName() : "");
-                String timeAndCourt = (rec.getTimeSlot() != null ? rec.getTimeSlot() : "") + " · " + shortCourt;
-
-                result.add(new BookingItem(
-                        rec.getBookingId(),
-                        rec.getVenueName(),
-                        dayNumber,
-                        monthShort,
-                        timeAndCourt,
-                        rec.getStatus(),
-                        isItemUpcoming,
-                        rec.getLatitude(),
-                        rec.getLongitude()
-                ));
-            }
-        }
-        return result;
+        return new ArrayList<>();
     }
 
     public static int getJoinedMatchesCount(Context context) {

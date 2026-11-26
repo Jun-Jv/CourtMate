@@ -4,6 +4,7 @@ import android.content.Context;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.LiveData;
+import androidx.room.ColumnInfo;
 import androidx.room.Dao;
 import androidx.room.Database;
 import androidx.room.Entity;
@@ -32,9 +33,11 @@ import java.util.concurrent.Executors;
                 AppDatabase.TimeSlot.class,
                 AppDatabase.Booking.class,
                 AppDatabase.BookingParticipant.class,
-                AppDatabase.JoinedMatch.class
+                AppDatabase.JoinedMatch.class,
+                AppDatabase.BookingSlot.class,
+                AppDatabase.MigrationMarker.class
         },
-        version = 4,
+        version = 7,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -133,37 +136,96 @@ public abstract class AppDatabase extends RoomDatabase {
     @Entity(
             tableName = "bookings",
             foreignKeys = {
-                    @ForeignKey(entity = User.class, parentColumns = "userId",
-                            childColumns = "userId", onDelete = ForeignKey.CASCADE),
-                    @ForeignKey(entity = SanField.class, parentColumns = "sanId",
-                            childColumns = "sanId", onDelete = ForeignKey.CASCADE),
-                    @ForeignKey(entity = TimeSlot.class, parentColumns = "slotId",
-                            childColumns = "slotId", onDelete = ForeignKey.CASCADE)
+                    @ForeignKey(
+                            entity = User.class,
+                            parentColumns = "userId",
+                            childColumns = "userId",
+                            onDelete = ForeignKey.CASCADE
+                    ),
+                    @ForeignKey(
+                            entity = SanField.class,
+                            parentColumns = "sanId",
+                            childColumns = "sanId",
+                            onDelete = ForeignKey.SET_NULL
+                    )
             },
             indices = {
                     @Index("userId"),
                     @Index("sanId"),
-                    @Index("slotId"),
-                    @Index(value = {"inviteCode"}, unique = true)
+                    @Index(value = {"inviteCode"}, unique = true),
+                    @Index(value = {"legacyBookingId", "userId"}, unique = true)
             }
     )
     public static class Booking {
         @PrimaryKey(autoGenerate = true)
         public int bookingId;
+        public String legacyBookingId;
         public int userId;
-        public int sanId;
-        public int slotId;
+        public Integer sanId;
         public String bookingDate;
         public String startTime;
         public String endTime;
+        public String venueName;
+        public String venueAddress;
+        public String courtName;
+        public String contactName;
+        public String contactPhone;
+        public String receptionPhone;
+        @ColumnInfo(defaultValue = "1")
+        public int hours = 1;
         public double totalPrice;
         public double pricePerPerson;
+        public Double unitPriceVnd;
         public String status = "CONFIRMED";
+        @NonNull
+        @ColumnInfo(defaultValue = "PENDING_SYNC")
         public String syncStatus = "PENDING_SYNC";
+        @NonNull
+        @ColumnInfo(defaultValue = "PENDING_SYNC")
         public String chatRoomSyncStatus = "PENDING_SYNC";
         public String inviteCode;
         public long createdAt = System.currentTimeMillis();
         public Long cancelledAt;
+        public Double latitude;
+        public Double longitude;
+    }
+
+    @Entity(
+            tableName = "booking_slots",
+            primaryKeys = {"bookingId", "slotId"},
+            foreignKeys = {
+                    @ForeignKey(
+                            entity = Booking.class,
+                            parentColumns = "bookingId",
+                            childColumns = "bookingId",
+                            onDelete = ForeignKey.CASCADE
+                    ),
+                    @ForeignKey(
+                            entity = TimeSlot.class,
+                            parentColumns = "slotId",
+                            childColumns = "slotId",
+                            onDelete = ForeignKey.CASCADE
+                    )
+            },
+            indices = {
+                    @Index("bookingId"),
+                    @Index("slotId")
+            }
+    )
+    public static class BookingSlot {
+        public int bookingId;
+        public int slotId;
+        @ColumnInfo(defaultValue = "0")
+        public int slotOrder = 0;
+
+        public BookingSlot() {}
+
+        @Ignore
+        public BookingSlot(int bookingId, int slotId, int slotOrder) {
+            this.bookingId = bookingId;
+            this.slotId = slotId;
+            this.slotOrder = slotOrder;
+        }
     }
 
     @Entity(
@@ -230,6 +292,24 @@ public abstract class AppDatabase extends RoomDatabase {
         public String legacyId;
     }
 
+    @Entity(tableName = "migration_markers")
+    public static class MigrationMarker {
+        @PrimaryKey
+        @NonNull
+        public String markerKey;
+        public long migratedAt;
+
+        public MigrationMarker() {
+            this.markerKey = "";
+        }
+
+        @Ignore
+        public MigrationMarker(@NonNull String markerKey, long migratedAt) {
+            this.markerKey = markerKey;
+            this.migratedAt = migratedAt;
+        }
+    }
+
     public static class SlotUsage {
         public int slotId;
         public int joined;
@@ -291,21 +371,30 @@ public abstract class AppDatabase extends RoomDatabase {
         @Query("SELECT * FROM bookings WHERE bookingId = :id")
         Booking getById(int id);
 
+        @Query("SELECT * FROM bookings WHERE bookingId = :id AND userId = :userId LIMIT 1")
+        Booking getByIdAndUserId(int id, int userId);
+
+        @Query("SELECT * FROM bookings WHERE legacyBookingId = :legacyId AND userId = :userId LIMIT 1")
+        Booking getByLegacyId(String legacyId, int userId);
+
         @Query("SELECT * FROM bookings WHERE inviteCode = :code LIMIT 1")
         Booking getByInviteCode(String code);
+
+        @Query("SELECT * FROM bookings WHERE inviteCode = :code AND userId = :userId LIMIT 1")
+        Booking getByInviteCodeAndUserId(String code, int userId);
 
         @Query("SELECT b.* FROM bookings b " +
                 "JOIN booking_participants p ON p.bookingId = b.bookingId " +
                 "WHERE p.userId = :userId AND p.status = 'JOINED' " +
-                "ORDER BY b.bookingDate DESC, b.startTime DESC")
+                "ORDER BY b.bookingDate DESC, b.createdAt DESC")
         LiveData<List<Booking>> observeMyBookings(int userId);
 
-        @Query("SELECT b.slotId AS slotId, COUNT(p.id) AS joined " +
-                "FROM bookings b " +
-                "LEFT JOIN booking_participants p " +
-                "       ON p.bookingId = b.bookingId AND p.status = 'JOINED' " +
+        @Query("SELECT bs.slotId AS slotId, COUNT(p.id) AS joined " +
+                "FROM booking_slots bs " +
+                "JOIN bookings b ON b.bookingId = bs.bookingId " +
+                "LEFT JOIN booking_participants p ON p.bookingId = b.bookingId AND p.status = 'JOINED' " +
                 "WHERE b.sanId = :sanId AND b.bookingDate = :date AND b.status != 'CANCELLED' " +
-                "GROUP BY b.bookingId, b.slotId")
+                "GROUP BY bs.slotId")
         List<SlotUsage> getSlotUsage(int sanId, String date);
 
         @Query("SELECT * FROM bookings WHERE syncStatus = 'PENDING_SYNC' OR chatRoomSyncStatus = 'PENDING_SYNC'")
@@ -316,6 +405,24 @@ public abstract class AppDatabase extends RoomDatabase {
 
         @Query("UPDATE bookings SET status = 'CANCELLED', cancelledAt = :time WHERE bookingId = :id")
         void cancel(int id, long time);
+
+        @Query("UPDATE bookings SET status = 'CANCELLED', cancelledAt = :time WHERE bookingId = :id AND userId = :userId")
+        int cancelForUser(int id, int userId, long time);
+    }
+
+    @Dao
+    public interface BookingSlotDao {
+        @Insert(onConflict = OnConflictStrategy.IGNORE)
+        long insert(BookingSlot bookingSlot);
+
+        @Insert(onConflict = OnConflictStrategy.IGNORE)
+        void insertAll(List<BookingSlot> bookingSlots);
+
+        @Query("SELECT slotId FROM booking_slots WHERE bookingId = :bookingId ORDER BY slotOrder ASC")
+        List<Integer> getSlotIdsForBooking(int bookingId);
+
+        @Query("DELETE FROM booking_slots WHERE bookingId = :bookingId")
+        void deleteForBooking(int bookingId);
     }
 
     @Dao
@@ -369,12 +476,23 @@ public abstract class AppDatabase extends RoomDatabase {
         int updateJoinedStatus(int userId, String matchId, long time);
     }
 
+    @Dao
+    public interface MigrationMarkerDao {
+        @Insert(onConflict = OnConflictStrategy.IGNORE)
+        long insert(MigrationMarker marker);
+
+        @Query("SELECT * FROM migration_markers WHERE markerKey = :key LIMIT 1")
+        MigrationMarker getByKey(String key);
+    }
+
     public abstract UserDao userDao();
     public abstract FieldDao fieldDao();
     public abstract TimeSlotDao timeSlotDao();
     public abstract BookingDao bookingDao();
+    public abstract BookingSlotDao bookingSlotDao();
     public abstract ParticipantDao participantDao();
     public abstract JoinedMatchDao joinedMatchDao();
+    public abstract MigrationMarkerDao migrationMarkerDao();
 
     private static volatile AppDatabase INSTANCE;
 
@@ -425,6 +543,130 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_4_5 = new Migration(4, 5) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE `temp_booking_slots` (" +
+                    "`bookingId` INTEGER NOT NULL, " +
+                    "`slotId` INTEGER NOT NULL, " +
+                    "`slotOrder` INTEGER NOT NULL DEFAULT 0)");
+
+            db.execSQL("INSERT INTO `temp_booking_slots` (`bookingId`, `slotId`, `slotOrder`) " +
+                    "SELECT `bookingId`, `slotId`, 0 FROM `bookings` WHERE `slotId` IS NOT NULL");
+
+            db.execSQL("CREATE TABLE `temp_booking_participants` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`bookingId` INTEGER NOT NULL, " +
+                    "`userId` INTEGER NOT NULL, " +
+                    "`status` TEXT, " +
+                    "`joinedAt` INTEGER NOT NULL, " +
+                    "`paymentStatus` TEXT, " +
+                    "`paymentMethod` TEXT, " +
+                    "`paidAt` INTEGER)");
+
+            db.execSQL("INSERT INTO `temp_booking_participants` (`id`, `bookingId`, `userId`, `status`, `joinedAt`, `paymentStatus`, `paymentMethod`, `paidAt`) " +
+                    "SELECT `id`, `bookingId`, `userId`, `status`, `joinedAt`, `paymentStatus`, `paymentMethod`, `paidAt` " +
+                    "FROM `booking_participants`");
+
+            db.execSQL("DROP TABLE `booking_participants`");
+
+            db.execSQL("CREATE TABLE `new_bookings` (" +
+                    "`bookingId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`legacyBookingId` TEXT, " +
+                    "`userId` INTEGER NOT NULL, " +
+                    "`sanId` INTEGER, " +
+                    "`bookingDate` TEXT, " +
+                    "`startTime` TEXT, " +
+                    "`endTime` TEXT, " +
+                    "`venueName` TEXT, " +
+                    "`venueAddress` TEXT, " +
+                    "`courtName` TEXT, " +
+                    "`contactName` TEXT, " +
+                    "`contactPhone` TEXT, " +
+                    "`receptionPhone` TEXT, " +
+                    "`hours` INTEGER NOT NULL DEFAULT 1, " +
+                    "`totalPrice` REAL NOT NULL, " +
+                    "`pricePerPerson` REAL NOT NULL, " +
+                    "`status` TEXT, " +
+                    "`syncStatus` TEXT NOT NULL DEFAULT 'PENDING_SYNC', " +
+                    "`chatRoomSyncStatus` TEXT NOT NULL DEFAULT 'PENDING_SYNC', " +
+                    "`inviteCode` TEXT, " +
+                    "`createdAt` INTEGER NOT NULL, " +
+                    "`cancelledAt` INTEGER, " +
+                    "FOREIGN KEY(`userId`) REFERENCES `users`(`userId`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                    "FOREIGN KEY(`sanId`) REFERENCES `fields`(`sanId`) ON UPDATE NO ACTION ON DELETE SET NULL)");
+
+            db.execSQL("INSERT INTO `new_bookings` (" +
+                    "`bookingId`, `userId`, `sanId`, `bookingDate`, `startTime`, `endTime`, " +
+                    "`totalPrice`, `pricePerPerson`, `status`, `syncStatus`, `chatRoomSyncStatus`, " +
+                    "`inviteCode`, `createdAt`, `cancelledAt`) " +
+                    "SELECT `bookingId`, `userId`, `sanId`, `bookingDate`, `startTime`, `endTime`, " +
+                    "`totalPrice`, `pricePerPerson`, `status`, `syncStatus`, `chatRoomSyncStatus`, " +
+                    "`inviteCode`, `createdAt`, `cancelledAt` FROM `bookings`");
+
+            db.execSQL("DROP TABLE `bookings`");
+
+            db.execSQL("ALTER TABLE `new_bookings` RENAME TO `bookings`");
+
+            db.execSQL("CREATE TABLE `booking_slots` (" +
+                    "`bookingId` INTEGER NOT NULL, " +
+                    "`slotId` INTEGER NOT NULL, " +
+                    "`slotOrder` INTEGER NOT NULL DEFAULT 0, " +
+                    "PRIMARY KEY(`bookingId`, `slotId`), " +
+                    "FOREIGN KEY(`bookingId`) REFERENCES `bookings`(`bookingId`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                    "FOREIGN KEY(`slotId`) REFERENCES `time_slots`(`slotId`) ON UPDATE NO ACTION ON DELETE CASCADE)");
+
+            db.execSQL("INSERT INTO `booking_slots` (`bookingId`, `slotId`, `slotOrder`) " +
+                    "SELECT `bookingId`, `slotId`, `slotOrder` FROM `temp_booking_slots`");
+
+            db.execSQL("DROP TABLE `temp_booking_slots`");
+
+            db.execSQL("CREATE TABLE `booking_participants` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`bookingId` INTEGER NOT NULL, " +
+                    "`userId` INTEGER NOT NULL, " +
+                    "`status` TEXT, " +
+                    "`joinedAt` INTEGER NOT NULL, " +
+                    "`paymentStatus` TEXT, " +
+                    "`paymentMethod` TEXT, " +
+                    "`paidAt` INTEGER, " +
+                    "FOREIGN KEY(`bookingId`) REFERENCES `bookings`(`bookingId`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                    "FOREIGN KEY(`userId`) REFERENCES `users`(`userId`) ON UPDATE NO ACTION ON DELETE CASCADE)");
+
+            db.execSQL("INSERT INTO `booking_participants` (`id`, `bookingId`, `userId`, `status`, `joinedAt`, `paymentStatus`, `paymentMethod`, `paidAt`) " +
+                    "SELECT `id`, `bookingId`, `userId`, `status`, `joinedAt`, `paymentStatus`, `paymentMethod`, `paidAt` FROM `temp_booking_participants`");
+
+            db.execSQL("DROP TABLE `temp_booking_participants`");
+
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_bookings_userId` ON `bookings` (`userId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_bookings_sanId` ON `bookings` (`sanId`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_bookings_inviteCode` ON `bookings` (`inviteCode`)");
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_bookings_legacyBookingId_userId` ON `bookings` (`legacyBookingId`, `userId`)");
+
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_booking_slots_bookingId` ON `booking_slots` (`bookingId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_booking_slots_slotId` ON `booking_slots` (`slotId`)");
+
+            db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_booking_participants_bookingId_userId` ON `booking_participants` (`bookingId`, `userId`)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_booking_participants_userId` ON `booking_participants` (`userId`)");
+        }
+    };
+
+    public static final Migration MIGRATION_5_6 = new Migration(5, 6) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `bookings` ADD COLUMN `latitude` REAL");
+            db.execSQL("ALTER TABLE `bookings` ADD COLUMN `longitude` REAL");
+        }
+    };
+
+    public static final Migration MIGRATION_6_7 = new Migration(6, 7) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `bookings` ADD COLUMN `unitPriceVnd` REAL");
+            db.execSQL("CREATE TABLE IF NOT EXISTS `migration_markers` (`markerKey` TEXT NOT NULL, `migratedAt` INTEGER NOT NULL, PRIMARY KEY(`markerKey`))");
+        }
+    };
+
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
@@ -433,7 +675,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     AppDatabase.class,
                                     "san_booking.db")
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                             .addCallback(seedCallback)
                             .build();
                 }
@@ -502,11 +744,11 @@ public abstract class AppDatabase extends RoomDatabase {
             Booking b = new Booking();
             b.userId = userId;
             b.sanId = field.sanId;
-            b.slotId = slot.slotId;
             b.bookingDate = date;
             b.startTime = slot.startTime;
             b.endTime = slot.endTime;
             b.totalPrice = total;
+            b.unitPriceVnd = (slot.price != null) ? slot.price : field.price;
             b.pricePerPerson = perPerson;
             b.status = "CONFIRMED";
             b.syncStatus = "PENDING_SYNC";
@@ -514,6 +756,7 @@ public abstract class AppDatabase extends RoomDatabase {
             b.inviteCode = UUID.randomUUID().toString().substring(0, 8).toUpperCase();
 
             int bookingId = (int) bookingDao().insert(b);
+            bookingSlotDao().insert(new BookingSlot(bookingId, slot.slotId, 0));
             participantDao().insert(new BookingParticipant(bookingId, userId));
             return bookingId;
         });

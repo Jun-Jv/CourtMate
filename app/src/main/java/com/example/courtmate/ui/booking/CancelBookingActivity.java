@@ -11,9 +11,13 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 
 import com.example.courtmate.R;
-import com.example.courtmate.model.BookingRecord;
+import com.example.courtmate.db.AppDatabase;
+import com.example.courtmate.model.AppNotification;
+import com.example.courtmate.repository.BookingRepository;
+import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.NotificationStore;
 import com.google.android.material.button.MaterialButton;
 
 public class CancelBookingActivity extends BaseActivity {
@@ -29,51 +33,45 @@ public class CancelBookingActivity extends BaseActivity {
 
     private int selectedReasonIndex = 0;
     private LinearLayout layoutReasonsList;
+    private BookingRepository bookingRepository;
+    private UserRepository userRepository;
+    private AppDatabase.Booking bookingEntity;
+    private int currentUserId = -1;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_cancel_booking);
 
+        bookingRepository = new BookingRepository(this);
+        userRepository = new UserRepository(this);
+
         ImageButton btnBack = findViewById(R.id.btnBackCancelBooking);
         btnBack.setOnClickListener(v -> finish());
 
         String bookingId = getIntent().getStringExtra(EXTRA_BOOKING_ID);
-        // Sửa 1: Truyền thêm 'this' (Context) vào hàm findById
-        BookingRecord record = CourtBookingStore.findById(this, bookingId);
 
         TextView tvSubtitle = findViewById(R.id.tvCancelSubtitle);
         TextView tvTotal = findViewById(R.id.tvCancelTotal);
 
-        if (record != null) {
-            String startHour = record.getTimeSlot() != null
-                    && record.getTimeSlot().contains(" - ")
-                    ? record.getTimeSlot().split(" - ")[0]
-                    : "19:00";
+        userRepository.getOrCreateUserForSession(this, userId -> {
+            currentUserId = userId;
+            if (userId == -1 || bookingId == null) return;
+            bookingRepository.getBookingByAnyId(bookingId, userId, booking -> {
+                bookingEntity = booking;
+                if (booking != null) {
+                    String startHour = (booking.startTime != null) ? booking.startTime : "19:00";
+                    String shortDate = (booking.bookingDate != null) ? booking.bookingDate.replace(" 2024", "") : "";
+                    String venue = (booking.venueName != null) ? booking.venueName : "Sân cầu lông Tân Bình";
 
-            String shortDate = record.getDateLabel() != null
-                    ? record.getDateLabel().replace(" 2024", "")
-                    : "";
-
-            tvSubtitle.setText(
-                    record.getVenueName() + " · " + shortDate + ", " + startHour
-            );
-
-            tvTotal.setText(getString(
-                    R.string.cancel_total,
-                    CourtBookingStore.formatVnd(record.getTotalAmountVnd())
-            ));
-
-        } else {
-            tvSubtitle.setText(
-                    getString(R.string.cancel_default_subtitle)
-            );
-
-            tvTotal.setText(getString(
-                    R.string.cancel_total,
-                    "240.000đ"
-            ));
-        }
+                    tvSubtitle.setText(venue + " · " + shortDate + ", " + startHour);
+                    tvTotal.setText(getString(R.string.cancel_total, CourtBookingStore.formatVnd((int) booking.totalPrice)));
+                } else {
+                    tvSubtitle.setText(getString(R.string.cancel_default_subtitle));
+                    tvTotal.setText(getString(R.string.cancel_total, "240.000đ"));
+                }
+            });
+        });
 
         layoutReasonsList = findViewById(R.id.layoutReasonsList);
         renderReasons();
@@ -83,18 +81,40 @@ public class CancelBookingActivity extends BaseActivity {
 
         MaterialButton btnCancel = findViewById(R.id.btnConfirmCancelBooking);
         btnCancel.setOnClickListener(v -> {
-            // Sửa 2: Gọi cancelBooking để cập nhật trạng thái và lưu vĩnh viễn xuống bộ nhớ máy
-            if (bookingId != null) {
-                CourtBookingStore.cancelBooking(this, bookingId);
+            if (bookingEntity != null && currentUserId != -1) {
+                btnCancel.setEnabled(false);
+                bookingRepository.cancelBooking(bookingEntity.bookingId, currentUserId, success -> {
+                    if (Boolean.TRUE.equals(success)) {
+                        String displayId = (bookingEntity.legacyBookingId != null && !bookingEntity.legacyBookingId.isEmpty())
+                                ? bookingEntity.legacyBookingId
+                                : String.valueOf(bookingEntity.bookingId);
+                        String venue = (bookingEntity.venueName != null) ? bookingEntity.venueName : "Sân cầu lông Tân Bình";
+
+                        NotificationStore.addAndNotify(
+                                CancelBookingActivity.this,
+                                "Booking " + displayId + " at " + venue + " has been cancelled",
+                                AppNotification.CATEGORY_MATCHES,
+                                AppNotification.TYPE_CANCELLED
+                        );
+
+                        Toast.makeText(
+                                CancelBookingActivity.this,
+                                getString(R.string.cancel_success),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                        finish();
+                    } else {
+                        btnCancel.setEnabled(true);
+                        Toast.makeText(
+                                CancelBookingActivity.this,
+                                getString(R.string.error_occurred),
+                                Toast.LENGTH_SHORT
+                        ).show();
+                    }
+                });
+            } else {
+                finish();
             }
-
-            Toast.makeText(
-                    this,
-                    getString(R.string.cancel_success),
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            finish();
         });
     }
 
