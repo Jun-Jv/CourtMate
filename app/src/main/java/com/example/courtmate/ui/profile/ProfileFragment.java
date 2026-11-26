@@ -19,11 +19,11 @@ import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.example.courtmate.R;
+import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.ui.auth.SessionManager;
 import com.example.courtmate.ui.play.MyBookingsActivity;
 import com.example.courtmate.ui.settings.SettingsActivity;
 import com.example.courtmate.utils.ClubManager;
-import com.example.courtmate.utils.CourtBookingStore;
 import com.example.courtmate.utils.RatingStore;
 import com.google.firebase.auth.FacebookAuthProvider;
 import com.google.firebase.auth.FirebaseAuth;
@@ -33,6 +33,8 @@ import com.google.firebase.auth.UserInfo;
 
 public class ProfileFragment extends Fragment {
 
+    private JoinedMatchRepository joinedMatchRepository;
+
     public ProfileFragment() {
         super(R.layout.fragment_profile_new);
     }
@@ -40,6 +42,7 @@ public class ProfileFragment extends Fragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
+        joinedMatchRepository = new JoinedMatchRepository(requireContext());
         requestNotificationPermissionIfNeeded();
         bindHeader(view);
         updateStats(view);
@@ -82,16 +85,31 @@ public class ProfileFragment extends Fragment {
     }
 
     private void updateStats(View root) {
-        int matches = CourtBookingStore.getJoinedMatchesCount(requireContext());
+        if (root == null) return;
         int clubs = ClubManager.getJoinedClubsCount(requireContext());
         String rating = RatingStore.getFormattedAverageRating(requireContext());
 
-        bindStat(root.findViewById(R.id.statMatches), String.valueOf(matches), R.string.profile_stat_matches);
         bindStat(root.findViewById(R.id.statClubs), String.valueOf(clubs), R.string.profile_stat_clubs);
         bindStat(root.findViewById(R.id.statRating), rating, R.string.profile_stat_rating);
+
+        if (getContext() != null) {
+            if (joinedMatchRepository == null) {
+                joinedMatchRepository = new JoinedMatchRepository(requireContext());
+            }
+            joinedMatchRepository.countJoinedMatches(requireContext(), count -> {
+                if (isAdded() && getView() != null) {
+                    View currentRoot = getView();
+                    View statMatches = currentRoot.findViewById(R.id.statMatches);
+                    if (statMatches != null) {
+                        bindStat(statMatches, String.valueOf(count), R.string.profile_stat_matches);
+                    }
+                }
+            });
+        }
     }
 
     private void bindStat(View stat, String value, @StringRes int label) {
+        if (stat == null) return;
         ((TextView) stat.findViewById(R.id.tvStatValue)).setText(value);
         ((TextView) stat.findViewById(R.id.tvStatLabel)).setText(label);
     }
@@ -116,6 +134,7 @@ public class ProfileFragment extends Fragment {
 
     private void bindRow(View row, @DrawableRes int icon, @StringRes int title,
                          boolean danger, View.OnClickListener onClick) {
+        if (row == null) return;
         ImageView ivIcon = row.findViewById(R.id.ivRowIcon);
         TextView tvTitle = row.findViewById(R.id.tvRowTitle);
 
@@ -148,6 +167,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void applyStoredName(View root) {
+        if (root == null) return;
         FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
         String fallback = "";
         if (user != null) {
@@ -159,6 +179,7 @@ public class ProfileFragment extends Fragment {
     }
 
     private void bindAvatarEdit(View root) {
+        if (root == null) return;
         root.findViewById(R.id.avatarContainer).setOnClickListener(v ->
                 startActivity(new Intent(requireContext(), EditProfileActivity.class)));
     }

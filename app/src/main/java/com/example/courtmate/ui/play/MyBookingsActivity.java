@@ -13,12 +13,16 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.courtmate.R;
+import com.example.courtmate.db.AppDatabase;
 import com.example.courtmate.model.BookingItem;
+import com.example.courtmate.repository.BookingRepository;
+import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
-import com.example.courtmate.utils.CourtBookingStore;
 import com.google.android.material.tabs.TabLayout;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 public class MyBookingsActivity extends BaseActivity {
 
@@ -26,10 +30,17 @@ public class MyBookingsActivity extends BaseActivity {
     private TextView tvEmptyBookings;
     private boolean showingUpcoming = true;
 
+    private BookingRepository bookingRepository;
+    private UserRepository userRepository;
+    private List<AppDatabase.Booking> currentBookingEntities = new ArrayList<>();
+
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_bookings);
+
+        bookingRepository = new BookingRepository(this);
+        userRepository = new UserRepository(this);
 
         View header = findViewById(R.id.headerBookings);
         if (header != null) {
@@ -63,7 +74,7 @@ public class MyBookingsActivity extends BaseActivity {
             @Override
             public void onTabSelected(TabLayout.Tab tab) {
                 showingUpcoming = tab.getPosition() == 0;
-                refreshList();
+                filterAndSetItems();
             }
 
             @Override
@@ -75,19 +86,79 @@ public class MyBookingsActivity extends BaseActivity {
             }
         });
 
-        refreshList();
+        setupDataObservation();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        refreshList();
+        setupDataObservation();
     }
 
-    private void refreshList() {
-        // SỬA QUAN TRỌNG: Lấy dữ liệu thật đã lưu trong máy từ CourtBookingStore thay vì BookingStore
-        List<BookingItem> list = CourtBookingStore.getItemsByTab(this, showingUpcoming);
-        adapter.setItems(list);
-        tvEmptyBookings.setVisibility(list.isEmpty() ? View.VISIBLE : View.GONE);
+    private void setupDataObservation() {
+        AppDatabase.databaseWriteExecutor.execute(() -> {
+            bookingRepository.ensureLegacyBookingsMigratedSync(this);
+            userRepository.getOrCreateUserForSession(this, userId -> {
+                if (userId == -1) return;
+                bookingRepository.observeMyBookings(userId).observe(this, bookings -> {
+                    if (bookings != null) {
+                        currentBookingEntities = bookings;
+                        filterAndSetItems();
+                    }
+                });
+            });
+        });
+    }
+
+    private void filterAndSetItems() {
+        List<BookingItem> items = new ArrayList<>();
+        for (AppDatabase.Booking rec : currentBookingEntities) {
+            if (rec == null) continue;
+            boolean isCancelled = "CANCELLED".equalsIgnoreCase(rec.status);
+            boolean isItemUpcoming = !isCancelled;
+
+            if (isItemUpcoming == showingUpcoming) {
+                String dayNumber = "19";
+                String monthShort = "NOV";
+                if (rec.bookingDate != null) {
+                    String[] parts = rec.bookingDate.split(" ");
+                    if (parts.length >= 3) {
+                        dayNumber = parts[1];
+                        monthShort = parts[2].toUpperCase(Locale.ENGLISH);
+                    }
+                }
+                String courtStr = (rec.courtName != null && rec.courtName.contains(" - "))
+                        ? rec.courtName.split(" - ")[0]
+                        : (rec.courtName != null ? rec.courtName : "Court 2");
+
+                String timeSlotStr = (rec.startTime != null && rec.endTime != null)
+                        ? rec.startTime + " - " + rec.endTime
+                        : "19:00 - 21:00";
+                String timeAndCourt = timeSlotStr + " · " + courtStr;
+
+                String displayId = (rec.legacyBookingId != null && !rec.legacyBookingId.isEmpty())
+                        ? rec.legacyBookingId
+                        : String.valueOf(rec.bookingId);
+
+                double lat = rec.latitude != null ? rec.latitude : 10.8006;
+                double lon = rec.longitude != null ? rec.longitude : 106.6526;
+                String title = rec.venueName != null ? rec.venueName : "Sân cầu lông Tân Bình";
+
+                items.add(new BookingItem(
+                        displayId,
+                        title,
+                        dayNumber,
+                        monthShort,
+                        timeAndCourt,
+                        rec.status,
+                        isItemUpcoming,
+                        lat,
+                        lon
+                ));
+            }
+        }
+
+        adapter.setItems(items);
+        tvEmptyBookings.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }

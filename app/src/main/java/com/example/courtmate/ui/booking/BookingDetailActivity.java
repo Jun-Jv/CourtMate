@@ -16,7 +16,9 @@ import android.widget.Toast;
 import androidx.annotation.Nullable;
 
 import com.example.courtmate.R;
-import com.example.courtmate.model.BookingRecord;
+import com.example.courtmate.db.AppDatabase;
+import com.example.courtmate.repository.BookingRepository;
+import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.main.MainActivity;
 import com.example.courtmate.ui.pathfinding.PathfindingActivity;
@@ -29,7 +31,9 @@ public class BookingDetailActivity extends BaseActivity {
     public static final String EXTRA_BOOKING_ID = "extra_booking_id";
 
     private String bookingId;
-    private BookingRecord record;
+    private AppDatabase.Booking bookingEntity;
+    private BookingRepository bookingRepository;
+    private UserRepository userRepository;
 
     private TextView tvStatus;
     private TextView tvBookingId;
@@ -49,11 +53,13 @@ public class BookingDetailActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_booking_detail);
 
+        bookingRepository = new BookingRepository(this);
+        userRepository = new UserRepository(this);
+
         ImageButton btnBack = findViewById(R.id.btnBackBookingDetail);
         btnBack.setOnClickListener(v -> finish());
 
         bookingId = getIntent().getStringExtra(EXTRA_BOOKING_ID);
-        record = CourtBookingStore.findById(this, bookingId);
 
         tvStatus = findViewById(R.id.tvDetailStatus);
         tvBookingId = findViewById(R.id.tvDetailBookingId);
@@ -73,11 +79,15 @@ public class BookingDetailActivity extends BaseActivity {
         MaterialButton btnBackToHome = findViewById(R.id.btnBackToHome);
 
         btnDirections.setOnClickListener(v -> {
-            if (record == null) return;
+            if (bookingEntity == null) return;
+            double lat = bookingEntity.latitude != null ? bookingEntity.latitude : 10.8006;
+            double lon = bookingEntity.longitude != null ? bookingEntity.longitude : 106.6526;
+            String vName = bookingEntity.venueName != null ? bookingEntity.venueName : "Sân cầu lông Tân Bình";
+
             Intent intent = new Intent(this, PathfindingActivity.class);
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_LAT, record.getLatitude());
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_LON, record.getLongitude());
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_NAME, record.getVenueName());
+            intent.putExtra(PathfindingActivity.EXTRA_DEST_LAT, lat);
+            intent.putExtra(PathfindingActivity.EXTRA_DEST_LON, lon);
+            intent.putExtra(PathfindingActivity.EXTRA_DEST_NAME, vName);
             startActivity(intent);
         });
 
@@ -85,19 +95,22 @@ public class BookingDetailActivity extends BaseActivity {
 
         btnReschedule.setOnClickListener(v -> {
             Intent intent = new Intent(this, BookCourtActivity.class);
-            if (record != null) {
-                intent.putExtra(BookCourtActivity.EXTRA_VENUE_NAME, record.getVenueName());
-                intent.putExtra(BookCourtActivity.EXTRA_VENUE_ADDRESS, record.getVenueAddress());
-                intent.putExtra(BookCourtActivity.EXTRA_LAT, record.getLatitude());
-                intent.putExtra(BookCourtActivity.EXTRA_LON, record.getLongitude());
+            if (bookingEntity != null) {
+                intent.putExtra(BookCourtActivity.EXTRA_VENUE_NAME, bookingEntity.venueName);
+                intent.putExtra(BookCourtActivity.EXTRA_VENUE_ADDRESS, bookingEntity.venueAddress);
+                intent.putExtra(BookCourtActivity.EXTRA_LAT, bookingEntity.latitude != null ? bookingEntity.latitude : 10.8006);
+                intent.putExtra(BookCourtActivity.EXTRA_LON, bookingEntity.longitude != null ? bookingEntity.longitude : 106.6526);
             }
             startActivity(intent);
         });
 
         btnCancelBooking.setOnClickListener(v -> {
-            if (record == null) return;
+            if (bookingEntity == null) return;
+            String passId = (bookingEntity.legacyBookingId != null && !bookingEntity.legacyBookingId.isEmpty())
+                    ? bookingEntity.legacyBookingId
+                    : String.valueOf(bookingEntity.bookingId);
             Intent intent = new Intent(this, CancelBookingActivity.class);
-            intent.putExtra(CancelBookingActivity.EXTRA_BOOKING_ID, record.getBookingId());
+            intent.putExtra(CancelBookingActivity.EXTRA_BOOKING_ID, passId);
             startActivity(intent);
         });
 
@@ -108,20 +121,34 @@ public class BookingDetailActivity extends BaseActivity {
             finish();
         });
 
-        bindData();
+        loadData();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        record = CourtBookingStore.findById(this, bookingId);
-        bindData();
+        loadData();
+    }
+
+    private void loadData() {
+        if (bookingId == null) return;
+        userRepository.getOrCreateUserForSession(this, userId -> {
+            if (userId == -1) return;
+            bookingRepository.getBookingByAnyId(this, bookingId, userId, booking -> {
+                bookingEntity = booking;
+                bindData();
+            });
+        });
     }
 
     private void showRateDialog() {
-        if (record == null) return;
+        if (bookingEntity == null) return;
 
-        if (RatingStore.isTargetRated(this, record.getBookingId())) {
+        String targetId = (bookingEntity.legacyBookingId != null && !bookingEntity.legacyBookingId.isEmpty())
+                ? bookingEntity.legacyBookingId
+                : String.valueOf(bookingEntity.bookingId);
+
+        if (RatingStore.isTargetRated(this, targetId)) {
             Toast.makeText(this, R.string.rating_already, Toast.LENGTH_SHORT).show();
             return;
         }
@@ -168,8 +195,10 @@ public class BookingDetailActivity extends BaseActivity {
         container.addView(ratingBar);
         container.addView(etComment);
 
+        String venueTitle = bookingEntity.venueName != null ? bookingEntity.venueName : "Venue";
+
         new AlertDialog.Builder(this)
-                .setTitle(getString(R.string.rating_title, record.getVenueName()))
+                .setTitle(getString(R.string.rating_title, venueTitle))
                 .setView(container)
                 .setPositiveButton(R.string.rating_submit, (dialog, which) -> {
 
@@ -186,8 +215,8 @@ public class BookingDetailActivity extends BaseActivity {
 
                     RatingStore.submitRatingAndFeedback(
                             this,
-                            record.getBookingId(),
-                            record.getVenueName(),
+                            targetId,
+                            venueTitle,
                             stars,
                             etComment.getText().toString().trim()
                     );
@@ -203,10 +232,14 @@ public class BookingDetailActivity extends BaseActivity {
                 .setNegativeButton(R.string.review_cancel, null)
                 .show();
     }
+
     private void updateRateButtonState() {
-        if (record == null || btnRateBooking == null) return;
-        boolean isCancelled = "CANCELLED".equalsIgnoreCase(record.getStatus());
-        boolean alreadyRated = RatingStore.isTargetRated(this, record.getBookingId());
+        if (bookingEntity == null || btnRateBooking == null) return;
+        boolean isCancelled = "CANCELLED".equalsIgnoreCase(bookingEntity.status);
+        String targetId = (bookingEntity.legacyBookingId != null && !bookingEntity.legacyBookingId.isEmpty())
+                ? bookingEntity.legacyBookingId
+                : String.valueOf(bookingEntity.bookingId);
+        boolean alreadyRated = RatingStore.isTargetRated(this, targetId);
 
         if (isCancelled) {
             btnRateBooking.setEnabled(false);
@@ -229,9 +262,9 @@ public class BookingDetailActivity extends BaseActivity {
     }
 
     private void bindData() {
-        if (record == null) return;
+        if (bookingEntity == null) return;
 
-        String status = record.getStatus();
+        String status = bookingEntity.status;
         boolean isCancelled = "CANCELLED".equalsIgnoreCase(status);
         tvStatus.setText(
                 isCancelled
@@ -240,35 +273,42 @@ public class BookingDetailActivity extends BaseActivity {
         );
         tvStatus.setTextColor(isCancelled ? Color.parseColor("#D32F2F") : Color.parseColor("#1E9E4A"));
 
-        tvBookingId.setText(record.getBookingId());
-        String startHour = record.getTimeSlot() != null && record.getTimeSlot().contains(" - ")
-                ? record.getTimeSlot().split(" - ")[0]
-                : "19:00";
-        String shortDate = record.getDateLabel() != null
-                ? record.getDateLabel().replace(" 2024", "")
+        String displayId = (bookingEntity.legacyBookingId != null && !bookingEntity.legacyBookingId.isEmpty())
+                ? bookingEntity.legacyBookingId
+                : String.valueOf(bookingEntity.bookingId);
+        tvBookingId.setText(displayId);
+
+        String startHour = (bookingEntity.startTime != null) ? bookingEntity.startTime : "19:00";
+        String shortDate = (bookingEntity.bookingDate != null)
+                ? bookingEntity.bookingDate.replace(" 2024", "")
                 : "Tue, 19 Nov";
         tvDateTime.setText(shortDate + " · " + startHour);
-        tvSessionSub.setText(record.getHours() + " hours · " + record.getCourtName());
 
-        tvVenueName.setText(record.getVenueName());
-        tvVenueAddress.setText(record.getVenueAddress());
+        String courtStr = bookingEntity.courtName != null ? bookingEntity.courtName : "Court 2";
+        tvSessionSub.setText(bookingEntity.hours + " hours · " + courtStr);
+
+        tvVenueName.setText(bookingEntity.venueName != null ? bookingEntity.venueName : "Sân cầu lông Tân Bình");
+        tvVenueAddress.setText(bookingEntity.venueAddress != null ? bookingEntity.venueAddress : "123 Hoàng Hoa Thám, Tân Bình, TP.HCM");
         tvReception.setText(getString(
                 R.string.details_reception,
-                record.getReceptionPhone()
+                bookingEntity.receptionPhone != null ? bookingEntity.receptionPhone : "028 3810 2024"
         ));
 
         tvBookedBy.setText(getString(
                 R.string.details_booked_by,
-                record.getContactName()
+                bookingEntity.contactName != null ? bookingEntity.contactName : "User"
         ));
-        String dueFormatted = CourtBookingStore.formatVnd(record.getTotalAmountVnd());
+        String dueFormatted = CourtBookingStore.formatVnd((int) bookingEntity.totalPrice);
         tvDueAtCourt.setText(getString(
                 R.string.details_due,
                 dueFormatted
         ));
-        tvNote.setText("Show booking ID " + record.getBookingId()
+        String sessionTimeStr = (bookingEntity.startTime != null && bookingEntity.endTime != null)
+                ? bookingEntity.startTime + " - " + bookingEntity.endTime
+                : "19:00 - 21:00";
+        tvNote.setText("Show booking ID " + displayId
                 + " at reception. Pay " + dueFormatted
-                + " directly to the venue. Session: " + record.getTimeSlot() + ".");
+                + " directly to the venue. Session: " + sessionTimeStr + ".");
 
         if (isCancelled) {
             btnCancelBooking.setEnabled(false);

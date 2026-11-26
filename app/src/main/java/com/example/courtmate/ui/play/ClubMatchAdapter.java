@@ -16,7 +16,7 @@ import com.example.courtmate.R;
 import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Club;
 import com.example.courtmate.model.Match;
-import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
 import com.google.android.material.button.MaterialButton;
@@ -33,6 +33,17 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
         this.club = club;
     }
 
+    private int findPositionById(String matchId) {
+        if (matchId == null || matches == null) return -1;
+        for (int i = 0; i < matches.size(); i++) {
+            Match item = matches.get(i);
+            if (item != null && matchId.equals(item.getId())) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
     @NonNull
     @Override
     public MatchViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
@@ -43,7 +54,9 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
     @Override
     public void onBindViewHolder(@NonNull MatchViewHolder holder, int position) {
         Match match = matches.get(position);
+        JoinedMatchRepository joinedMatchRepository = new JoinedMatchRepository(holder.itemView.getContext());
 
+        holder.btnJoin.setEnabled(true);
         holder.tvSport.setText(match.getSport());
         holder.tvTime.setText(match.getTime());
         holder.tvTitle.setText(match.getTitle());
@@ -65,30 +78,67 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
         }
 
         holder.btnJoin.setOnClickListener(v -> {
+            holder.btnJoin.setEnabled(false);
             if (!match.isJoined()) {
                 if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
                     Toast.makeText(v.getContext(), R.string.match_full_toast, Toast.LENGTH_SHORT).show();
+                    holder.btnJoin.setEnabled(true);
                     return;
                 }
-                match.setCurrentPlayers(match.getCurrentPlayers() + 1);
-                match.setJoined(true);
-                CourtBookingStore.addJoinedMatch(
-                        v.getContext(),
-                        match.getTitle(),
-                        match.getTime(),
-                        match.getLocation()
-                );
+                joinedMatchRepository.joinMatch(v.getContext(), match, match.getTitle(), match.getTime(), match.getLocation(), success -> {
+                    int matchIndex = findPositionById(match.getId());
+                    if (Boolean.TRUE.equals(success)) {
+                        if (matchIndex != -1) {
+                            Match targetMatch = matches.get(matchIndex);
+                            targetMatch.setCurrentPlayers(targetMatch.getCurrentPlayers() + 1);
+                            targetMatch.setJoined(true);
+                        }
+                    } else {
+                        Toast.makeText(v.getContext(), R.string.error_occurred, Toast.LENGTH_SHORT).show();
+                    }
+
+                    if (matchIndex != -1) {
+                        int pos = holder.getBindingAdapterPosition();
+                        if (pos != RecyclerView.NO_POSITION && pos < matches.size()) {
+                            Match currentBound = matches.get(pos);
+                            if (currentBound != null && currentBound.getId().equals(match.getId())) {
+                                holder.btnJoin.setEnabled(true);
+                            }
+                        }
+                        notifyItemChanged(matchIndex);
+                    }
+                });
             } else {
-                match.setCurrentPlayers(match.getCurrentPlayers() - 1);
-                match.setJoined(false);
-                NotificationStore.addAndNotify(
-                        v.getContext(),
-                        v.getContext().getString(R.string.notification_left_match, match.getTitle()),
-                        AppNotification.CATEGORY_MATCHES,
-                        AppNotification.TYPE_CANCELLED
-                );
+                joinedMatchRepository.leaveMatch(v.getContext(), match.getId(), success -> {
+                    int matchIndex = findPositionById(match.getId());
+                    if (Boolean.TRUE.equals(success)) {
+                        if (matchIndex != -1) {
+                            Match targetMatch = matches.get(matchIndex);
+                            targetMatch.setCurrentPlayers(Math.max(0, targetMatch.getCurrentPlayers() - 1));
+                            targetMatch.setJoined(false);
+                            NotificationStore.addAndNotify(
+                                    v.getContext(),
+                                    v.getContext().getString(R.string.notification_left_match, targetMatch.getTitle()),
+                                    AppNotification.CATEGORY_MATCHES,
+                                    AppNotification.TYPE_CANCELLED
+                            );
+                        }
+                    } else {
+                        Toast.makeText(v.getContext(), R.string.error_occurred, Toast.LENGTH_SHORT).show();
+                    }
+
+                    if (matchIndex != -1) {
+                        int pos = holder.getBindingAdapterPosition();
+                        if (pos != RecyclerView.NO_POSITION && pos < matches.size()) {
+                            Match currentBound = matches.get(pos);
+                            if (currentBound != null && currentBound.getId().equals(match.getId())) {
+                                holder.btnJoin.setEnabled(true);
+                            }
+                        }
+                        notifyItemChanged(matchIndex);
+                    }
+                });
             }
-            notifyItemChanged(position);
         });
 
         holder.itemView.setOnClickListener(v -> {

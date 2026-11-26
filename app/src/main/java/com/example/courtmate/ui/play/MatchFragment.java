@@ -13,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.courtmate.R;
 import com.example.courtmate.model.Match;
+import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.utils.LocationUtils;
 import com.example.courtmate.utils.RouteHelper;
 
@@ -35,6 +36,7 @@ public class MatchFragment extends Fragment {
     private String currentSkill = "skill_any";
 
     private int currentSort = R.id.radioNearest;
+    private JoinedMatchRepository joinedMatchRepository;
 
     @Nullable
     @Override
@@ -48,6 +50,8 @@ public class MatchFragment extends Fragment {
                 container,
                 false
         );
+
+        joinedMatchRepository = new JoinedMatchRepository(requireContext());
 
         rvMatches = view.findViewById(R.id.rvMatches);
         tvEmptyMatches = view.findViewById(R.id.tvEmptyMatches);
@@ -335,9 +339,18 @@ public class MatchFragment extends Fragment {
     @Override
     public void onResume() {
         super.onResume();
-
-        if (adapter != null) {
-            adapter.notifyDataSetChanged();
+        if (getContext() != null) {
+            if (joinedMatchRepository == null) {
+                joinedMatchRepository = new JoinedMatchRepository(requireContext());
+            }
+            joinedMatchRepository.getActiveJoinedMatchIdsForUser(requireContext(), activeIds -> {
+                if (allMatches != null) {
+                    for (Match match : allMatches) {
+                        match.setJoined(activeIds.contains(match.getId()));
+                    }
+                }
+                applyFilterAndSearch();
+            });
         }
     }
 }

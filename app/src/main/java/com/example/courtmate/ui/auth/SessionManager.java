@@ -10,6 +10,7 @@ import androidx.credentials.CredentialManager;
 import androidx.credentials.CredentialManagerCallback;
 import androidx.credentials.exceptions.ClearCredentialException;
 
+import com.example.courtmate.repository.UserRepository;
 import com.facebook.login.LoginManager;
 import com.google.firebase.auth.FirebaseAuth;
 
@@ -23,6 +24,8 @@ public final class SessionManager {
     public static void logout(Activity activity) {
         FirebaseAuth.getInstance().signOut();
         LoginManager.getInstance().logOut();
+
+        UserRepository.resetGuestIdentityOnLogout(activity);
 
         CredentialManager credentialManager = CredentialManager.create(activity);
         credentialManager.clearCredentialStateAsync(
