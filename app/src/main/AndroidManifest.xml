@@ -4,6 +4,7 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
 
     <application
         android:name=".CourtMateApp"
@@ -96,6 +97,11 @@
         <activity android:name=".ui.booking.BookingConfirmedActivity" android:exported="false" />
         <activity android:name=".ui.booking.BookingDetailActivity" android:exported="false" />
         <activity android:name=".ui.booking.CancelBookingActivity" android:exported="false" />
+
+        <receiver
+            android:name=".ui.receiver.MatchReminderReceiver"
+            android:exported="false" />
+
     </application>
 
 </manifest>

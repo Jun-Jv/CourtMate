@@ -13,6 +13,7 @@ import com.example.courtmate.repository.BookingRepository;
 import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.MatchReminderScheduler;
 import com.google.android.material.button.MaterialButton;
 
 public class PayAtCourtActivity extends BaseActivity {
@@ -59,6 +60,7 @@ public class PayAtCourtActivity extends BaseActivity {
         String contactPhone = src.getStringExtra(EXTRA_CONTACT_PHONE);
         double lat = src.getDoubleExtra(EXTRA_LAT, 10.8006);
         double lon = src.getDoubleExtra(EXTRA_LON, 106.6526);
+        long startMillis = src.getLongExtra(MatchReminderScheduler.EXTRA_START_MILLIS, 0L);
 
         TextView tvPayVenue = findViewById(R.id.tvPayVenue);
         if (tvPayVenue != null && venueName != null) {
@@ -94,7 +96,8 @@ public class PayAtCourtActivity extends BaseActivity {
                         return;
                     }
 
-                    String safeVenue = (venueName != null && !venueName.trim().isEmpty()) ? venueName : "Sân cầu lông Tân Bình";
+                    String safeVenue = (venueName != null && !venueName.trim().isEmpty())
+                            ? venueName : "Sân cầu lông Tân Bình";
                     String safeAddress = (venueAddress != null) ? venueAddress : "";
                     String safeDate = (dateLabel != null) ? dateLabel : "Tue, 19 Nov 2024";
                     String safeTime = (timeSlot != null) ? timeSlot : "19:00 - 21:00";
@@ -120,7 +123,21 @@ public class PayAtCourtActivity extends BaseActivity {
                                 @Override
                                 public void onSuccess(int bookingId) {
                                     bookingRepository.getBookingById(bookingId, userId, booking -> {
-                                        String legacyId = (booking != null && booking.legacyBookingId != null) ? booking.legacyBookingId : String.valueOf(bookingId);
+                                        String legacyId = (booking != null
+                                                && booking.legacyBookingId != null
+                                                && !booking.legacyBookingId.trim().isEmpty())
+                                                ? booking.legacyBookingId
+                                                : String.valueOf(bookingId);
+                                        String reminderTitle = safeCourt + " (" + safeTime + ")";
+
+                                        MatchReminderScheduler.scheduleReminders(
+                                                PayAtCourtActivity.this,
+                                                legacyId,
+                                                reminderTitle,
+                                                safeVenue,
+                                                startMillis
+                                        );
+
                                         Intent intent = new Intent(PayAtCourtActivity.this, BookingConfirmedActivity.class);
                                         intent.putExtra(BookingConfirmedActivity.EXTRA_BOOKING_ID, legacyId);
                                         startActivity(intent);

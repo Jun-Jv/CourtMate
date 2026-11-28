@@ -4,6 +4,7 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.EditText;
@@ -21,7 +22,6 @@ import com.example.courtmate.repository.BookingRepository;
 import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.main.MainActivity;
-import com.example.courtmate.ui.pathfinding.PathfindingActivity;
 import com.example.courtmate.utils.CourtBookingStore;
 import com.example.courtmate.utils.RatingStore;
 import com.google.android.material.button.MaterialButton;
@@ -29,6 +29,9 @@ import com.google.android.material.button.MaterialButton;
 public class BookingDetailActivity extends BaseActivity {
 
     public static final String EXTRA_BOOKING_ID = "extra_booking_id";
+
+    private static final double START_LAT = 10.870157;
+    private static final double START_LON = 106.788644;
 
     private String bookingId;
     private AppDatabase.Booking bookingEntity;
@@ -82,13 +85,7 @@ public class BookingDetailActivity extends BaseActivity {
             if (bookingEntity == null) return;
             double lat = bookingEntity.latitude != null ? bookingEntity.latitude : 10.8006;
             double lon = bookingEntity.longitude != null ? bookingEntity.longitude : 106.6526;
-            String vName = bookingEntity.venueName != null ? bookingEntity.venueName : "Sân cầu lông Tân Bình";
-
-            Intent intent = new Intent(this, PathfindingActivity.class);
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_LAT, lat);
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_LON, lon);
-            intent.putExtra(PathfindingActivity.EXTRA_DEST_NAME, vName);
-            startActivity(intent);
+            openMap(lat, lon);
         });
 
         btnRateBooking.setOnClickListener(v -> showRateDialog());
@@ -122,6 +119,28 @@ public class BookingDetailActivity extends BaseActivity {
         });
 
         loadData();
+    }
+
+    private void openMap(double endLat, double endLon) {
+        String mapUrl = "https://www.google.com/maps/dir/?api=1"
+                + "&origin=" + START_LAT + "," + START_LON
+                + "&destination=" + endLat + "," + endLon
+                + "&travelmode=driving";
+
+        Intent intent = new Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse(mapUrl)
+        );
+
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(
+                    this,
+                    R.string.pathfinding_map_error,
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
     }
 
     @Override

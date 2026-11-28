@@ -14,6 +14,7 @@ import androidx.annotation.Nullable;
 import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.MatchReminderScheduler;
 import com.example.courtmate.utils.SessionContactHelper;
 import com.google.android.material.button.MaterialButton;
 
@@ -57,6 +58,7 @@ public class ReviewBookingActivity extends BaseActivity {
         int totalAmount = src.getIntExtra(EXTRA_TOTAL_AMOUNT, 240000);
         double lat = src.getDoubleExtra(EXTRA_LAT, 10.8006);
         double lon = src.getDoubleExtra(EXTRA_LON, 106.6526);
+        long startMillis = src.getLongExtra(MatchReminderScheduler.EXTRA_START_MILLIS, 0L);
 
         TextView tvVenue = findViewById(R.id.tvReviewVenue);
         TextView tvAddress = findViewById(R.id.tvReviewAddress);
@@ -119,6 +121,7 @@ public class ReviewBookingActivity extends BaseActivity {
             next.putExtra(PayAtCourtActivity.EXTRA_CONTACT_PHONE, contactPhone);
             next.putExtra(PayAtCourtActivity.EXTRA_LAT, lat);
             next.putExtra(PayAtCourtActivity.EXTRA_LON, lon);
+            next.putExtra(MatchReminderScheduler.EXTRA_START_MILLIS, startMillis);
             startActivity(next);
         });
     }

@@ -1,4 +1,3 @@
-
 package com.example.courtmate.ui.booking;
 
 import android.app.DatePickerDialog;
@@ -16,6 +15,7 @@ import androidx.annotation.Nullable;
 import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.MatchReminderScheduler;
 import com.google.android.material.button.MaterialButton;
 
 import java.text.SimpleDateFormat;
@@ -99,9 +99,8 @@ public class BookCourtActivity extends BaseActivity {
         TextView tvVenue = findViewById(R.id.tvBookVenueName);
         tvVenue.setText(venueName);
 
-        // Ngày mặc định: 19/11/2024
+        // Ngày mặc định: hôm nay
         selectedDate = Calendar.getInstance();
-        selectedDate.set(2024, Calendar.NOVEMBER, 19);
 
         // Tiêu đề tháng
         tvMonthTitle = findViewById(R.id.tvMonthTitle);
@@ -150,6 +149,7 @@ public class BookCourtActivity extends BaseActivity {
 
                     updateMonthTitle();
                     renderDays();
+                    updateSummary();
                 },
                 selectedDate.get(Calendar.YEAR),
                 selectedDate.get(Calendar.MONTH),
@@ -185,6 +185,40 @@ public class BookCourtActivity extends BaseActivity {
                 );
 
         return format.format(date.getTime());
+    }
+
+    // Tính thời điểm bắt đầu trận (milliseconds) từ ngày và khung giờ đầu tiên được chọn
+    private long computeStartMillis() {
+        Calendar cal = (Calendar) selectedDate.clone();
+        cal.add(Calendar.DAY_OF_MONTH, selectedDayIndex);
+
+        int minIdx = Integer.MAX_VALUE;
+        for (int idx : selectedSlotIndices) {
+            if (idx >= 0 && idx < SLOTS.length && idx < minIdx) {
+                minIdx = idx;
+            }
+        }
+
+        String startSlot = (minIdx != Integer.MAX_VALUE)
+                ? SLOTS[minIdx].split(" - ")[0]
+                : "19:00";
+
+        String[] parts = startSlot.split(":");
+        int hour = 19;
+        int minute = 0;
+        try {
+            hour = Integer.parseInt(parts[0].trim());
+            if (parts.length > 1) {
+                minute = Integer.parseInt(parts[1].trim());
+            }
+        } catch (NumberFormatException ignored) {
+        }
+
+        cal.set(Calendar.HOUR_OF_DAY, hour);
+        cal.set(Calendar.MINUTE, minute);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+        return cal.getTimeInMillis();
     }
 
     // Hiển thị 5 ngày liên tiếp
@@ -279,6 +313,7 @@ public class BookCourtActivity extends BaseActivity {
                 selectedDayIndex = idx;
 
                 renderDays();
+                updateSummary();
             });
 
             layoutDaysRow.addView(item);
@@ -588,6 +623,11 @@ public class BookCourtActivity extends BaseActivity {
         intent.putExtra(
                 ReviewBookingActivity.EXTRA_LON,
                 venueLon
+        );
+
+        intent.putExtra(
+                MatchReminderScheduler.EXTRA_START_MILLIS,
+                computeStartMillis()
         );
 
         startActivity(intent);

@@ -17,6 +17,7 @@ import com.example.courtmate.repository.BookingRepository;
 import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.MatchReminderScheduler;
 import com.example.courtmate.utils.NotificationStore;
 import com.google.android.material.button.MaterialButton;
 
@@ -89,6 +90,9 @@ public class CancelBookingActivity extends BaseActivity {
                                 ? bookingEntity.legacyBookingId
                                 : String.valueOf(bookingEntity.bookingId);
                         String venue = (bookingEntity.venueName != null) ? bookingEntity.venueName : "Sân cầu lông Tân Bình";
+
+                        MatchReminderScheduler.cancelReminders(CancelBookingActivity.this, displayId);
+                        MatchReminderScheduler.cancelReminders(CancelBookingActivity.this, String.valueOf(bookingEntity.bookingId));
 
                         NotificationStore.addAndNotify(
                                 CancelBookingActivity.this,

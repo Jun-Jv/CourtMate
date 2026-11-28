@@ -4,10 +4,12 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageButton;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -19,7 +21,6 @@ import com.example.courtmate.model.Club;
 import com.example.courtmate.model.Match;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.booking.BookCourtActivity;
-import com.example.courtmate.ui.pathfinding.PathfindingActivity;
 import com.example.courtmate.utils.ClubManager;
 import com.example.courtmate.utils.NotificationStore;
 import com.google.android.material.button.MaterialButton;
@@ -29,6 +30,9 @@ import java.util.Locale;
 public class ClubDetailActivity extends BaseActivity {
 
     public static final String EXTRA_CLUB_ID = "club_id";
+
+    private static final double START_LAT = 10.870157;
+    private static final double START_LON = 106.788644;
 
     private Club club;
     private MaterialButton btnJoinClub;
@@ -66,8 +70,11 @@ public class ClubDetailActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
 
-        if (club != null && btnJoinClub != null) {
-            updateJoinButton();
+        if (club != null) {
+            updateMembersUI();
+            if (btnJoinClub != null) {
+                updateJoinButton();
+            }
         }
     }
 
@@ -128,13 +135,7 @@ public class ClubDetailActivity extends BaseActivity {
 
         btnJoinClub.setOnClickListener(v -> {
             if (ClubManager.isJoined(this, club.getId())) {
-
                 ClubManager.leaveClub(this, club.getId());
-
-                club.setMemberCount(
-                        Math.max(0, club.getMemberCount() - 1)
-                );
-
                 NotificationStore.addAndNotify(
                         this,
                         getString(
@@ -144,13 +145,8 @@ public class ClubDetailActivity extends BaseActivity {
                         AppNotification.CATEGORY_CLUBS,
                         AppNotification.TYPE_CANCELLED
                 );
-
             } else {
-
                 ClubManager.joinClub(this, club.getId());
-
-                club.setMemberCount(club.getMemberCount() + 1);
-
                 NotificationStore.addAndNotify(
                         this,
                         getString(
@@ -166,32 +162,35 @@ public class ClubDetailActivity extends BaseActivity {
             updateJoinButton();
         });
 
-        btnFindRoute.setOnClickListener(v -> {
-            Intent intent = new Intent(this, PathfindingActivity.class);
-
-            intent.putExtra(
-                    PathfindingActivity.EXTRA_DEST_LAT,
-                    club.getLatitude()
-            );
-
-            intent.putExtra(
-                    PathfindingActivity.EXTRA_DEST_LON,
-                    club.getLongitude()
-            );
-
-            intent.putExtra(
-                    PathfindingActivity.EXTRA_DEST_NAME,
-                    club.getName()
-            );
-
-            startActivity(intent);
-        });
+        btnFindRoute.setOnClickListener(v -> openMap(club.getLatitude(), club.getLongitude()));
 
         if (btnBookCourt != null) {
             btnBookCourt.setOnClickListener(v -> openBookCourt());
         }
 
         tvCourts.setOnClickListener(v -> openBookCourt());
+    }
+
+    private void openMap(double endLat, double endLon) {
+        String mapUrl = "https://www.google.com/maps/dir/?api=1"
+                + "&origin=" + START_LAT + "," + START_LON
+                + "&destination=" + endLat + "," + endLon
+                + "&travelmode=driving";
+
+        Intent intent = new Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse(mapUrl)
+        );
+
+        try {
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(
+                    this,
+                    R.string.pathfinding_map_error,
+                    Toast.LENGTH_SHORT
+            ).show();
+        }
     }
 
     private int getClubDescriptionResId() {
@@ -265,7 +264,7 @@ public class ClubDetailActivity extends BaseActivity {
     }
 
     private void updateMembersUI() {
-        tvMembers.setText(String.valueOf(club.getMemberCount()));
+        tvMembers.setText(String.valueOf(ClubManager.getAdjustedMemberCount(this, club)));
     }
 
     private void updateJoinButton() {

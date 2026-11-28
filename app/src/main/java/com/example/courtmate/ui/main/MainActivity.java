@@ -1,10 +1,15 @@
 package com.example.courtmate.ui.main;
 
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.activity.EdgeToEdge;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -15,9 +20,14 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
+import com.example.courtmate.utils.MatchReminderScheduler;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+import java.util.concurrent.TimeUnit;
+
 public class MainActivity extends BaseActivity {
+
+    private static final int REQ_POST_NOTIFICATIONS = 1001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,6 +35,17 @@ public class MainActivity extends BaseActivity {
 
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                    != PackageManager.PERMISSION_GRANTED) {
+                ActivityCompat.requestPermissions(
+                        this,
+                        new String[]{Manifest.permission.POST_NOTIFICATIONS},
+                        REQ_POST_NOTIFICATIONS
+                );
+            }
+        }
 
         View navCard = findViewById(R.id.nav_card);
 
@@ -101,6 +122,17 @@ public class MainActivity extends BaseActivity {
                         bottomNav.setSelectedItemId(destinationId);
                     }
                 }
+        );
+
+        // Test thông báo ngay: mốc -2h sẽ bắn sau ~1 phút kể từ lúc mở app
+        long now = System.currentTimeMillis();
+        long testStartMillis = now + TimeUnit.HOURS.toMillis(2) + TimeUnit.MINUTES.toMillis(1);
+        MatchReminderScheduler.scheduleReminders(
+                this,
+                "test_booking_0503_" + now,
+                "Court 2 - Indoor (05:03 - 06:03)",
+                "Sân cầu lông Tân Bình",
+                testStartMillis
         );
     }
 }

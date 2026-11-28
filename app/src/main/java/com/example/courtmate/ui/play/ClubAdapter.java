@@ -75,13 +75,7 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
             bg.setColor(color);
             tvLogo.setBackground(bg);
 
-            double distance = LocationUtils.calculateDistance(10.870157, 106.788644, club.getLatitude(), club.getLongitude());
-
-            String distanceStr = itemView.getContext().getString(R.string.club_distance_km, distance);
-            tvDesc.setText(itemView.getContext().getString(
-                    R.string.club_description_meta, club.getSport(), club.getMemberCount(),
-                    distanceStr, club.getDescription()));
-
+            bindClubMeta(club);
             updateJoinButton(btnJoin, ClubManager.isJoined(itemView.getContext(), club.getId()));
 
             btnJoin.setOnClickListener(v -> {
@@ -103,6 +97,7 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
                             AppNotification.TYPE_CLUB_JOINED
                     );
                 }
+                bindClubMeta(club);
                 updateJoinButton(btnJoin, !isJoined);
             });
 
@@ -111,6 +106,15 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
                 intent.putExtra(ClubDetailActivity.EXTRA_CLUB_ID, club.getId());
                 itemView.getContext().startActivity(intent);
             });
+        }
+
+        private void bindClubMeta(Club club) {
+            double distance = LocationUtils.calculateDistance(10.870157, 106.788644, club.getLatitude(), club.getLongitude());
+            String distanceStr = itemView.getContext().getString(R.string.club_distance_km, distance);
+            int memberCount = ClubManager.getAdjustedMemberCount(itemView.getContext(), club);
+            tvDesc.setText(itemView.getContext().getString(
+                    R.string.club_description_meta, club.getSport(), memberCount,
+                    distanceStr, club.getDescription()));
         }
 
         private void updateJoinButton(MaterialButton btn, boolean isJoined) {

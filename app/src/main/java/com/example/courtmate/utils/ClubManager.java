@@ -3,6 +3,7 @@ package com.example.courtmate.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import com.example.courtmate.model.Club;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -18,6 +19,10 @@ public class ClubManager {
         return (user != null) ? "joined_clubs_" + user.getUid() : "joined_clubs_guest";
     }
 
+    private static String getDeltaKey(String clubId) {
+        return getUserKey() + "_delta_" + clubId;
+    }
+
     private static Set<String> getJoinedSet(Context context) {
         SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         return new HashSet<>(prefs.getStringSet(getUserKey(), new HashSet<>()));
@@ -28,6 +33,16 @@ public class ClubManager {
         prefs.edit().putStringSet(getUserKey(), set).apply();
     }
 
+    private static int getMemberDelta(Context context, String clubId) {
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return prefs.getInt(getDeltaKey(clubId), 0);
+    }
+
+    private static void setMemberDelta(Context context, String clubId, int delta) {
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putInt(getDeltaKey(clubId), delta).apply();
+    }
+
     public static boolean isJoined(Context context, String clubId) {
         if (context == null || clubId == null) return false;
         return getJoinedSet(context).contains(clubId);
@@ -36,15 +51,27 @@ public class ClubManager {
     public static void joinClub(Context context, String clubId) {
         if (context == null || clubId == null) return;
         Set<String> set = getJoinedSet(context);
-        set.add(clubId);
-        saveJoinedSet(context, set);
+        if (!set.contains(clubId)) {
+            set.add(clubId);
+            saveJoinedSet(context, set);
+            setMemberDelta(context, clubId, getMemberDelta(context, clubId) + 1);
+        }
     }
 
     public static void leaveClub(Context context, String clubId) {
         if (context == null || clubId == null) return;
         Set<String> set = getJoinedSet(context);
-        set.remove(clubId);
-        saveJoinedSet(context, set);
+        if (set.contains(clubId)) {
+            set.remove(clubId);
+            saveJoinedSet(context, set);
+            setMemberDelta(context, clubId, getMemberDelta(context, clubId) - 1);
+        }
+    }
+
+    public static int getAdjustedMemberCount(Context context, Club club) {
+        if (club == null) return 0;
+        if (context == null) return Math.max(0, club.getMemberCount());
+        return Math.max(0, club.getMemberCount() + getMemberDelta(context, club.getId()));
     }
 
     public static int getJoinedClubsCount(Context context) {
