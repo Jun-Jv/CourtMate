@@ -40,6 +40,15 @@
             android:textColor="#111827"
             android:textSize="18sp"
             android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnShareBooking"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/action_share"
+            android:src="@android:drawable/ic_menu_share"
+            app:tint="#1E9E4A" />
     </LinearLayout>
 
     <ScrollView

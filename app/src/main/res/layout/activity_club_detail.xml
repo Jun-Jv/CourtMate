@@ -30,13 +30,24 @@
             app:tint="#222222" />
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
+            android:layout_weight="1"
             android:text="@string/club_title"
             android:textColor="#222222"
             android:textSize="20sp"
             android:textStyle="bold" />
+
+        <ImageButton
+            android:id="@+id/btnShareClub"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:background="@drawable/bg_circle_light"
+            android:contentDescription="@string/action_share"
+            android:scaleType="center"
+            android:src="@android:drawable/ic_menu_share"
+            app:tint="@color/cm_green" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -86,11 +97,11 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
                 android:background="@drawable/bg_lang_pill"
-                android:orientation="horizontal"
                 android:gravity="center"
+                android:orientation="horizontal"
                 android:paddingStart="10dp"
-                android:paddingEnd="10dp"
                 android:paddingTop="16dp"
+                android:paddingEnd="10dp"
                 android:paddingBottom="16dp">
 
                 <LinearLayout
@@ -104,18 +115,18 @@
                         android:id="@+id/tvStatMembers"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:singleLine="true"
                         android:textColor="@color/cm_green"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:singleLine="true" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:singleLine="true"
                         android:text="@string/club_stat_members"
                         android:textColor="@color/cm_text_sub"
-                        android:textSize="12sp"
-                        android:singleLine="true" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -129,22 +140,22 @@
                         android:id="@+id/tvStatMatches"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:ellipsize="none"
+                        android:maxLines="1"
+                        android:singleLine="true"
                         android:textColor="@color/cm_green"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:singleLine="true"
-                        android:maxLines="1"
-                        android:ellipsize="none" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:ellipsize="none"
+                        android:maxLines="1"
+                        android:singleLine="true"
                         android:text="@string/club_stat_matches"
                         android:textColor="@color/cm_text_sub"
-                        android:textSize="12sp"
-                        android:singleLine="true"
-                        android:maxLines="1"
-                        android:ellipsize="none" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <LinearLayout
@@ -158,18 +169,18 @@
                         android:id="@+id/tvStatCourts"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:singleLine="true"
                         android:textColor="@color/cm_green"
                         android:textSize="18sp"
-                        android:textStyle="bold"
-                        android:singleLine="true" />
+                        android:textStyle="bold" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:singleLine="true"
                         android:text="@string/club_stat_courts"
                         android:textColor="@color/cm_text_sub"
-                        android:textSize="12sp"
-                        android:singleLine="true" />
+                        android:textSize="12sp" />
                 </LinearLayout>
 
             </LinearLayout>

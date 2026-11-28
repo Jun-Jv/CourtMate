@@ -394,5 +394,6 @@
 
     <string name="club_default_desc">Thông tin giới thiệu câu lạc bộ.</string>
     <string name="club_matches_per_week">%1$d trận/tuần</string>
+    <string name="action_share">Chia sẻ</string>
 
 </resources>

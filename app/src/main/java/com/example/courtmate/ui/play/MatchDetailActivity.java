@@ -8,6 +8,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -22,6 +23,7 @@ import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
+import com.example.courtmate.utils.ShareHelper;
 import com.google.android.material.button.MaterialButton;
 
 public class MatchDetailActivity extends BaseActivity {
@@ -79,6 +81,8 @@ public class MatchDetailActivity extends BaseActivity {
         ImageButton btnBack = findViewById(R.id.btnBack);
         btnBack.setOnClickListener(v -> finish());
 
+        View btnShare = findViewById(R.id.btnShareMatch);
+
         TextView tvSport = findViewById(R.id.tvSport);
         TextView tvTitle = findViewById(R.id.tvTitle);
         TextView tvTime = findViewById(R.id.tvTime);
@@ -92,9 +96,15 @@ public class MatchDetailActivity extends BaseActivity {
         btnJoinMatch = findViewById(R.id.btnJoinMatch);
         MaterialButton btnFindRoute = findViewById(R.id.btnFindRouteDetail);
 
+        String timeFormatted = getString(
+                R.string.match_time_duration,
+                match.getTime(),
+                getString(R.string.match_duration_two_hours)
+        );
+
         tvSport.setText(match.getSport());
         tvTitle.setText(match.getTitle());
-        tvTime.setText("📅 " + getString(R.string.match_time_duration, match.getTime(), getString(R.string.match_duration_two_hours)));
+        tvTime.setText("📅 " + timeFormatted);
         tvSkill.setText("📊 " + getString(R.string.match_skill_details, match.getSkillLevel()));
         tvPrice.setText("💵 " + getString(R.string.match_price_details));
 
@@ -103,6 +113,17 @@ public class MatchDetailActivity extends BaseActivity {
             if (isFinishing() || isDestroyed()) return;
             tvLocation.setText("📍 " + getString(R.string.match_location_distance, match.getLocation(), distanceText));
         });
+
+        if (btnShare != null) {
+            btnShare.setOnClickListener(v -> ShareHelper.shareMatch(
+                    this,
+                    match.getTitle(),
+                    match.getLocation(),
+                    timeFormatted,
+                    match.getLatitude(),
+                    match.getLongitude()
+            ));
+        }
 
         btnJoinMatch.setOnClickListener(v -> {
             btnJoinMatch.setEnabled(false);

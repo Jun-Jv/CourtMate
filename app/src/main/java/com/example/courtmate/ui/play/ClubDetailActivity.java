@@ -23,6 +23,7 @@ import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.booking.BookCourtActivity;
 import com.example.courtmate.utils.ClubManager;
 import com.example.courtmate.utils.NotificationStore;
+import com.example.courtmate.utils.ShareHelper;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.Locale;
@@ -81,6 +82,8 @@ public class ClubDetailActivity extends BaseActivity {
     private void setupViews() {
         ImageButton btnBack = findViewById(R.id.btnBack);
 
+        View btnShare = findViewById(R.id.btnShareClub);
+
         TextView tvAvatar = findViewById(R.id.tvClubAvatar);
         TextView tvName = findViewById(R.id.tvClubName);
         TextView tvDesc = findViewById(R.id.tvClubDesc);
@@ -95,6 +98,16 @@ public class ClubDetailActivity extends BaseActivity {
         View btnBookCourt = findViewById(R.id.btnBookCourt);
 
         btnBack.setOnClickListener(v -> finish());
+
+        if (btnShare != null) {
+            btnShare.setOnClickListener(v -> ShareHelper.shareCourt(
+                    this,
+                    club.getName(),
+                    club.getAddress(),
+                    club.getLatitude(),
+                    club.getLongitude()
+            ));
+        }
 
         tvName.setText(club.getName());
 

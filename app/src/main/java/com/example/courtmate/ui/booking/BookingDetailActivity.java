@@ -7,6 +7,7 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.EditText;
 import android.widget.ImageButton;
 import android.widget.LinearLayout;
@@ -24,6 +25,7 @@ import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.main.MainActivity;
 import com.example.courtmate.utils.CourtBookingStore;
 import com.example.courtmate.utils.RatingStore;
+import com.example.courtmate.utils.ShareHelper;
 import com.google.android.material.button.MaterialButton;
 
 public class BookingDetailActivity extends BaseActivity {
@@ -62,6 +64,8 @@ public class BookingDetailActivity extends BaseActivity {
         ImageButton btnBack = findViewById(R.id.btnBackBookingDetail);
         btnBack.setOnClickListener(v -> finish());
 
+        View btnShare = findViewById(R.id.btnShareBooking);
+
         bookingId = getIntent().getStringExtra(EXTRA_BOOKING_ID);
 
         tvStatus = findViewById(R.id.tvDetailStatus);
@@ -80,6 +84,10 @@ public class BookingDetailActivity extends BaseActivity {
         MaterialButton btnReschedule = findViewById(R.id.btnRescheduleBooking);
         btnCancelBooking = findViewById(R.id.btnOpenCancelBooking);
         MaterialButton btnBackToHome = findViewById(R.id.btnBackToHome);
+
+        if (btnShare != null) {
+            btnShare.setOnClickListener(v -> shareCurrentBooking());
+        }
 
         btnDirections.setOnClickListener(v -> {
             if (bookingEntity == null) return;
@@ -119,6 +127,27 @@ public class BookingDetailActivity extends BaseActivity {
         });
 
         loadData();
+    }
+
+    private void shareCurrentBooking() {
+        if (bookingEntity == null) {
+            Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String venueName = bookingEntity.venueName != null ? bookingEntity.venueName : "Sân cầu lông Tân Bình";
+        String dateStr = bookingEntity.bookingDate != null ? bookingEntity.bookingDate : "";
+        String slotStr = (bookingEntity.startTime != null && bookingEntity.endTime != null)
+                ? bookingEntity.startTime + " - " + bookingEntity.endTime
+                : (bookingEntity.startTime != null ? bookingEntity.startTime : "");
+        if (bookingEntity.courtName != null && !bookingEntity.courtName.isEmpty()) {
+            slotStr = slotStr.isEmpty() ? bookingEntity.courtName : (slotStr + " · " + bookingEntity.courtName);
+        }
+
+        double lat = bookingEntity.latitude != null ? bookingEntity.latitude : 0.0;
+        double lon = bookingEntity.longitude != null ? bookingEntity.longitude : 0.0;
+
+        ShareHelper.shareBooking(this, venueName, dateStr, slotStr, lat, lon);
     }
 
     private void openMap(double endLat, double endLon) {

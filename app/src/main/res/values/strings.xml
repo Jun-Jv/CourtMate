@@ -389,5 +389,6 @@
 
     <string name="club_default_desc">Club introduction information.</string>
     <string name="club_matches_per_week">%1$d matches/week</string>
+    <string name="action_share">Share</string>
 
 </resources>
