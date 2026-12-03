@@ -291,6 +291,7 @@
     <!--  Court Information  -->
     <string name="club_description_meta">%1$s · %2$d members · %3$s · %4$s</string>
     <string name="club_distance_km">%1$.1f km away</string>
+    <string name="club_distance_calculating">Calculating distance</string>
     <string name="club_find_route">Find route</string>
     <string name="club_stat_courts">Courts</string>
     <string name="club_stat_matches">Matches</string>
@@ -308,6 +309,10 @@
     <string name="match_leave">Leave match</string>
     <string name="match_location_calculating">%1$s · Calculating distance...</string>
     <string name="match_location_distance">%1$s · %2$s away</string>
+    <string name="location_permission_title">Allow location access</string>
+    <string name="location_permission_message">CourtMate uses your current location to calculate distances to match venues. Without access, distances will show as -- km.</string>
+    <string name="location_permission_action">Continue</string>
+    <string name="location_permission_cancel">Not now</string>
     <string name="match_not_found">Match not found.</string>
     <string name="match_players_count">%1$d/%2$d players</string>
     <string name="match_players_title">Players (%1$d/%2$d)</string>

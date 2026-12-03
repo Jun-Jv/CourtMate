@@ -4,6 +4,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import com.example.courtmate.BuildConfig;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -13,84 +15,160 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
-import java.util.HashMap;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 public class RouteHelper {
+    private static final String TAG = "RouteHelper";
+    private static final String API_KEY = BuildConfig.GRAPHHOPPER_API_KEY;
+    private static final Handler MAIN_HANDLER = new Handler(Looper.getMainLooper());
+    private static final ExecutorService EXECUTOR = Executors.newFixedThreadPool(3);
+    private static final int MAX_CACHE_ENTRIES = 200;
 
-    private static final String API_KEY = "e3d4523a-2e77-4966-ae44-5a974d4f2550";
-
-    public static final double START_LAT = 10.870157;
-    public static final double START_LON = 106.788644;
-
-    private static final Map<String, String> distanceCache = new HashMap<>();
+    private static final Map<String, String> DISTANCE_CACHE =
+            new LinkedHashMap<String, String>(MAX_CACHE_ENTRIES, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+                    return size() > MAX_CACHE_ENTRIES;
+                }
+            };
+    private static final Map<String, List<DistanceCallback>> IN_FLIGHT = new LinkedHashMap<>();
 
     public interface DistanceCallback {
         void onResult(String distanceText);
     }
 
-    public static void getDistanceAsync(double endLat, double endLon, DistanceCallback callback) {
-        String cacheKey = endLat + "," + endLon;
-
-        if (distanceCache.containsKey(cacheKey)) {
-            callback.onResult(distanceCache.get(cacheKey));
+    public static void getDistanceAsync(
+            double startLat,
+            double startLon,
+            double endLat,
+            double endLon,
+            DistanceCallback callback
+    ) {
+        if (callback == null) return;
+        if (!isValidCoordinate(startLat, startLon) || !isValidCoordinate(endLat, endLon)) {
+            postResult(callback, "-- km");
+            return;
+        }
+        if (API_KEY.trim().isEmpty()) {
+            Log.e(TAG, "GraphHopper API key is missing from local.properties");
+            postResult(callback, "-- km");
             return;
         }
 
-        callback.onResult("Đang tính...");
+        String cacheKey = String.format(
+                Locale.US,
+                "%.6f,%.6f|%.6f,%.6f",
+                startLat,
+                startLon,
+                endLat,
+                endLon
+        );
 
-        new Thread(() -> {
-            HttpURLConnection connection = null;
-            try {
-                String apiUrl = "https://graphhopper.com/api/1/route"
-                        + "?point=" + START_LAT + "," + START_LON
-                        + "&point=" + endLat + "," + endLon
-                        + "&profile=car"
-                        + "&points_encoded=false"
-                        + "&key=" + URLEncoder.encode(API_KEY, "UTF-8");
-
-                URL url = new URL(apiUrl);
-                connection = (HttpURLConnection) url.openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(10000);
-                connection.setReadTimeout(10000);
-
-                int status = connection.getResponseCode();
-                InputStream stream = (status >= 200 && status < 300)
-                        ? connection.getInputStream() : connection.getErrorStream();
-
-                StringBuilder response = new StringBuilder();
-                if (stream != null) {
-                    BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"));
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        response.append(line);
-                    }
-                    reader.close();
-                }
-
-                if (status < 200 || status >= 300) {
-                    throw new Exception("HTTP " + status);
-                }
-
-                JSONObject json = new JSONObject(response.toString());
-                JSONArray paths = json.getJSONArray("paths");
-                JSONObject path = paths.getJSONObject(0);
-                double distanceMeters = path.getDouble("distance");
-
-                String resultStr = String.format(Locale.getDefault(), "%.1f km", distanceMeters / 1000.0);
-
-                distanceCache.put(cacheKey, resultStr);
-
-                new Handler(Looper.getMainLooper()).post(() -> callback.onResult(resultStr));
-
-            } catch (Exception e) {
-                Log.e("RouteHelper", "Lỗi tính khoảng cách: " + e.getMessage());
-                new Handler(Looper.getMainLooper()).post(() -> callback.onResult("-- km"));
-            } finally {
-                if (connection != null) connection.disconnect();
+        synchronized (DISTANCE_CACHE) {
+            String cachedResult = DISTANCE_CACHE.get(cacheKey);
+            if (cachedResult != null) {
+                postResult(callback, cachedResult);
+                return;
             }
-        }).start();
+
+            List<DistanceCallback> callbacks = IN_FLIGHT.get(cacheKey);
+            if (callbacks != null) {
+                callbacks.add(callback);
+                return;
+            }
+            callbacks = new ArrayList<>();
+            callbacks.add(callback);
+            IN_FLIGHT.put(cacheKey, callbacks);
+        }
+
+        EXECUTOR.execute(() -> requestDistance(
+                cacheKey,
+                startLat,
+                startLon,
+                endLat,
+                endLon
+        ));
+    }
+
+    private static void requestDistance(
+            String cacheKey,
+            double startLat,
+            double startLon,
+            double endLat,
+            double endLon
+    ) {
+        HttpURLConnection connection = null;
+        String result = "-- km";
+        try {
+            String apiUrl = "https://graphhopper.com/api/1/route"
+                    + "?point=" + startLat + "," + startLon
+                    + "&point=" + endLat + "," + endLon
+                    + "&profile=car"
+                    + "&points_encoded=false"
+                    + "&key=" + URLEncoder.encode(API_KEY, "UTF-8");
+
+            connection = (HttpURLConnection) new URL(apiUrl).openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(8000);
+            connection.setReadTimeout(8000);
+
+            int status = connection.getResponseCode();
+            if (status < 200 || status >= 300) {
+                throw new IllegalStateException("GraphHopper HTTP " + status);
+            }
+
+            StringBuilder response = new StringBuilder();
+            try (InputStream stream = connection.getInputStream();
+                 BufferedReader reader = new BufferedReader(new InputStreamReader(stream, "UTF-8"))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    response.append(line);
+                }
+            }
+
+            JSONObject json = new JSONObject(response.toString());
+            JSONArray paths = json.getJSONArray("paths");
+            double distanceMeters = paths.getJSONObject(0).getDouble("distance");
+            if (Double.isFinite(distanceMeters) && distanceMeters >= 0) {
+                result = String.format(Locale.getDefault(), "%.1f km", distanceMeters / 1000.0);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to calculate road distance", e);
+        } finally {
+            if (connection != null) connection.disconnect();
+        }
+
+        List<DistanceCallback> callbacks;
+        synchronized (DISTANCE_CACHE) {
+            callbacks = IN_FLIGHT.remove(cacheKey);
+            if (!"-- km".equals(result) && callbacks != null) {
+                DISTANCE_CACHE.put(cacheKey, result);
+            }
+        }
+        if (callbacks != null) {
+            for (DistanceCallback callback : callbacks) {
+                postResult(callback, result);
+            }
+        }
+    }
+
+    private static boolean isValidCoordinate(double latitude, double longitude) {
+        return Double.isFinite(latitude)
+                && Double.isFinite(longitude)
+                && latitude >= -90
+                && latitude <= 90
+                && longitude >= -180
+                && longitude <= 180
+                && !(latitude == 0 && longitude == 0);
+    }
+
+    private static void postResult(DistanceCallback callback, String result) {
+        MAIN_HANDLER.post(() -> callback.onResult(result));
     }
 }

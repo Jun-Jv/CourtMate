@@ -321,6 +321,7 @@
     <!-- Court Information -->
     <string name="club_description_meta">%1$s · %2$d thành viên · %3$s · %4$s</string>
     <string name="club_distance_km">cách %1$.1f km</string>
+    <string name="club_distance_calculating">Đang tính khoảng cách</string>
     <string name="club_find_route">Tìm đường</string>
     <string name="club_stat_courts">Sân</string>
     <string name="club_stat_matches">Kèo đấu</string>
@@ -340,6 +341,10 @@
     <string name="match_leave">Rời kèo</string>
     <string name="match_location_calculating">%1$s · Đang tính khoảng cách...</string>
     <string name="match_location_distance">%1$s · cách %2$s</string>
+    <string name="location_permission_title">Cho phép truy cập vị trí</string>
+    <string name="location_permission_message">CourtMate dùng vị trí hiện tại để tính khoảng cách đến sân. Nếu không cấp quyền, khoảng cách sẽ hiển thị -- km.</string>
+    <string name="location_permission_action">Tiếp tục</string>
+    <string name="location_permission_cancel">Để sau</string>
     <string name="match_not_found">Không tìm thấy kèo.</string>
     <string name="match_players_count">%1$d/%2$d người chơi</string>
     <string name="match_players_title">Người tham gia (%1$d/%2$d)</string>

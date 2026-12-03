@@ -5,7 +5,6 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -27,9 +26,9 @@ import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.ui.booking.BookCourtActivity;
 import com.example.courtmate.ui.chat.ChatRoomActivity;
 import com.example.courtmate.utils.ClubChatManager;
+import com.example.courtmate.utils.GoogleMapsHelper;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.ShareHelper;
-
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
@@ -43,9 +42,6 @@ import java.util.Map;
 public class ClubDetailActivity extends BaseActivity {
 
     public static final String EXTRA_CLUB_ID = "club_id";
-
-    private static final double START_LAT = 10.870157;
-    private static final double START_LON = 106.788644;
 
     private static final String CURRENT_USER_KEY = "__current_user__";
     private static final int MAX_VISIBLE_AVATARS = 8;
@@ -117,7 +113,6 @@ public class ClubDetailActivity extends BaseActivity {
         }
     }
 
-
     private void initMockChatMembers() {
         previewAvatarsMap.clear();
 
@@ -156,15 +151,11 @@ public class ClubDetailActivity extends BaseActivity {
         }
     }
 
-
-
     private void syncJoinedState() {
-
         if (club == null || matchAdapter == null) return;
 
         new JoinedMatchRepository(this)
                 .getActiveJoinedMatchIdsForUser(this, ids -> {
-
                     if (isFinishing() || isDestroyed()) return;
 
                     for (Match m : Match.getMatchesForClub(club)) {
@@ -174,7 +165,6 @@ public class ClubDetailActivity extends BaseActivity {
                     matchAdapter.notifyDataSetChanged();
                 });
     }
-
 
     private String getOperatingHoursRange() {
         if (BOOKING_SLOTS.length == 0) {
@@ -225,9 +215,7 @@ public class ClubDetailActivity extends BaseActivity {
     }
 
     private void setupViews() {
-
         ImageButton btnBack = findViewById(R.id.btnBack);
-
         View btnShare = findViewById(R.id.btnShareClub);
 
         TextView tvAvatar = findViewById(R.id.tvClubAvatar);
@@ -276,13 +264,10 @@ public class ClubDetailActivity extends BaseActivity {
         updateStatLabels(tvHours, tvCourts);
 
         String[] words = club.getName().trim().split("\\s+");
-
         String initials = words[0].substring(0, 1);
-
         if (words.length > 1) {
             initials += words[1].substring(0, 1);
         }
-
         tvAvatar.setText(initials.toUpperCase(Locale.getDefault()));
 
         int[] colors = {
@@ -292,15 +277,11 @@ public class ClubDetailActivity extends BaseActivity {
                 0xFF9B59B6,
                 0xFFE74C3C
         };
-
-        int color = colors[
-                Math.abs(club.getName().hashCode()) % colors.length
-                ];
+        int color = colors[Math.abs(club.getName().hashCode()) % colors.length];
 
         GradientDrawable bg = new GradientDrawable();
         bg.setShape(GradientDrawable.OVAL);
         bg.setColor(color);
-
         tvAvatar.setBackground(bg);
 
         if (btnJoinClubChat != null) {
@@ -323,7 +304,6 @@ public class ClubDetailActivity extends BaseActivity {
 
         updateChatButtonsState();
     }
-
 
     private void renderChatParticipants() {
         if (layoutChatParticipants == null || tvChatParticipantsTitle == null || containerChatAvatars == null) {
@@ -458,7 +438,6 @@ public class ClubDetailActivity extends BaseActivity {
         startActivity(intent);
     }
 
-
     private void leaveClubChat() {
         if (!ClubChatManager.isJoined(this, club.getId())) {
             return;
@@ -477,7 +456,6 @@ public class ClubDetailActivity extends BaseActivity {
                 AppNotification.TYPE_CLUB_JOINED
         );
     }
-
 
     private void updateChatButtonsState() {
         if (club == null) return;
@@ -516,24 +494,14 @@ public class ClubDetailActivity extends BaseActivity {
     }
 
     private void openMap(double endLat, double endLon) {
-
-        String mapUrl =
-                "https://www.google.com/maps/dir/?api=1"
-                        + "&origin=" + START_LAT + "," + START_LON
-                        + "&destination=" + endLat + "," + endLon
-                        + "&travelmode=driving";
-
         Intent intent = new Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse(mapUrl)
+                GoogleMapsHelper.directionsUri(endLat, endLon)
         );
 
         try {
-
             startActivity(intent);
-
         } catch (Exception e) {
-
             Toast.makeText(
                     this,
                     R.string.pathfinding_map_error,
@@ -542,115 +510,63 @@ public class ClubDetailActivity extends BaseActivity {
         }
     }
 
-
     private int getClubDescriptionResId() {
-
         switch (club.getId()) {
-
             case "club_nong_lam":
                 return R.string.club_nong_lam_desc;
-
             case "club_tan_binh":
                 return R.string.club_tan_binh_desc;
-
             case "club_thu_duc_badminton":
                 return R.string.club_thu_duc_badminton_desc;
-
             case "club_thao_dien":
                 return R.string.club_thao_dien_desc;
-
             case "club_binh_thanh_pickleball":
                 return R.string.club_binh_thanh_pickleball_desc;
-
             case "club_district7_pickleball":
                 return R.string.club_district7_pickleball_desc;
-
             case "club_phu_nhuan_football":
                 return R.string.club_phu_nhuan_football_desc;
-
             case "club_thu_duc_football":
                 return R.string.club_thu_duc_football_desc;
-
             case "club_go_vap_football":
                 return R.string.club_go_vap_football_desc;
-
             case "club_binh_thanh_volleyball":
                 return R.string.club_binh_thanh_volleyball_desc;
-
             case "club_thu_duc_volleyball":
                 return R.string.club_thu_duc_volleyball_desc;
-
             case "club_go_vap_volleyball":
                 return R.string.club_go_vap_volleyball_desc;
-
             default:
                 return 0;
         }
     }
 
     private void openBookCourt() {
+        Intent intent = new Intent(this, BookCourtActivity.class);
 
-        Intent intent = new Intent(
-                this,
-                BookCourtActivity.class
-        );
-
-        intent.putExtra(
-                BookCourtActivity.EXTRA_VENUE_NAME,
-                club.getName()
-        );
-
-        intent.putExtra(
-                BookCourtActivity.EXTRA_VENUE_ADDRESS,
-                club.getAddress()
-        );
-
-        intent.putExtra(
-                BookCourtActivity.EXTRA_LAT,
-                club.getLatitude()
-        );
-
-        intent.putExtra(
-                BookCourtActivity.EXTRA_LON,
-                club.getLongitude()
-        );
+        intent.putExtra(BookCourtActivity.EXTRA_VENUE_NAME, club.getName());
+        intent.putExtra(BookCourtActivity.EXTRA_VENUE_ADDRESS, club.getAddress());
+        intent.putExtra(BookCourtActivity.EXTRA_LAT, club.getLatitude());
+        intent.putExtra(BookCourtActivity.EXTRA_LON, club.getLongitude());
 
         startActivity(intent);
     }
 
     private void setupMatches() {
-
-        RecyclerView rvMatches =
-                findViewById(R.id.rvUpcomingMatches);
-
-        rvMatches.setLayoutManager(
-                new LinearLayoutManager(this)
-        );
+        RecyclerView rvMatches = findViewById(R.id.rvUpcomingMatches);
+        rvMatches.setLayoutManager(new LinearLayoutManager(this));
 
         matchAdapter = new ClubMatchAdapter(
                 Match.getMatchesForClub(club),
                 club
         );
-
         rvMatches.setAdapter(matchAdapter);
 
-        View tvSeeAll =
-                findViewById(R.id.tvSeeAllMatches);
-
+        View tvSeeAll = findViewById(R.id.tvSeeAllMatches);
         if (tvSeeAll != null) {
-
             tvSeeAll.setOnClickListener(v -> {
-
-                Intent intent = new Intent(
-                        this,
-                        ClubMatchesActivity.class
-                );
-
-                intent.putExtra(
-                        ClubMatchesActivity.EXTRA_CLUB_ID,
-                        club.getId()
-                );
-
+                Intent intent = new Intent(this, ClubMatchesActivity.class);
+                intent.putExtra(ClubMatchesActivity.EXTRA_CLUB_ID, club.getId());
                 startActivity(intent);
             });
         }

@@ -1,10 +1,14 @@
 package com.example.courtmate.ui.play;
 
+import android.Manifest;
+import android.location.Location;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
@@ -15,7 +19,7 @@ import com.example.courtmate.R;
 import com.example.courtmate.model.Match;
 import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.utils.LocationUtils;
-import com.example.courtmate.utils.RouteHelper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.Calendar;
@@ -38,6 +42,23 @@ public class MatchFragment extends Fragment {
 
     private int currentSort = R.id.radioNearest;
     private JoinedMatchRepository joinedMatchRepository;
+    private Location currentLocation;
+    private boolean locationLookupInProgress;
+    private boolean locationPromptShown;
+    private final ActivityResultLauncher<String[]> locationPermissionLauncher =
+            registerForActivityResult(
+                    new ActivityResultContracts.RequestMultiplePermissions(),
+                    permissions -> {
+                        if (getContext() == null) return;
+                        if (LocationUtils.hasLocationPermission(requireContext())) {
+                            fetchCurrentLocation();
+                        } else {
+                            currentLocation = null;
+                            adapter.clearOrigin();
+                            applyFilterAndSearch();
+                        }
+                    }
+            );
 
     @Nullable
     @Override
@@ -109,8 +130,47 @@ public class MatchFragment extends Fragment {
         );
 
         applyFilterAndSearch();
+        view.post(this::ensureLocationPermission);
 
         return view;
+    }
+
+    private void ensureLocationPermission() {
+        if (getContext() == null) return;
+        if (LocationUtils.hasLocationPermission(requireContext())) {
+            fetchCurrentLocation();
+            return;
+        }
+        if (locationPromptShown) return;
+
+        locationPromptShown = true;
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.location_permission_title)
+                .setMessage(R.string.location_permission_message)
+                .setPositiveButton(R.string.location_permission_action, (dialog, which) ->
+                        locationPermissionLauncher.launch(new String[]{
+                                Manifest.permission.ACCESS_FINE_LOCATION,
+                                Manifest.permission.ACCESS_COARSE_LOCATION
+                        }))
+                .setNegativeButton(R.string.location_permission_cancel, null)
+                .show();
+    }
+
+    private void fetchCurrentLocation() {
+        if (getContext() == null || locationLookupInProgress) return;
+        locationLookupInProgress = true;
+        LocationUtils.getCurrentLocation(requireContext(), location -> {
+            locationLookupInProgress = false;
+            if (getContext() == null) return;
+
+            currentLocation = location;
+            if (location == null) {
+                adapter.clearOrigin();
+            } else {
+                adapter.setOrigin(location.getLatitude(), location.getLongitude());
+            }
+            applyFilterAndSearch();
+        });
     }
 
     private String normalizeSport(String sport) {
@@ -246,25 +306,12 @@ public class MatchFragment extends Fragment {
         }
 
         if (currentSort == R.id.radioNearest) {
-
-            filteredList.sort((m1, m2) -> {
-
-                double dist1 = LocationUtils.calculateDistance(
-                        RouteHelper.START_LAT,
-                        RouteHelper.START_LON,
-                        m1.getLatitude(),
-                        m1.getLongitude()
-                );
-
-                double dist2 = LocationUtils.calculateDistance(
-                        RouteHelper.START_LAT,
-                        RouteHelper.START_LON,
-                        m2.getLatitude(),
-                        m2.getLongitude()
-                );
-
-                return Double.compare(dist1, dist2);
-            });
+            if (currentLocation != null) {
+                filteredList.sort((m1, m2) -> Double.compare(
+                        distanceForSort(m1, currentLocation),
+                        distanceForSort(m2, currentLocation)
+                ));
+            }
         } else if (currentSort == R.id.radioPriceLow) {
 
             filteredList.sort((m1, m2) ->
@@ -277,8 +324,33 @@ public class MatchFragment extends Fragment {
             );
         }
 
-        adapter.updateData(filteredList);
+        updateEmptyState(filteredList);
+    }
 
+    private double distanceForSort(Match match, Location location) {
+        if (!isValidCoordinate(match.getLatitude(), match.getLongitude())) {
+            return Double.POSITIVE_INFINITY;
+        }
+        return LocationUtils.calculateDistance(
+                location.getLatitude(),
+                location.getLongitude(),
+                match.getLatitude(),
+                match.getLongitude()
+        );
+    }
+
+    private boolean isValidCoordinate(double latitude, double longitude) {
+        return Double.isFinite(latitude)
+                && Double.isFinite(longitude)
+                && latitude >= -90
+                && latitude <= 90
+                && longitude >= -180
+                && longitude <= 180
+                && !(latitude == 0 && longitude == 0);
+    }
+
+    private void updateEmptyState(List<Match> filteredList) {
+        adapter.updateData(filteredList);
         tvEmptyMatches.setVisibility(
                 filteredList.isEmpty()
                         ? View.VISIBLE
@@ -352,6 +424,13 @@ public class MatchFragment extends Fragment {
     public void onResume() {
         super.onResume();
         if (getContext() != null) {
+            if (LocationUtils.hasLocationPermission(requireContext())) {
+                fetchCurrentLocation();
+            } else {
+                currentLocation = null;
+                if (adapter != null) adapter.clearOrigin();
+                if (!locationPromptShown) ensureLocationPermission();
+            }
             if (joinedMatchRepository == null) {
                 joinedMatchRepository = new JoinedMatchRepository(requireContext());
             }
