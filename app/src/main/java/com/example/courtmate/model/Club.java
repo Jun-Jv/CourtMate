@@ -206,7 +206,7 @@ public class Club {
                     "CLB Cầu lông Quận 10 Arena",
                     "Cụm 6 sân thảm PVC đạt chuẩn, đèn chống chói, tổ chức kèo đánh đôi mỗi tối.",
                     "Badminton",
-                    142, 6, 6,
+                    6, 6,
                     "Đường Thành Thái, Quận 10, TP. Hồ Chí Minh",
                     10.7735, 106.6675
             ));
@@ -216,7 +216,7 @@ public class Club {
                     "Binh Thanh Smash Hub",
                     "Sân cầu lông trong nhà có bãi đỗ xe rộng, nhận giao lưu vãng lai và thuê theo tháng.",
                     "Badminton",
-                    108, 4, 5,
+                    4, 5,
                     "Đường Điện Biên Phủ, Bình Thạnh, TP. Hồ Chí Minh",
                     10.8065, 106.7140
             ));
@@ -226,7 +226,7 @@ public class Club {
                     "Linh Trung - Quận 9 Badminton",
                     "Không gian thoáng, giá mềm cho sinh viên khu vực Thủ Đức và Quận 9.",
                     "Badminton",
-                    130, 5, 4,
+                    5, 4,
                     "Đường Lê Văn Việt, TP. Thủ Đức",
                     10.8460, 106.7860
             ));
@@ -237,7 +237,7 @@ public class Club {
                     "Làng Đại Học Pickleball Club",
                     "Cụm sân Pickleball ngoài trời có mái che, giao lưu sôi nổi buổi chiều tối.",
                     "Pickleball",
-                    96, 4, 4,
+                    4, 4,
                     "Khu đô thị ĐHQG, TP. Thủ Đức - Dĩ An",
                     10.8780, 106.8010
             ));
@@ -247,7 +247,7 @@ public class Club {
                     "An Phu Pickleball Court",
                     "Mặt sân tiêu chuẩn thi đấu, có cho thuê vợt và bóng tại quầy lễ tân.",
                     "Pickleball",
-                    124, 5, 4,
+                    5, 4,
                     "Phường An Phú, TP. Thủ Đức",
                     10.7985, 106.7480
             ));
@@ -257,7 +257,7 @@ public class Club {
                     "Tan Phu Pickleball Social",
                     "Nhóm chơi hòa đồng, có hướng dẫn luật cơ bản cho người mới tập làm quen.",
                     "Pickleball",
-                    78, 3, 3,
+                    3, 3,
                     "Đường Lũy Bán Bích, Quận Tân Phú, TP. Hồ Chí Minh",
                     10.7910, 106.6280
             ));
@@ -268,7 +268,7 @@ public class Club {
                     "Sân bóng đá Sinh viên Khu B",
                     "Cụm sân 5 và sân 7 cỏ nhân tạo mới thay, phục vụ kèo sinh viên cả tuần.",
                     "Football",
-                    210, 8, 5,
+                    8, 5,
                     "Khu vực Ký túc xá Khu B ĐHQG, TP. Thủ Đức",
                     10.8820, 106.7830
             ));
@@ -278,7 +278,7 @@ public class Club {
                     "Thu Duc 7v7 Football Arena",
                     "Hệ thống sân 7 rộng rãi, đèn LED sáng rõ, có căn-tin và khu nghỉ mát.",
                     "Football",
-                    148, 6, 4,
+                    6, 4,
                     "Đường Đỗ Xuân Hợp, TP. Thủ Đức",
                     10.8425, 106.7950
             ));
@@ -288,7 +288,7 @@ public class Club {
                     "District 7 Mini Pitch Club",
                     "Cộng đồng đá phủi lịch sự, chia đội cân bằng, thường xuyên tổ chức giải giao hữu.",
                     "Football",
-                    132, 5, 3,
+                    5, 3,
                     "Đường Nguyễn Thị Thập, Quận 7, TP. Hồ Chí Minh",
                     10.7290, 106.7120
             ));
@@ -299,7 +299,7 @@ public class Club {
                     "Phu Tho Volleyball Club",
                     "Sân bóng chuyền trong nhà mặt gỗ tiêu chuẩn, quy tụ nhiều đội trình độ khá.",
                     "Volleyball",
-                    145, 5, 3,
+                    5, 3,
                     "Đường Lý Thường Kiệt, Quận 11, TP. Hồ Chí Minh",
                     10.7685, 106.6575
             ));
@@ -309,7 +309,7 @@ public class Club {
                     "District 3 Volleyball Squad",
                     "Nhóm bóng chuyền giao lưu sau giờ làm, không khí vui vẻ và hỗ trợ kỹ thuật.",
                     "Volleyball",
-                    89, 3, 2,
+                    3, 2,
                     "Đường Võ Văn Tần, Quận 3, TP. Hồ Chí Minh",
                     10.7820, 106.6880
             ));
@@ -319,7 +319,7 @@ public class Club {
                     "Binh Tan Volleyball Center",
                     "Sân rộng, có cả bóng chuyền da và bóng chuyền hơi cho mọi lứa tuổi.",
                     "Volleyball",
-                    94, 4, 2,
+                    4, 2,
                     "Đường Tên Lửa, Quận Bình Tân, TP. Hồ Chí Minh",
                     10.7650, 106.6050
             ));
