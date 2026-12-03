@@ -5,6 +5,11 @@
     <string name="chat_empty">Chưa có nhóm chat nào</string>
     <string name="chat_hint">Nhập tin nhắn</string>
     <string name="chat_send">Gửi</string>
+    <string name="chat_back">Quay lại</string>
+    <string name="chat_group_subtitle">Nhóm chat</string>
+    <string name="chat_sent">Đã gửi</string>
+    <string name="chat_today">Hôm nay</string>
+    <string name="chat_yesterday">Hôm qua</string>
     <string name="chat_login_required">Vui lòng đăng nhập trước</string>
     <string name="chat_send_failed">Gửi tin nhắn thất bại</string>
 </resources>

@@ -55,7 +55,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Banner Your court is booked! -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -89,7 +88,6 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Card Booking ID & chi tiết -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -158,7 +156,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Before you arrive -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

@@ -54,6 +54,11 @@ public class CancelBookingActivity extends BaseActivity {
 
         TextView tvSubtitle = findViewById(R.id.tvCancelSubtitle);
         TextView tvTotal = findViewById(R.id.tvCancelTotal);
+        TextView tvPaid = findViewById(R.id.tvCancelPaid);
+        tvPaid.setText(getString(
+                R.string.cancel_paid,
+                CourtBookingStore.formatVnd(0L)
+        ));
 
         userRepository.getOrCreateUserForSession(this, userId -> {
             currentUserId = userId;
@@ -66,10 +71,10 @@ public class CancelBookingActivity extends BaseActivity {
                     String venue = (booking.venueName != null) ? booking.venueName : "Sân cầu lông Tân Bình";
 
                     tvSubtitle.setText(venue + " · " + shortDate + ", " + startHour);
-                    tvTotal.setText(getString(R.string.cancel_total, CourtBookingStore.formatVnd((int) booking.totalPrice)));
+                    tvTotal.setText(getString(R.string.cancel_total, CourtBookingStore.formatVnd(booking.totalPrice)));
                 } else {
                     tvSubtitle.setText(getString(R.string.cancel_default_subtitle));
-                    tvTotal.setText(getString(R.string.cancel_total, "240.000đ"));
+                    tvTotal.setText(getString(R.string.cancel_total, CourtBookingStore.formatVnd(240000)));
                 }
             });
         });
@@ -100,9 +105,10 @@ public class CancelBookingActivity extends BaseActivity {
                                 AppNotification.CATEGORY_MATCHES,
                                 AppNotification.TYPE_CANCELLED
                         );
+
                         Toast.makeText(
                                 CancelBookingActivity.this,
-                                getString(R.string.error_generic),
+                                getString(R.string.cancel_success),
                                 Toast.LENGTH_SHORT
                         ).show();
                         finish();

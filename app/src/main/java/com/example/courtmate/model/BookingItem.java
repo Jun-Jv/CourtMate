@@ -6,7 +6,7 @@ public class BookingItem {
     private final String dayNumber;
     private final String monthShort;
     private final String timeAndCourt;
-    private final String status; // "CONFIRMED" hoặc "PENDING"
+    private final String status;
     private final boolean upcoming;
     private final double latitude;
     private final double longitude;

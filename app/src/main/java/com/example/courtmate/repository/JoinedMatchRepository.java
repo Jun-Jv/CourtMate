@@ -7,10 +7,13 @@ import android.os.Looper;
 
 import androidx.lifecycle.LiveData;
 
+import com.example.courtmate.R;
 import com.example.courtmate.db.AppDatabase;
+import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.BookingRecord;
 import com.example.courtmate.model.Match;
 import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.NotificationStore;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -51,6 +54,7 @@ public class JoinedMatchRepository {
         final String safeLocation = (match.getLocation() != null && !match.getLocation().trim().isEmpty()) ? match.getLocation().trim() : location;
         final double lat = match.getLatitude();
         final double lon = match.getLongitude();
+        final long startMillis = match.getStartMillis();
 
         userRepository.getOrCreateUserForSession(context, userId ->
 
@@ -65,6 +69,9 @@ public class JoinedMatchRepository {
                     db.runInTransaction(() -> {
                         long now = System.currentTimeMillis();
                         int updated = db.joinedMatchDao().updateJoinedStatus(userId, matchId, now);
+                        if (updated > 0) {
+                            db.joinedMatchDao().refreshMatchInfo(userId, matchId, safeTime, startMillis);
+                        }
                         if (updated == 0) {
                             AppDatabase.JoinedMatch jm = new AppDatabase.JoinedMatch();
                             jm.userId = userId;
@@ -74,6 +81,7 @@ public class JoinedMatchRepository {
                             jm.location = safeLocation;
                             jm.latitude = lat;
                             jm.longitude = lon;
+                            jm.startMillis = startMillis;
                             jm.status = "JOINED";
                             jm.joinedAt = now;
                             long insertedId = db.joinedMatchDao().insert(jm);
@@ -92,6 +100,14 @@ public class JoinedMatchRepository {
                 }
                 final boolean res = success;
                 mainHandler.post(() -> {
+                    if (res) {
+                        NotificationStore.addAndNotify(
+                                context,
+                                context.getString(R.string.notification_joined_match, safeTitle, safeTime),
+                                AppNotification.CATEGORY_MATCHES,
+                                AppNotification.TYPE_BOOKING_CONFIRMED
+                        );
+                    }
                     if (callback != null) callback.onResult(res);
                 });
             });

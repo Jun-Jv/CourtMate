@@ -54,8 +54,8 @@ public class ReviewBookingActivity extends BaseActivity {
         String timeSlot = src.getStringExtra(EXTRA_TIME_SLOT);
         String courtName = src.getStringExtra(EXTRA_COURT_NAME);
         int hours = src.getIntExtra(EXTRA_HOURS, 2);
-        int unitPrice = src.getIntExtra(EXTRA_UNIT_PRICE, 120000);
-        int totalAmount = src.getIntExtra(EXTRA_TOTAL_AMOUNT, 240000);
+        long unitPrice = src.getLongExtra(EXTRA_UNIT_PRICE, 120_000L);
+        long totalAmount = src.getLongExtra(EXTRA_TOTAL_AMOUNT, 240_000L);
         double lat = src.getDoubleExtra(EXTRA_LAT, 10.8006);
         double lon = src.getDoubleExtra(EXTRA_LON, 106.6526);
         long startMillis = src.getLongExtra(MatchReminderScheduler.EXTRA_START_MILLIS, 0L);
@@ -66,7 +66,7 @@ public class ReviewBookingActivity extends BaseActivity {
         TextView tvTime = findViewById(R.id.tvReviewTime);
         TextView tvCourt = findViewById(R.id.tvReviewCourt);
         TextView tvRentalLine = findViewById(R.id.tvReviewRentalLine);
-        TextView tvDueAtCourt = findViewById(R.id.tvReviewDueAtCourt);
+        TextView tvOverdueFeeNote = findViewById(R.id.tvOverdueFeeNote);
 
         tvContactName = findViewById(R.id.tvReviewContactName);
         tvContactPhone = findViewById(R.id.tvReviewContactPhone);
@@ -101,9 +101,9 @@ public class ReviewBookingActivity extends BaseActivity {
                 CourtBookingStore.formatVnd(totalAmount)
         ));
 
-        tvDueAtCourt.setText(getString(
-                R.string.pay_due,
-                CourtBookingStore.formatVnd(totalAmount)
+        tvOverdueFeeNote.setText(getString(
+                R.string.booking_overdue_fee_note,
+                CourtBookingStore.formatVnd(10_000L)
         ));
 
         MaterialButton btnContinue = findViewById(R.id.btnContinueToPayment);

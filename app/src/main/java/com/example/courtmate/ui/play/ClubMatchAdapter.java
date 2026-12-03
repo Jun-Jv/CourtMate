@@ -96,6 +96,7 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
                     } else {
                         Toast.makeText(v.getContext(), R.string.error_generic, Toast.LENGTH_SHORT).show();
                     }
+
                     if (matchIndex != -1) {
                         int pos = holder.getBindingAdapterPosition();
                         if (pos != RecyclerView.NO_POSITION && pos < matches.size()) {
@@ -125,6 +126,7 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
                     } else {
                         Toast.makeText(v.getContext(), R.string.error_generic, Toast.LENGTH_SHORT).show();
                     }
+
                     if (matchIndex != -1) {
                         int pos = holder.getBindingAdapterPosition();
                         if (pos != RecyclerView.NO_POSITION && pos < matches.size()) {

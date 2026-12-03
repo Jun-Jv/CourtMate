@@ -20,19 +20,16 @@ import com.google.android.material.card.MaterialCardView;
 public class BannerAdapter
         extends RecyclerView.Adapter<BannerAdapter.BannerViewHolder> {
 
-    // Sự kiện khi người dùng nhấn vào banner
     public interface OnBannerClickListener {
         void onBannerClick();
     }
 
     private final OnBannerClickListener listener;
 
-    // Biểu tượng của từng banner
     private final String[] emojis = {
             "🏸", "🏟️", "🤝"
     };
 
-    // Màu nền của từng banner
     private final int[] colors = {
             Color.rgb(8, 127, 104),
             Color.rgb(25, 105, 145),
@@ -87,7 +84,6 @@ public class BannerAdapter
         holder.frame.removeAllViews();
         holder.frame.setBackgroundColor(colors[position]);
 
-        // Lấy tiêu đề và mô tả theo ngôn ngữ hiện tại
         String[] titles = {
                 context.getString(R.string.banner_title_1),
                 context.getString(R.string.banner_title_2),
@@ -100,7 +96,6 @@ public class BannerAdapter
                 context.getString(R.string.banner_description_3)
         };
 
-        // Nội dung bên trái
         LinearLayout content = new LinearLayout(context);
 
         content.setOrientation(LinearLayout.VERTICAL);
@@ -144,7 +139,6 @@ public class BannerAdapter
 
         holder.frame.addView(content, contentParams);
 
-        // Biểu tượng bên phải
         TextView emoji = new TextView(context);
 
         emoji.setText(emojis[position]);
@@ -162,7 +156,6 @@ public class BannerAdapter
 
         holder.frame.addView(emoji, emojiParams);
 
-        // Xử lý khi nhấn banner
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
                 listener.onBannerClick();

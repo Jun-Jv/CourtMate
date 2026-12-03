@@ -6,7 +6,6 @@
     android:background="#F9FAFB"
     android:orientation="vertical">
 
-    <!-- Header -->
     <LinearLayout
         android:id="@+id/headerHelpFeedback"
         android:layout_width="match_parent"
@@ -50,7 +49,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Section 1: FAQ -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -61,7 +59,6 @@
                 android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <!-- FAQ 1 -->
             <LinearLayout
                 android:id="@+id/cardFaq1"
                 android:layout_width="match_parent"
@@ -89,7 +86,6 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- FAQ 2 -->
             <LinearLayout
                 android:id="@+id/cardFaq2"
                 android:layout_width="match_parent"
@@ -117,7 +113,6 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- FAQ 3 -->
             <LinearLayout
                 android:id="@+id/cardFaq3"
                 android:layout_width="match_parent"
@@ -145,7 +140,6 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- Section 2: Rate & Send Feedback -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -181,7 +175,6 @@
                     android:secondaryProgressTint="#A7F3D0"
                     android:stepSize="0.5" />
 
-                <!-- Topic Chips -->
                 <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -254,7 +247,6 @@
                     app:cornerRadius="12dp" />
             </LinearLayout>
 
-            <!-- Section 3: Contact Support -->
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

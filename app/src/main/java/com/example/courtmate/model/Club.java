@@ -89,7 +89,6 @@ public class Club {
         if (clubsCache == null) {
             clubsCache = new ArrayList<>();
 
-            // BADMINTON
             clubsCache.add(new Club(
                     "club_nong_lam",
                     "Nhà thi đấu Trường Đại học Nông Lâm",
@@ -120,7 +119,6 @@ public class Club {
                     10.8500, 106.7700
             ));
 
-            // PICKLEBALL
             clubsCache.add(new Club(
                     "club_thao_dien",
                     "Thao Dien Pickleball",
@@ -151,7 +149,6 @@ public class Club {
                     10.7300, 106.7200
             ));
 
-            // FOOTBALL
             clubsCache.add(new Club(
                     "club_phu_nhuan_football",
                     "Phu Nhuan Football Club",
@@ -182,7 +179,6 @@ public class Club {
                     10.8380, 106.6650
             ));
 
-            // VOLLEYBALL
             clubsCache.add(new Club(
                     "club_binh_thanh_volleyball",
                     "Binh Thanh Volleyball Club",

@@ -170,10 +170,6 @@ public class NotificationStore {
         }
     }
 
-    /**
-     * Chuyển nội dung thông báo đã lưu sang ngôn ngữ hiện tại.
-     * Hỗ trợ cả dữ liệu cũ lưu bằng tiếng Anh và tiếng Việt.
-     */
     public static String getLocalizedMessage(
             Context context,
             AppNotification item
@@ -186,7 +182,6 @@ public class NotificationStore {
 
         String message = item.getMessage();
 
-        // Rời một trận đấu.
         if (message.startsWith("You left match \"")
                 && message.endsWith("\"")) {
 
@@ -215,7 +210,6 @@ public class NotificationStore {
             );
         }
 
-        // Tham gia một trận đấu.
         if (message.startsWith("You joined match \"")) {
 
             int endTitle = message.indexOf("\" (");
@@ -240,7 +234,6 @@ public class NotificationStore {
             }
         }
 
-        // Rời câu lạc bộ.
         if (message.startsWith("You left ")) {
 
             String clubName = message.substring(
@@ -265,7 +258,6 @@ public class NotificationStore {
             );
         }
 
-        // Tham gia câu lạc bộ.
         if (message.startsWith("You joined ")) {
 
             String clubName = message.substring(
@@ -290,7 +282,6 @@ public class NotificationStore {
             );
         }
 
-        // Xác nhận đặt sân.
         String bookingPrefix = "Booking confirmed at ";
 
         if (message.startsWith(bookingPrefix)) {
@@ -313,8 +304,6 @@ public class NotificationStore {
                         content.length() - 1
                 );
 
-                // Dùng dấu phẩy cuối cùng để tránh tách nhầm
-                // nếu ngày có chứa dấu phẩy.
                 int comma = dateAndTime.lastIndexOf(", ");
 
                 if (comma > 0) {
@@ -338,7 +327,6 @@ public class NotificationStore {
             }
         }
 
-        // Hủy đặt sân.
         String cancelPrefix = "Booking ";
         String cancelSuffix = " has been cancelled";
 
@@ -371,7 +359,6 @@ public class NotificationStore {
             }
         }
 
-        // Đánh giá ứng dụng.
         String feedbackPrefix = "Thank you! Your ";
         String feedbackMiddle = " rating (";
         String feedbackSuffix = ") has been recorded.";
@@ -401,7 +388,6 @@ public class NotificationStore {
             }
         }
 
-        // Nội dung không thuộc các mẫu trên được giữ nguyên.
         return message;
     }
 
@@ -558,7 +544,6 @@ public class NotificationStore {
         );
     }
 
-    // Giữ lại hàm cũ để không ảnh hưởng các nơi khác đang sử dụng.
     public static String formatRelativeTime(long timestamp) {
 
         long diff = Math.max(

@@ -7,6 +7,9 @@ import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.StyleSpan;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.ImageButton;
@@ -19,12 +22,15 @@ import androidx.core.content.ContextCompat;
 import com.example.courtmate.R;
 import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Match;
+import com.example.courtmate.model.MatchPricing;
 import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.ui.base.BaseActivity;
+import com.example.courtmate.utils.CourtBookingStore;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
 import com.example.courtmate.utils.ShareHelper;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class MatchDetailActivity extends BaseActivity {
 
@@ -35,7 +41,7 @@ public class MatchDetailActivity extends BaseActivity {
 
     private Match match;
     private MaterialButton btnJoinMatch;
-    private TextView tvPlayersTitle, tvSpotsLeft;
+    private TextView tvPlayersTitle, tvSpotsLeft, tvPrice, tvCourtRentalTotal;
     private LinearLayout layoutAvatars;
     private JoinedMatchRepository joinedMatchRepository;
 
@@ -71,7 +77,7 @@ public class MatchDetailActivity extends BaseActivity {
         if (match == null || isFinishing() || isDestroyed()) return;
         joinedMatchRepository.isJoined(this, match.getId(), isJoined -> {
             if (isFinishing() || isDestroyed()) return;
-            match.setJoined(isJoined);
+            match.syncJoinedState(isJoined);
             updatePlayerUI();
             updateJoinButtonUI();
         });
@@ -88,7 +94,8 @@ public class MatchDetailActivity extends BaseActivity {
         TextView tvTime = findViewById(R.id.tvTime);
         TextView tvLocation = findViewById(R.id.tvLocation);
         TextView tvSkill = findViewById(R.id.tvSkill);
-        TextView tvPrice = findViewById(R.id.tvPrice);
+        tvPrice = findViewById(R.id.tvPrice);
+        tvCourtRentalTotal = findViewById(R.id.tvCourtRentalTotal);
 
         tvPlayersTitle = findViewById(R.id.tvPlayersTitle);
         tvSpotsLeft = findViewById(R.id.tvSpotsLeft);
@@ -99,14 +106,14 @@ public class MatchDetailActivity extends BaseActivity {
         String timeFormatted = getString(
                 R.string.match_time_duration,
                 match.getTime(),
-                getString(R.string.match_duration_two_hours)
+                getString(R.string.match_duration_hours, match.getDurationHours())
         );
 
         tvSport.setText(match.getSport());
         tvTitle.setText(match.getTitle());
         tvTime.setText("📅 " + timeFormatted);
         tvSkill.setText("📊 " + getString(R.string.match_skill_details, match.getSkillLevel()));
-        tvPrice.setText("💵 " + getString(R.string.match_price_details));
+        updatePricingUI();
 
         tvLocation.setText("📍 " + getString(R.string.match_location_calculating, match.getLocation()));
         RouteHelper.getDistanceAsync(match.getLatitude(), match.getLongitude(), distanceText -> {
@@ -141,7 +148,7 @@ public class MatchDetailActivity extends BaseActivity {
                         match.setJoined(true);
                         updateJoinButtonUI();
                         updatePlayerUI();
-                        JoinSuccessActivity.start(MatchDetailActivity.this, match);
+                        showJoinSuccessDialog();
                     } else {
                         Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
                         updateJoinButtonUI();
@@ -199,11 +206,26 @@ public class MatchDetailActivity extends BaseActivity {
 
     private void updatePlayerUI() {
         tvPlayersTitle.setText(getString(R.string.match_players_title, match.getCurrentPlayers(), match.getMaxPlayers()));
-        int spotsLeft = match.getMaxPlayers() - match.getCurrentPlayers();
+        int spotsLeft = Math.max(0, match.getMaxPlayers() - match.getCurrentPlayers());
         tvSpotsLeft.setText(getString(R.string.match_spots_left, spotsLeft));
 
         layoutAvatars.removeAllViews();
         generateAvatars(layoutAvatars, match.getCurrentPlayers());
+        updatePricingUI();
+    }
+
+    private void showJoinSuccessDialog() {
+        if (isFinishing() || isDestroyed()) return;
+
+        String message = match.getTitle() + "\n" + match.getTime() + "\n" + match.getLocation();
+
+        new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_CourtMate_Green)
+                .setTitle(R.string.join_success_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.join_success_view_bookings, (dialog, which) ->
+                        startActivity(new Intent(this, MyBookingsActivity.class)))
+                .setNegativeButton(android.R.string.ok, null)
+                .show();
     }
 
     private void updateJoinButtonUI() {
@@ -211,11 +233,77 @@ public class MatchDetailActivity extends BaseActivity {
             btnJoinMatch.setText(R.string.match_leave);
             btnJoinMatch.setBackgroundTintList(ColorStateList.valueOf(Color.parseColor("#FFEBEE")));
             btnJoinMatch.setTextColor(Color.parseColor("#D32F2F"));
+            btnJoinMatch.setEnabled(true);
+        } else if (match.getCurrentPlayers() >= match.getMaxPlayers()) {
+            btnJoinMatch.setText(R.string.match_full_label);
+            btnJoinMatch.setBackgroundTintList(ColorStateList.valueOf(
+                    ContextCompat.getColor(this, R.color.cm_pill_bg)
+            ));
+            btnJoinMatch.setTextColor(ContextCompat.getColor(this, R.color.cm_text_sub));
+            btnJoinMatch.setEnabled(false);
         } else {
             btnJoinMatch.setText(R.string.match_join);
             btnJoinMatch.setBackgroundTintList(ColorStateList.valueOf(ContextCompat.getColor(this, R.color.cm_green)));
             btnJoinMatch.setTextColor(ContextCompat.getColor(this, android.R.color.white));
+            btnJoinMatch.setEnabled(true);
         }
+    }
+
+    private void updatePricingUI() {
+        boolean matchFullForViewer = !match.isJoined()
+                && match.getCurrentPlayers() >= match.getMaxPlayers();
+        int estimatedParticipants = MatchPricing.getShareCount(
+                match.getCurrentPlayers(),
+                match.isJoined()
+        );
+        long courtShare = MatchPricing.calculatePerPersonShare(
+                match.getTotalCourtPrice(),
+                estimatedParticipants
+        );
+        String price = CourtBookingStore.formatVnd(match.getTotalCourtPrice());
+        String playerCount = String.valueOf(estimatedParticipants);
+        String rentalLine = getString(
+                R.string.match_court_rental_total,
+                price,
+                estimatedParticipants
+        );
+        SpannableString styledRentalLine = new SpannableString(rentalLine);
+        int priceStart = rentalLine.indexOf(price);
+        int playerCountStart = priceStart < 0
+                ? -1
+                : rentalLine.indexOf(playerCount, priceStart + price.length());
+        int playerCountSeparator = playerCountStart < 0
+                ? -1
+                : rentalLine.indexOf(' ', playerCountStart + playerCount.length());
+        int playerCountEnd = playerCountSeparator < 0
+                ? -1
+                : rentalLine.indexOf(' ', playerCountSeparator + 1);
+        if (playerCountEnd < 0 && playerCountStart >= 0) {
+            playerCountEnd = rentalLine.length();
+        }
+        if (priceStart >= 0) {
+            styledRentalLine.setSpan(
+                    new StyleSpan(Typeface.BOLD),
+                    priceStart,
+                    priceStart + price.length(),
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            );
+        }
+        if (playerCountStart >= 0 && playerCountEnd > playerCountStart) {
+            styledRentalLine.setSpan(
+                    new StyleSpan(Typeface.BOLD),
+                    playerCountStart,
+                    playerCountEnd,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+            );
+        }
+        tvCourtRentalTotal.setText(styledRentalLine);
+        tvPrice.setText(matchFullForViewer
+                ? getString(R.string.match_full_toast)
+                : getString(
+                        R.string.match_price_details,
+                        CourtBookingStore.formatVnd(courtShare)
+                ));
     }
 
     private void generateAvatars(LinearLayout container, int count) {

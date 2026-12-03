@@ -1,14 +1,19 @@
 package com.example.courtmate.model;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class Match {
     private final String id;
     private final String sport;
     private final String time;
+    private final long startMillis;
     private final String title;
     private final String location;
     private int currentPlayers;
@@ -16,25 +21,37 @@ public class Match {
     private final double latitude;
     private final double longitude;
     private final String skillLevel;
-    private final double price;
+    private long courtHourlyPriceVnd;
+    private int durationHours;
+    private long totalCourtPrice;
     private boolean isJoined = false;
 
     public Match(String id, String sport, String time, String title,
                  String location, int currentPlayers, int maxPlayers,
                  double latitude, double longitude,
-                 double price, String skillLevel) {
+                 long courtHourlyPriceVnd, int durationHours, String skillLevel) {
 
         this.id = id;
         this.sport = sport;
-        this.time = time;
+        this.startMillis = resolveStartMillis(time);
+        this.time = startMillis > 0 ? formatStart(startMillis) : time;
         this.title = title;
         this.location = location;
         this.currentPlayers = currentPlayers;
         this.maxPlayers = maxPlayers;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.price = price;
         this.skillLevel = skillLevel;
+        this.courtHourlyPriceVnd = courtHourlyPriceVnd > 0
+                ? courtHourlyPriceVnd
+                : MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND;
+        this.durationHours = durationHours > 0
+                ? durationHours
+                : MatchPricing.DEFAULT_MATCH_DURATION_HOURS;
+        this.totalCourtPrice = MatchPricing.calculateTotalCourtPrice(
+                this.courtHourlyPriceVnd,
+                this.durationHours
+        );
     }
 
     public Match(String id, String sport, String time, String title,
@@ -43,7 +60,23 @@ public class Match {
 
         this(id, sport, time, title, location,
                 currentPlayers, maxPlayers,
-                latitude, longitude, 0, skillLevel);
+                latitude, longitude,
+                MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                skillLevel);
+    }
+
+    @Deprecated
+    public Match(String id, String sport, String time, String title,
+                 String location, int currentPlayers, int maxPlayers,
+                 double latitude, double longitude,
+                 long legacyPricePerPersonVnd, String skillLevel) {
+        this(id, sport, time, title, location,
+                currentPlayers, maxPlayers,
+                latitude, longitude,
+                MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                skillLevel);
     }
 
     public String getId() {
@@ -56,6 +89,10 @@ public class Match {
 
     public String getTime() {
         return time;
+    }
+
+    public long getStartMillis() {
+        return startMillis;
     }
 
     public String getTitle() {
@@ -90,8 +127,25 @@ public class Match {
         return skillLevel;
     }
 
-    public double getPrice() {
-        return price;
+    public long getCourtHourlyPriceVnd() {
+        return courtHourlyPriceVnd > 0
+                ? courtHourlyPriceVnd
+                : MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND;
+    }
+
+    public int getDurationHours() {
+        return durationHours > 0
+                ? durationHours
+                : MatchPricing.DEFAULT_MATCH_DURATION_HOURS;
+    }
+
+    public long getTotalCourtPrice() {
+        return totalCourtPrice > 0
+                ? totalCourtPrice
+                : MatchPricing.calculateTotalCourtPrice(
+                getCourtHourlyPriceVnd(),
+                getDurationHours()
+        );
     }
 
     public boolean isJoined() {
@@ -100,6 +154,73 @@ public class Match {
 
     public void setJoined(boolean joined) {
         isJoined = joined;
+    }
+
+    private static String formatStart(long millis) {
+        return new SimpleDateFormat("EEE dd/MM '\u00B7' HH:mm", Locale.ENGLISH).format(new Date(millis));
+    }
+
+    private static long resolveStartMillis(String label) {
+        if (label == null || !label.contains(" - ")) return 0L;
+
+        String[] parts = label.split(" - ", 2);
+        String day = parts[0].trim().toLowerCase(Locale.ROOT);
+        String[] hm = parts[1].trim().split(":");
+        if (hm.length < 2) return 0L;
+
+        int hour;
+        int minute;
+        try {
+            hour = Integer.parseInt(hm[0].trim());
+            minute = Integer.parseInt(hm[1].trim());
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
+
+        Calendar cal = Calendar.getInstance();
+        long now = cal.getTimeInMillis();
+        int todayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
+
+        cal.set(Calendar.HOUR_OF_DAY, hour);
+        cal.set(Calendar.MINUTE, minute);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+
+        if (day.equals("today")) {
+            return cal.getTimeInMillis();
+        }
+
+        if (day.equals("tomorrow")) {
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+            return cal.getTimeInMillis();
+        }
+
+        int target = weekdayOf(day);
+        if (target == -1) return 0L;
+
+        cal.add(Calendar.DAY_OF_YEAR, (target - todayOfWeek + 7) % 7);
+        if (cal.getTimeInMillis() < now) {
+            cal.add(Calendar.DAY_OF_YEAR, 7);
+        }
+        return cal.getTimeInMillis();
+    }
+
+    private static int weekdayOf(String day) {
+        if (day.startsWith("mon")) return Calendar.MONDAY;
+        if (day.startsWith("tue")) return Calendar.TUESDAY;
+        if (day.startsWith("wed")) return Calendar.WEDNESDAY;
+        if (day.startsWith("thu")) return Calendar.THURSDAY;
+        if (day.startsWith("fri")) return Calendar.FRIDAY;
+        if (day.startsWith("sat")) return Calendar.SATURDAY;
+        if (day.startsWith("sun")) return Calendar.SUNDAY;
+        return -1;
+    }
+
+    public void syncJoinedState(boolean joined) {
+        if (isJoined != joined) {
+            currentPlayers = Math.max(0, currentPlayers + (joined ? 1 : -1));
+            isJoined = joined;
+        }
     }
 
     private static final Map<String, List<Match>> clubMatchesCache =
@@ -145,7 +266,8 @@ public class Match {
                     6, 10,
                     club.getLatitude(),
                     club.getLongitude(),
-                    35000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "All Levels"
             ));
 
@@ -158,7 +280,8 @@ public class Match {
                     8, 12,
                     club.getLatitude(),
                     club.getLongitude(),
-                    40000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Intermediate"
             ));
 
@@ -176,7 +299,6 @@ public class Match {
 
             globalMatchesCache = new ArrayList<>();
 
-            // BADMINTON
             globalMatchesCache.add(new Match(
                     "g1", "Badminton",
                     "Today - 19:00",
@@ -184,7 +306,8 @@ public class Match {
                     "Sân cầu lông Tân Bình",
                     6, 10,
                     10.8012, 106.6523,
-                    35000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "All Levels"
             ));
 
@@ -195,7 +318,8 @@ public class Match {
                     "Nhà thi đấu Nông Lâm",
                     4, 8,
                     10.8704, 106.7892,
-                    30000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Intermediate"
             ));
 
@@ -206,11 +330,11 @@ public class Match {
                     "Sân cầu lông Thủ Đức",
                     3, 8,
                     10.8500, 106.7700,
-                    30000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Beginner"
             ));
 
-            // PICKLEBALL
             globalMatchesCache.add(new Match(
                     "g2", "Pickleball",
                     "Tomorrow - 06:30",
@@ -218,7 +342,8 @@ public class Match {
                     "Sân Pickleball Thảo Điền",
                     3, 8,
                     10.8039, 106.7312,
-                    50000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Beginner"
             ));
 
@@ -229,11 +354,11 @@ public class Match {
                     "Sân Pickleball Bình Thạnh",
                     5, 8,
                     10.8100, 106.7100,
-                    45000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Intermediate"
             ));
 
-            // FOOTBALL
             globalMatchesCache.add(new Match(
                     "g3", "Football",
                     "Sat - 17:00",
@@ -241,7 +366,8 @@ public class Match {
                     "Sân mini Phú Nhuận",
                     9, 10,
                     10.7993, 106.6801,
-                    60000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Advanced"
             ));
 
@@ -252,11 +378,11 @@ public class Match {
                     "Sân bóng đá Thủ Đức",
                     7, 10,
                     10.8500, 106.7600,
-                    50000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "All Levels"
             ));
 
-            // VOLLEYBALL
             globalMatchesCache.add(new Match(
                     "g8", "Volleyball",
                     "Today - 17:30",
@@ -264,7 +390,8 @@ public class Match {
                     "Sân bóng chuyền Bình Thạnh",
                     8, 12,
                     10.8105, 106.7105,
-                    35000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "All Levels"
             ));
 
@@ -275,7 +402,8 @@ public class Match {
                     "Nhà thi đấu Thủ Đức",
                     6, 12,
                     10.8505, 106.7705,
-                    40000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Intermediate"
             ));
 
@@ -286,7 +414,8 @@ public class Match {
                     "Sân thể thao Gò Vấp",
                     5, 12,
                     10.8380, 106.6650,
-                    30000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Beginner"
             ));
         }
@@ -313,7 +442,6 @@ public class Match {
             }
         }
 
-        // Cache club có thể chưa được nạp (vd: vừa mở lại app) -> nạp rồi tìm lại
         for (Club club : Club.sampleClubs()) {
             for (Match match : getMatchesForClub(club)) {
                 if (match.getId().equals(id)) {
@@ -325,5 +453,3 @@ public class Match {
         return null;
     }
 }
-
-

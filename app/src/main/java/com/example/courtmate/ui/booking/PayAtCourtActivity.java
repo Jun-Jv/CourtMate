@@ -58,8 +58,8 @@ public class PayAtCourtActivity extends BaseActivity {
         String timeSlot = src.getStringExtra(EXTRA_TIME_SLOT);
         String courtName = src.getStringExtra(EXTRA_COURT_NAME);
         int hours = src.getIntExtra(EXTRA_HOURS, 2);
-        int unitPrice = src.getIntExtra(EXTRA_UNIT_PRICE, 120000);
-        int totalAmount = src.getIntExtra(EXTRA_TOTAL_AMOUNT, 0);
+        long unitPrice = src.getLongExtra(EXTRA_UNIT_PRICE, 120_000L);
+        long totalAmount = src.getLongExtra(EXTRA_TOTAL_AMOUNT, 0L);
         String contactName = src.getStringExtra(EXTRA_CONTACT_NAME);
         String contactPhone = src.getStringExtra(EXTRA_CONTACT_PHONE);
         double lat = src.getDoubleExtra(EXTRA_LAT, 10.8006);
@@ -77,14 +77,6 @@ public class PayAtCourtActivity extends BaseActivity {
                     R.string.review_rental,
                     hours,
                     CourtBookingStore.formatVnd(unitPrice),
-                    CourtBookingStore.formatVnd(totalAmount)
-            ));
-        }
-
-        TextView tvPayDueAtCourt = findViewById(R.id.tvPayDueAtCourt);
-        if (tvPayDueAtCourt != null) {
-            tvPayDueAtCourt.setText(getString(
-                    R.string.details_due,
                     CourtBookingStore.formatVnd(totalAmount)
             ));
         }
@@ -166,4 +158,3 @@ public class PayAtCourtActivity extends BaseActivity {
         }
     }
 }
-

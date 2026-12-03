@@ -17,7 +17,6 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <!-- Vòng tròn Avatar chữ cái đầu -->
         <TextView
             android:id="@+id/tvClubLogo"
             android:layout_width="56dp"
@@ -27,7 +26,6 @@
             android:textSize="20sp"
             android:textStyle="bold" />
 
-        <!-- Thông tin -->
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -57,7 +55,6 @@
                 android:textSize="13sp" />
         </LinearLayout>
 
-        <!-- Nút Join / Joined -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnJoin"
             android:layout_width="wrap_content"

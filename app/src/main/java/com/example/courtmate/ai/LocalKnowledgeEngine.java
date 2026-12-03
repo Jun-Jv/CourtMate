@@ -21,7 +21,6 @@ public class LocalKnowledgeEngine {
         }
     }
 
-    // Chỉ dùng khi ngoại tuyến (offline fallback) hoặc khi AI API gặp lỗi
     public static LocalAnswer queryOfflineKnowledge(String prompt) {
         if (prompt == null) {
             return getDefaultFallbackAnswer();

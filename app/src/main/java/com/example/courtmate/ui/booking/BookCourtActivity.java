@@ -42,7 +42,7 @@ public class BookCourtActivity extends BaseActivity {
             "21:00 - 22:00"
     };
 
-    private static final int SLOT_PRICE = 120000;
+    private static final long SLOT_PRICE = 120_000L;
 
     private String venueName;
     private String venueAddress = "123 Hoàng Hoa Thám, Tân Bình, TP.HCM";
@@ -72,7 +72,6 @@ public class BookCourtActivity extends BaseActivity {
 
         venueName = getString(R.string.booking_default_venue);
 
-        // Nhận thông tin sân
         String passedName = getIntent().getStringExtra(EXTRA_VENUE_NAME);
         String passedAddress = getIntent().getStringExtra(EXTRA_VENUE_ADDRESS);
 
@@ -87,52 +86,41 @@ public class BookCourtActivity extends BaseActivity {
         venueLat = getIntent().getDoubleExtra(EXTRA_LAT, 10.8006);
         venueLon = getIntent().getDoubleExtra(EXTRA_LON, 106.6526);
 
-        // Khung giờ mặc định
         selectedSlotIndices.add(1);
         selectedSlotIndices.add(2);
 
-        // Nút quay lại
         ImageButton btnBack = findViewById(R.id.btnBackBookCourt);
         btnBack.setOnClickListener(v -> finish());
 
-        // Tên sân
         TextView tvVenue = findViewById(R.id.tvBookVenueName);
         tvVenue.setText(venueName);
 
-        // Ngày mặc định: hôm nay
         selectedDate = Calendar.getInstance();
 
-        // Tiêu đề tháng
         tvMonthTitle = findViewById(R.id.tvMonthTitle);
 
-        // Nút Change month
         TextView tvChangeMonth = findViewById(R.id.tvChangeMonth);
 
         updateMonthTitle();
 
         tvChangeMonth.setOnClickListener(v -> showMonthPicker());
 
-        // Các danh sách hiển thị
         layoutDaysRow = findViewById(R.id.layoutDaysRow);
         layoutCourtsList = findViewById(R.id.layoutCourtsList);
         layoutSlotsList = findViewById(R.id.layoutSlotsList);
 
-        // Thông tin tổng kết
         tvSummarySession = findViewById(R.id.tvSummarySession);
         tvSummaryTotal = findViewById(R.id.tvSummaryTotal);
 
-        // Nút tiếp tục
         MaterialButton btnContinue = findViewById(R.id.btnContinueToReview);
         btnContinue.setOnClickListener(v -> openReviewScreen());
 
-        // Hiển thị dữ liệu
         renderDays();
         renderCourts();
         renderSlots();
         updateSummary();
     }
 
-    // Hiển thị hộp thoại chọn ngày, tháng, năm
     private void showMonthPicker() {
 
         DatePickerDialog dialog = new DatePickerDialog(
@@ -159,7 +147,6 @@ public class BookCourtActivity extends BaseActivity {
         dialog.show();
     }
 
-    // Cập nhật tiêu đề tháng
     private void updateMonthTitle() {
 
         SimpleDateFormat format =
@@ -168,7 +155,6 @@ public class BookCourtActivity extends BaseActivity {
         tvMonthTitle.setText(format.format(selectedDate.getTime()));
     }
 
-    // Lấy ngày được chọn
     private String getSelectedDateLabel() {
 
         Calendar date = (Calendar) selectedDate.clone();
@@ -187,7 +173,6 @@ public class BookCourtActivity extends BaseActivity {
         return format.format(date.getTime());
     }
 
-    // Tính thời điểm bắt đầu trận (milliseconds) từ ngày và khung giờ đầu tiên được chọn
     private long computeStartMillis() {
         Calendar cal = (Calendar) selectedDate.clone();
         cal.add(Calendar.DAY_OF_MONTH, selectedDayIndex);
@@ -221,7 +206,6 @@ public class BookCourtActivity extends BaseActivity {
         return cal.getTimeInMillis();
     }
 
-    // Hiển thị 5 ngày liên tiếp
     private void renderDays() {
 
         layoutDaysRow.removeAllViews();
@@ -269,7 +253,6 @@ public class BookCourtActivity extends BaseActivity {
                             : Color.parseColor("#F9FAFB")
             );
 
-            // Thứ trong tuần
             TextView tvW = new TextView(this);
 
             tvW.setText(
@@ -287,7 +270,6 @@ public class BookCourtActivity extends BaseActivity {
                             : Color.parseColor("#6B7280")
             );
 
-            // Ngày trong tháng
             TextView tvD = new TextView(this);
 
             tvD.setText(
@@ -307,7 +289,6 @@ public class BookCourtActivity extends BaseActivity {
             item.addView(tvW);
             item.addView(tvD);
 
-            // Chọn ngày
             item.setOnClickListener(v -> {
 
                 selectedDayIndex = idx;
@@ -328,7 +309,6 @@ public class BookCourtActivity extends BaseActivity {
         };
     }
 
-    // Hiển thị danh sách sân
     private void renderCourts() {
 
         layoutCourtsList.removeAllViews();
@@ -421,7 +401,6 @@ public class BookCourtActivity extends BaseActivity {
         }
     }
 
-    // Hiển thị danh sách khung giờ
     private void renderSlots() {
 
         layoutSlotsList.removeAllViews();
@@ -479,7 +458,7 @@ public class BookCourtActivity extends BaseActivity {
                 tvRight.setText(R.string.booking_selected);
                 tvRight.setTextColor(Color.parseColor("#1E9E4A"));
             } else {
-                tvRight.setText("120k");
+                tvRight.setText(CourtBookingStore.formatVnd(SLOT_PRICE));
                 tvRight.setTextColor(Color.parseColor("#111827"));
             }
 
@@ -498,7 +477,11 @@ public class BookCourtActivity extends BaseActivity {
 
                     } else {
 
-                        Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(
+                                this,
+                                R.string.booking_select_slot_error,
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
 
                 } else {
@@ -514,7 +497,6 @@ public class BookCourtActivity extends BaseActivity {
         }
     }
 
-    // Ghép các khung giờ đã chọn
     private String buildCombinedTimeSlot() {
 
         int min = Integer.MAX_VALUE;
@@ -536,12 +518,11 @@ public class BookCourtActivity extends BaseActivity {
         return start + " - " + end;
     }
 
-    // Cập nhật thông tin tổng kết
     private void updateSummary() {
 
         int hours = Math.max(1, selectedSlotIndices.size());
 
-        int total = hours * SLOT_PRICE;
+        long total = hours * SLOT_PRICE;
 
         String courtShort = getCourtNames()[selectedCourtIndex].split(" · ")[0];
         String hourLabel = getString(hours > 1
@@ -556,12 +537,11 @@ public class BookCourtActivity extends BaseActivity {
         );
     }
 
-    // Chuyển sang màn hình xác nhận đặt sân
     private void openReviewScreen() {
 
         int hours = Math.max(1, selectedSlotIndices.size());
 
-        int total = hours * SLOT_PRICE;
+        long total = hours * SLOT_PRICE;
 
         String courtFull =
                 getCourtNames()[selectedCourtIndex].replace(" · ", " - ");

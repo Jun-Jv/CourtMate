@@ -1,17 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Công tắc màu xanh, chỉ áp cho công tắc trong Settings -->
+    
     <style name="ThemeOverlay.CourtMate.Switch" parent="">
         <item name="colorPrimary">@color/profile_green</item>
     </style>
 
-    <!-- Bo tròn hoàn toàn -->
     <style name="ShapeAppearanceOverlay.CourtMate.Pill" parent="">
         <item name="cornerFamily">rounded</item>
         <item name="cornerSize">50%</item>
     </style>
 
-    <!-- Chip chọn một: xanh khi chọn, viền xám khi không -->
     <style name="Widget.CourtMate.Chip" parent="Widget.Material3.Chip.Filter">
         <item name="android:textColor">@color/settings_chip_text</item>
         <item name="chipBackgroundColor">@color/settings_chip_bg</item>

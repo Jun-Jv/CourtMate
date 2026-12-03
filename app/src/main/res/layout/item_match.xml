@@ -15,7 +15,6 @@
         android:layout_height="wrap_content"
         android:padding="16dp">
 
-        <!-- Tag Môn thể thao -->
         <TextView
             android:id="@+id/tvMatchSport"
             android:layout_width="wrap_content"
@@ -31,7 +30,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <!-- Thời gian -->
         <TextView
             android:id="@+id/tvMatchTime"
             android:layout_width="wrap_content"
@@ -42,7 +40,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="@+id/tvMatchSport" />
 
-        <!-- Tiêu đề kèo -->
         <TextView
             android:id="@+id/tvMatchTitle"
             android:layout_width="0dp"
@@ -55,7 +52,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvMatchSport" />
 
-        <!-- Địa điểm (Đã sửa: Ràng buộc full chiều ngang) -->
         <TextView
             android:id="@+id/tvMatchLocation"
             android:layout_width="0dp"
@@ -67,7 +63,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvMatchTitle" />
 
-        <!-- Số người tham gia (Đã sửa: Nằm dưới địa điểm) -->
         <TextView
             android:id="@+id/tvMatchPlayers"
             android:layout_width="wrap_content"
@@ -80,7 +75,6 @@
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvMatchLocation" />
 
-        <!-- Nút Join kèo (Đã sửa: Nằm ngang hàng với Số người) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnJoinMatch"
             android:layout_width="wrap_content"

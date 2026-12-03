@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:background="#F7F8FA">
 
-    <!-- Header -->
     <LinearLayout
         android:id="@+id/headerBookCourt"
         android:layout_width="0dp"
@@ -74,7 +73,6 @@
                 android:textColor="#6B7280"
                 android:textSize="12sp" />
 
-            <!-- Card chọn ngày -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,7 +123,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Chọn sân con -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -153,7 +150,6 @@
                     android:padding="8dp" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Chọn khung giờ -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -181,7 +177,6 @@
                     android:padding="8dp" />
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Ghi chú sân -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -194,7 +189,6 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Thanh tóm tắt & nút Continue to review -->
     <LinearLayout
         android:id="@+id/bottomBookingBar"
         android:layout_width="0dp"

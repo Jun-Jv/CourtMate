@@ -27,5 +27,5 @@
         android:id="@+id/profileFragment"
         android:name="com.example.courtmate.ui.profile.ProfileFragment"
         android:label="@string/tab_profile"
-        tools:layout="@layout/fragment_profile" />
+        tools:layout="@layout/fragment_profile_new" />
 </navigation>

@@ -49,7 +49,11 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.tvBookingTime.setText(item.getTimeAndCourt());
 
         String status = item.getStatus();
-        if ("PENDING".equalsIgnoreCase(status)) {
+        if (MyBookingsActivity.STATUS_COMPLETED.equalsIgnoreCase(status)) {
+            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_completed));
+            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#F1F3F4"));
+            holder.tvBookingStatus.setTextColor(Color.parseColor("#5F6368"));
+        } else if ("PENDING".equalsIgnoreCase(status)) {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_pending));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FEF3C7"));
             holder.tvBookingStatus.setTextColor(Color.parseColor("#B45309"));
@@ -71,7 +75,6 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             holder.tvBookingStatus.setTextColor(Color.parseColor("#1E9E4A"));
         }
 
-        // Bấm vào nút Directions -> Mở bản đồ chỉ đường
         holder.tvDirections.setOnClickListener(v -> {
             Intent intent = new Intent(context, PathfindingActivity.class);
             intent.putExtra(PathfindingActivity.EXTRA_DEST_LAT, item.getLatitude());
@@ -80,7 +83,6 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             context.startActivity(intent);
         });
 
-        // Bấm vào thẻ lịch đặt -> Mở màn hình Chi tiết đặt sân
         holder.itemView.setOnClickListener(v -> {
             String id = item.getId();
             Intent intent;
@@ -117,4 +119,3 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         }
     }
 }
-
