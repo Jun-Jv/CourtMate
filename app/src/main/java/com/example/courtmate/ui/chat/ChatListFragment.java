@@ -36,6 +36,14 @@ public class ChatListFragment extends Fragment {
         tvEmptyChat = view.findViewById(R.id.tvEmptyChat);
         rvChatGroups.setLayoutManager(new LinearLayoutManager(requireContext()));
 
+        View cardAi = view.findViewById(R.id.cardAiAssistant);
+        if (cardAi != null) {
+            cardAi.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), com.example.courtmate.ui.chat.ai.AiChatActivity.class);
+                startActivity(intent);
+            });
+        }
+
         return view;
     }
 

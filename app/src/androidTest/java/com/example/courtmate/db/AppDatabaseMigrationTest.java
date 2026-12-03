@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.database.Cursor;
 
+import androidx.annotation.NonNull;
 import androidx.room.Room;
 import androidx.room.migration.Migration;
 import androidx.sqlite.db.SupportSQLiteDatabase;
@@ -114,7 +115,7 @@ public class AppDatabaseMigrationTest {
         helper.close();
 
         AppDatabase dbV7 = Room.databaseBuilder(context, AppDatabase.class, TEST_DB_NAME)
-                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7)
+                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8)
                 .build();
 
         List<AppDatabase.Booking> bookings = dbV7.bookingDao().getPendingSyncBookings();
@@ -175,7 +176,7 @@ public class AppDatabaseMigrationTest {
         helper.close();
 
         AppDatabase dbV7 = Room.databaseBuilder(context, AppDatabase.class, chainDbName)
-                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7)
+                .addMigrations(AppDatabase.MIGRATION_1_2, AppDatabase.MIGRATION_2_3, AppDatabase.MIGRATION_3_4, AppDatabase.MIGRATION_4_5, AppDatabase.MIGRATION_5_6, AppDatabase.MIGRATION_6_7, AppDatabase.MIGRATION_7_8)
                 .build();
 
         List<AppDatabase.Booking> bookings = dbV7.bookingDao().getPendingSyncBookings();
@@ -430,6 +431,71 @@ public class AppDatabaseMigrationTest {
         testDb.close();
         helper.close();
         context.deleteDatabase(disposableDbName);
+    }
+
+    @Test
+    public void testMigration7To8WithPopulatedFixture() throws Exception {
+        SupportSQLiteOpenHelper.Configuration config =
+                SupportSQLiteOpenHelper.Configuration.builder(context)
+                        .name(TEST_DB_NAME)
+                        .callback(new SupportSQLiteOpenHelper.Callback(7) {
+                            @Override
+                            public void onCreate(@NonNull SupportSQLiteDatabase db) {
+                                createVersion4Tables(db);
+                            }
+
+                            @Override
+                            public void onUpgrade(@NonNull SupportSQLiteDatabase db, int oldVersion, int newVersion) {
+                            }
+                        }).build();
+
+        SupportSQLiteOpenHelper helper = new FrameworkSQLiteOpenHelperFactory().create(config);
+        SupportSQLiteDatabase dbV7 = helper.getWritableDatabase();
+
+        populateVersion4Data(dbV7);
+        int userCountV7 = getRowCount(dbV7, "users");
+        int fieldCountV7 = getRowCount(dbV7, "fields");
+        int bookingCountV7 = getRowCount(dbV7, "bookings");
+        dbV7.close();
+        helper.close();
+
+        SupportSQLiteOpenHelper.Configuration configV8 =
+                SupportSQLiteOpenHelper.Configuration.builder(context)
+                        .name(TEST_DB_NAME)
+                        .callback(new SupportSQLiteOpenHelper.Callback(8) {
+                            @Override
+                            public void onCreate(@NonNull SupportSQLiteDatabase db) {
+                            }
+
+                            @Override
+                            public void onUpgrade(@NonNull SupportSQLiteDatabase db, int oldVersion, int newVersion) {
+                                if (oldVersion == 7 && newVersion == 8) {
+                                    AppDatabase.MIGRATION_7_8.migrate(db);
+                                }
+                            }
+                        }).build();
+
+        SupportSQLiteOpenHelper helperV8 = new FrameworkSQLiteOpenHelperFactory().create(configV8);
+        SupportSQLiteDatabase dbV8 = helperV8.getWritableDatabase();
+
+        Assert.assertEquals("Users count preserved after 7->8 migration", userCountV7, getRowCount(dbV8, "users"));
+        Assert.assertEquals("Fields count preserved after 7->8 migration", fieldCountV7, getRowCount(dbV8, "fields"));
+        Assert.assertEquals("Bookings count preserved after 7->8 migration", bookingCountV7, getRowCount(dbV8, "bookings"));
+
+        Assert.assertEquals("ai_conversations table created", 0, getRowCount(dbV8, "ai_conversations"));
+        Assert.assertEquals("ai_chat_messages table created", 0, getRowCount(dbV8, "ai_chat_messages"));
+
+        Cursor fkCheck = dbV8.query("PRAGMA foreign_key_check");
+        Assert.assertFalse("Foreign key violations in v8", fkCheck.moveToFirst());
+        fkCheck.close();
+
+        Cursor integrityCheck = dbV8.query("PRAGMA quick_check");
+        Assert.assertTrue("Integrity check returns ok", integrityCheck.moveToFirst());
+        Assert.assertEquals("Integrity check ok", "ok", integrityCheck.getString(0));
+        integrityCheck.close();
+
+        dbV8.close();
+        helperV8.close();
     }
 
     private int getRowCount(SupportSQLiteDatabase db, String tableName) {

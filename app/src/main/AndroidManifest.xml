@@ -45,6 +45,11 @@
             android:name=".ui.chat.ChatRoomActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.chat.ai.AiChatActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
         <meta-data
             android:name="com.facebook.sdk.ApplicationId"
             android:value="@string/facebook_app_id" />

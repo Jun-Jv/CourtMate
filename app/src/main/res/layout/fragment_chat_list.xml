@@ -16,6 +16,13 @@
         android:textSize="24sp"
         android:textStyle="bold" />
 
+    <include
+        android:id="@+id/cardAiAssistant"
+        layout="@layout/item_ai_chat_header_card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvChatGroups"
         android:layout_width="match_parent"
