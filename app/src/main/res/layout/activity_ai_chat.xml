@@ -6,7 +6,6 @@
     android:background="@color/cm_bg_top"
     android:orientation="vertical">
 
-    <!-- Header -->
     <LinearLayout
         android:id="@+id/headerChat"
         android:layout_width="match_parent"
@@ -61,7 +60,6 @@
             android:src="@drawable/ic_profile_logout" />
     </LinearLayout>
 
-    <!-- Message List -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMessages"
         android:layout_width="match_parent"
@@ -70,7 +68,6 @@
         android:clipToPadding="false"
         android:padding="16dp" />
 
-    <!-- Bottom Input Area -->
     <LinearLayout
         android:id="@+id/bottomInputChat"
         android:layout_width="match_parent"

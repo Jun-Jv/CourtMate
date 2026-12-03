@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:background="#F7F8FA">
 
-    <!-- Header -->
     <LinearLayout
         android:id="@+id/headerCancelBooking"
         android:layout_width="0dp"
@@ -72,7 +71,6 @@
                 android:textColor="#6B7280"
                 android:textSize="12sp" />
 
-            <!-- Tóm tắt tiền -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -124,7 +122,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Lý do hủy -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -164,7 +161,6 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Nút Keep my booking & Cancel booking -->
     <LinearLayout
         android:id="@+id/footerCancelBar"
         android:layout_width="0dp"

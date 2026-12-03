@@ -29,6 +29,7 @@ public class AiChatRepository {
 
     public interface MessageCallback {
         void onResponseReady();
+
         void onError(String error);
     }
 
@@ -67,9 +68,11 @@ public class AiChatRepository {
                     List<String> prompts = new ArrayList<>();
                     if (entity.quickPromptsJson != null && !entity.quickPromptsJson.trim().isEmpty()) {
                         try {
-                            Type type = new TypeToken<ArrayList<String>>() {}.getType();
+                            Type type = new TypeToken<ArrayList<String>>() {
+                            }.getType();
                             prompts = gson.fromJson(entity.quickPromptsJson, type);
-                        } catch (Exception ignored) {}
+                        } catch (Exception ignored) {
+                        }
                     }
                     list.add(new AiChatMessage(
                             String.valueOf(entity.messageId),
@@ -94,7 +97,6 @@ public class AiChatRepository {
         long now = System.currentTimeMillis();
 
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            // 1. Lưu tin nhắn User vào Room DB
             db.aiChatMessageDao().insert(new AppDatabase.AiChatMessage(
                     conversationId,
                     AiChatMessage.SENDER_USER,
@@ -103,10 +105,8 @@ public class AiChatRepository {
             ));
             db.aiConversationDao().updateLastMessage(conversationId, safeText, now);
 
-            // 2. Truy vấn dữ liệu thực từ Room DB nếu câu hỏi liên quan đến sân / giá / lịch
             CourtDataQueryHelper.QueryResult queryResult = CourtDataQueryHelper.queryDatabaseForUserPrompt(context, safeText);
 
-            // 3. Lấy lịch sử hội thoại trước đó để duy trì multi-turn context
             List<AppDatabase.AiChatMessage> historyEntities = db.aiChatMessageDao().getMessagesSync(conversationId);
             List<AiChatMessage> history = new ArrayList<>();
             for (AppDatabase.AiChatMessage e : historyEntities) {
@@ -114,26 +114,32 @@ public class AiChatRepository {
             }
 
             String systemPrompt =
-                    "Bạn là CourtMate AI, trợ lý thông minh trong ứng dụng đặt sân thể thao CourtMate.\n\n" +
+                    "Bạn là CourtMate AI, trợ lý thông minh trong ứng dụng đặt sân thể thao và kết nối người chơi CourtMate.\n\n" +
 
                             "CÁCH TRẢ LỜI:\n" +
-                            "- Chỉ trả lời về thể thao và app CourtMate, chủ đề khác thì từ chối lịch sự.\n" +
                             "- Trò chuyện tự nhiên, thân thiện, lịch sự bằng tiếng Việt (hoặc ngôn ngữ người dùng hỏi).\n" +
-                            "- Ngắn gọn, tối đa 5 câu hoặc 5 bước.\n" +
+                            "- Ngắn gọn, tối đa 5 câu hoặc 5 bước. Chỉ nói phần liên quan đến câu hỏi.\n" +
                             "- Nhớ ngữ cảnh các lượt hội thoại trước.\n" +
-                            "- Được trả lời lời chào, kiến thức thông thường và thể thao (Pickleball, cầu lông, Tennis, bóng đá...).\n" +
+                            "- Được trả lời lời chào, kiến thức thông thường và thể thao.\n" +
                             "- Về app, sân, giá, địa chỉ, lịch trống: chỉ dùng thông tin bên dưới, không tự bịa. Không có thì nói là chưa có thông tin.\n" +
                             "- Nếu câu hỏi chưa đủ rõ, hãy hỏi lại người dùng.\n" +
                             "- Bạn không tự đặt hay hủy sân được, chỉ hướng dẫn người dùng thao tác.\n\n" +
 
                             "THÔNG TIN VỀ APP:\n" +
                             "- Các tab chính: Trang chủ, Buổi chơi, Tin nhắn, Cá nhân.\n" +
-                            "- Đặt sân: tab Buổi chơi > Câu lạc bộ > chọn một câu lạc bộ > Đặt sân > chọn ngày, sân, giờ > kiểm tra thông tin > xác nhận.\n" +
+                            "- Đăng nhập: bằng Google hoặc Facebook. Đổi ngôn ngữ Anh/Việt được ngay ở màn hình đăng nhập.\n" +
+                            "- Hồ sơ, lịch đặt, thông báo, ngôn ngữ, góp ý: trong tab Cá nhân.\n" +
+                            "- Đặt sân: tab Buổi chơi > Câu lạc bộ > chọn câu lạc bộ > Đặt sân > chọn ngày, sân, giờ > kiểm tra thông tin > xác nhận. Đặt xong có mã đặt sân.\n" +
+                            "- Khung giờ có trạng thái: Còn trống, Đã đủ người, Đã chọn.\n" +
                             "- Thanh toán: trả tại sân bằng tiền mặt hoặc chuyển khoản. App không thu tiền.\n" +
                             "- Khi đến sân: đến trước 10 phút và đưa mã đặt sân cho lễ tân.\n" +
-                            "- Xem hoặc hủy lịch: tab Cá nhân > Lịch đặt của tôi > chọn lịch > Hủy đặt sân.\n" +
-                            "- Tham gia kèo: tab Buổi chơi > Kèo > chọn kèo > Tham gia kèo.\n" +
-                            "- Đổi ngôn ngữ, xem thông báo, gửi góp ý: trong tab Cá nhân.\n\n" +
+                            "- Hủy lịch: tab Cá nhân > Lịch đặt của tôi > chọn lịch > Hủy đặt sân.\n" +
+                            "- Kèo: tab Buổi chơi > Kèo > chọn kèo > Tham gia kèo hoặc Rời kèo.\n" +
+                            "- Tìm kiếm kèo và câu lạc bộ bằng ô tìm kiếm. Có bộ lọc môn, thời gian, trình độ và sắp xếp theo khoảng cách, giá.\n" +
+                            "- Chỉ đường: nút chỉ đường ở trang câu lạc bộ, kèo hoặc lịch đặt sẽ mở Google Maps.\n" +
+                            "- Chia sẻ: có nút chia sẻ ở trang lịch đặt, kèo và câu lạc bộ.\n" +
+                            "- Chat nhóm: tham gia câu lạc bộ, rồi vào tab Tin nhắn để trò chuyện.\n" +
+                            "- Nhắc lịch: app nhắc trước giờ chơi của lịch đặt sân (2 giờ, 1 giờ, 30 phút), cần cho phép thông báo.\n\n" +
 
                             "DỮ LIỆU THỰC TẾ TỪ DATABASE:\n" + queryResult.contextSummary;
 
@@ -156,7 +162,6 @@ public class AiChatRepository {
 
                 @Override
                 public void onError(String errorMessage) {
-                    // Fallback sang LocalKnowledgeEngine / Offline Knowledge khi API lỗi hoặc mất mạng
                     AppDatabase.databaseWriteExecutor.execute(() -> {
                         LocalKnowledgeEngine.LocalAnswer fallback = LocalKnowledgeEngine.queryOfflineKnowledge(safeText);
                         String fallbackText = fallback.text;

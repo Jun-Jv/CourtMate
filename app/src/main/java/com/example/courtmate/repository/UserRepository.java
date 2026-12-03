@@ -64,7 +64,7 @@ public class UserRepository {
                     } catch (Exception e) {
                         user = db.userDao().getByFirebaseUid(uid);
                         if (user == null) {
-                            // có thể trùng phone (unique) -> thử lại không kèm phone
+                            
                             try {
                                 newUser.phone = null;
                                 long id = db.userDao().insert(newUser);

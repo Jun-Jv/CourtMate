@@ -6,7 +6,6 @@
     android:layout_height="match_parent"
     android:background="#F7F8FA">
 
-    <!-- Header -->
     <LinearLayout
         android:id="@+id/headerBookingDetail"
         android:layout_width="0dp"
@@ -65,7 +64,6 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
-            <!-- Trạng thái + mã booking + thời gian -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -118,7 +116,6 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- Thông tin sân + Get directions + Rate -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -195,7 +192,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Thông tin người đặt & thanh toán -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -247,7 +243,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Lưu ý quầy tiếp tân -->
             <TextView
                 android:id="@+id/tvDetailNote"
                 android:layout_width="match_parent"
@@ -260,7 +255,6 @@
         </LinearLayout>
     </ScrollView>
 
-    <!-- Nút Reschedule, Cancel booking & Về trang chủ -->
     <LinearLayout
         android:id="@+id/footerBookingDetail"
         android:layout_width="0dp"
@@ -309,7 +303,6 @@
             app:strokeColor="#FECACA"
             app:strokeWidth="1dp" />
 
-        <!-- NÚT VỀ TRANG CHỦ -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBackToHome"
             style="@style/Widget.MaterialComponents.Button"

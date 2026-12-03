@@ -15,7 +15,7 @@ public class BookingRecord implements Serializable {
     private final int totalAmountVnd;
     private final String contactName;
     private final String contactPhone;
-    private String status; // CONFIRMED, PENDING, CANCELLED
+    private String status;
     private final double latitude;
     private final double longitude;
 

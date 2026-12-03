@@ -70,7 +70,6 @@ public class RatingStore {
         }
         editor.apply();
 
-        // Đồng bộ lên Firestore (nếu có mạng)
         try {
             FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
             Map<String, Object> data = new HashMap<>();
@@ -85,7 +84,6 @@ public class RatingStore {
         } catch (Exception ignored) {
         }
 
-        // Bắn thông báo vào mục Notifications
         String starLabel = String.format(Locale.US, "%.1f★", stars);
         NotificationStore.addAndNotify(
                 appCtx,

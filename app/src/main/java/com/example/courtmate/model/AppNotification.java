@@ -11,7 +11,7 @@ public class AppNotification {
 
     private String id;
     private String message;
-    private String category; // "MATCHES" hoặc "CLUBS"
+    private String category; 
     private int iconType;
     private long timestamp;
     private boolean isRead;

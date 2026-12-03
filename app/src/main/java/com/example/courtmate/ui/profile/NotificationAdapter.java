@@ -63,7 +63,6 @@ public class NotificationAdapter extends RecyclerView.Adapter<NotificationAdapte
             holder.ivIcon.setImageResource(R.drawable.ic_profile_notifications);
         }
 
-        // Lấy nội dung theo ngôn ngữ hiện tại, kể cả thông báo cũ đã lưu.
         String message = NotificationStore.getLocalizedMessage(
                 holder.itemView.getContext(),
                 item

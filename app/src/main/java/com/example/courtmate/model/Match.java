@@ -176,7 +176,6 @@ public class Match {
 
             globalMatchesCache = new ArrayList<>();
 
-            // BADMINTON
             globalMatchesCache.add(new Match(
                     "g1", "Badminton",
                     "Today - 19:00",
@@ -210,7 +209,6 @@ public class Match {
                     "Beginner"
             ));
 
-            // PICKLEBALL
             globalMatchesCache.add(new Match(
                     "g2", "Pickleball",
                     "Tomorrow - 06:30",
@@ -233,7 +231,6 @@ public class Match {
                     "Intermediate"
             ));
 
-            // FOOTBALL
             globalMatchesCache.add(new Match(
                     "g3", "Football",
                     "Sat - 17:00",
@@ -256,7 +253,6 @@ public class Match {
                     "All Levels"
             ));
 
-            // VOLLEYBALL
             globalMatchesCache.add(new Match(
                     "g8", "Volleyball",
                     "Today - 17:30",
@@ -313,7 +309,6 @@ public class Match {
             }
         }
 
-        // Cache club có thể chưa được nạp (vd: vừa mở lại app) -> nạp rồi tìm lại
         for (Club club : Club.sampleClubs()) {
             for (Match match : getMatchesForClub(club)) {
                 if (match.getId().equals(id)) {
@@ -325,5 +320,3 @@ public class Match {
         return null;
     }
 }
-
-

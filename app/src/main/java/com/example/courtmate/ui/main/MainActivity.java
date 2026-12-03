@@ -22,7 +22,6 @@ import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-
 public class MainActivity extends BaseActivity {
 
     private static final int REQ_POST_NOTIFICATIONS = 1001;
@@ -123,4 +122,3 @@ public class MainActivity extends BaseActivity {
         );
     }
 }
-

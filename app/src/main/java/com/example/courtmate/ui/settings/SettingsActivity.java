@@ -65,7 +65,6 @@ public class SettingsActivity extends BaseActivity {
         });
     }
 
-
     private void bindAppearanceChips() {
         ChipGroup group = findViewById(R.id.chipGroupAppearance);
         String mode = ThemeHelper.getMode(this);

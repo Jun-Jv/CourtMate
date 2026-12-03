@@ -11,7 +11,6 @@
     android:paddingTop="32dp"
     android:paddingBottom="28dp">
 
-    <!-- Vòng tròn nền xanh nhạt -->
     <FrameLayout
         android:id="@+id/badgeRing"
         android:layout_width="112dp"
@@ -22,7 +21,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent">
 
-        <!-- Vòng tròn xanh đậm chứa dấu tick -->
         <FrameLayout
             android:layout_width="76dp"
             android:layout_height="76dp"
@@ -40,7 +38,6 @@
         </FrameLayout>
     </FrameLayout>
 
-    <!-- Tiêu đề You're in! -->
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="0dp"
@@ -55,7 +52,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Mô tả phụ -->
     <TextView
         android:id="@+id/tvSubtitle"
         android:layout_width="0dp"
@@ -70,7 +66,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Card thông tin trận đấu -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardMatchSummary"
         android:layout_width="0dp"
@@ -99,7 +94,6 @@
                 android:textStyle="bold"
                 tools:text="Friendly doubles - all levels" />
 
-            <!-- Thời gian -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -125,7 +119,6 @@
                     tools:text="Today, 19 Nov · 19:00" />
             </LinearLayout>
 
-            <!-- Địa điểm sân -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -153,7 +146,6 @@
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <!-- Nút View my bookings -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnViewBookings"
         android:layout_width="0dp"
@@ -172,7 +164,6 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Nút Back to home -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnBackHome"
         style="@style/Widget.MaterialComponents.Button.OutlinedButton"

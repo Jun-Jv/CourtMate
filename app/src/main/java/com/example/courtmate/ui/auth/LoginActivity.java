@@ -159,11 +159,9 @@ public class LoginActivity extends BaseActivity {
     private void updateUI(FirebaseUser user) {
         if (user != null) {
 
-            // Lấy thông tin từ tài khoản Firebase
             String name = user.getDisplayName();
             String phone = user.getPhoneNumber();
 
-            // Nếu không có tên thì lấy phần trước @ của email
             if (name == null || name.trim().isEmpty()) {
                 String email = user.getEmail();
 
@@ -174,17 +172,14 @@ public class LoginActivity extends BaseActivity {
                 }
             }
 
-            // Nếu không có số điện thoại
             if (phone == null) {
                 phone = "";
             }
 
-            // Lưu thông tin người dùng phục vụ chức năng đặt sân
             SessionContactHelper.saveCurrentUserContact(
                     this, name, phone
             );
 
-            // Chuyển sang màn hình chính
             startActivity(new Intent(LoginActivity.this, MainActivity.class));
             finish();
         }

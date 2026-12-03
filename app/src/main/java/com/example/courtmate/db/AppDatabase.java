@@ -355,7 +355,7 @@ public abstract class AppDatabase extends RoomDatabase {
         @PrimaryKey(autoGenerate = true)
         public int messageId;
         public int conversationId;
-        public String senderType; // "USER" or "BOT"
+        public String senderType; 
         public String text;
         public long timestamp = System.currentTimeMillis();
         public String quickPromptsJson;

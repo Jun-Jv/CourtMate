@@ -37,7 +37,6 @@ public class CourtDataQueryHelper {
         AppDatabase db = AppDatabase.getInstance(context);
         String lower = prompt.toLowerCase(Locale.ROOT).trim();
 
-        // 1. Phân loại môn thể thao (Sport Type Standardization)
         String sportType = null;
         if (lower.contains("pickleball")) {
             sportType = "Pickleball";
@@ -51,7 +50,6 @@ public class CourtDataQueryHelper {
             sportType = "Volleyball";
         }
 
-        // 2. Lọc mức giá tối đa (Max Price Filtering)
         double maxPrice = Double.MAX_VALUE;
         if (lower.contains("dưới 200k") || lower.contains("dưới 200.000") || lower.contains("dưới 200000")) {
             maxPrice = 200000;
@@ -65,7 +63,6 @@ public class CourtDataQueryHelper {
 
         String userLocation = ProfileStore.getLocation(context);
 
-        // 3. Truy vấn bảng fields từ Room DB
         List<AppDatabase.SanField> allFields = db.fieldDao().getAll();
         List<AppDatabase.SanField> matchedFields = new ArrayList<>();
 
@@ -80,10 +77,8 @@ public class CourtDataQueryHelper {
             }
         }
 
-        // Sắp xếp giá tăng dần (Ascending Price Sorting - Phục vụ yêu cầu tìm sân giá rẻ nhất)
         matchedFields.sort((f1, f2) -> Double.compare(f1.price, f2.price));
 
-        // 4. Lọc CLB & Trận đấu cộng đồng tương ứng
         List<Club> matchedClubs = new ArrayList<>();
         for (Club club : Club.sampleClubs()) {
             if (sportType == null || club.getSport().equalsIgnoreCase(sportType) || 
@@ -100,7 +95,6 @@ public class CourtDataQueryHelper {
             }
         }
 
-        // 5. Xây dựng Context Summary cho Gemini System Instruction
         String todayDate = new SimpleDateFormat("yyyy-MM-dd", Locale.getDefault()).format(new Date());
         StringBuilder summary = new StringBuilder();
         summary.append("[DỮ LIỆU THỰC TỪ ROOM DATABASE COURTMATE - NGÀY: ").append(todayDate).append("]\n");
@@ -122,7 +116,6 @@ public class CourtDataQueryHelper {
                         .append(" | Địa chỉ: ").append(f.address)
                         .append(" | Giờ mở cửa: ").append(f.openTime).append("-").append(f.closeTime);
 
-                // Kiểm tra lịch trống qua getSlotUsage nếu người dùng hỏi lịch/trống/giờ
                 if (lower.contains("lịch") || lower.contains("trống") || lower.contains("giờ") || lower.contains("đặt") || lower.contains("còn")) {
                     List<AppDatabase.SlotUsage> usage = db.bookingDao().getSlotUsage(f.sanId, todayDate);
                     if (!usage.isEmpty()) {

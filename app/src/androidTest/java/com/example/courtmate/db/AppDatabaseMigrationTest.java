@@ -258,7 +258,6 @@ public class AppDatabaseMigrationTest {
         SharedPreferences storagePrefs = context.getSharedPreferences("courtmate_bookings_storage", Context.MODE_PRIVATE);
         List<BookingRecord> legacyList = new ArrayList<>();
         
-        // 1. Prepare initial dataset with 1 valid record and 1 invalid record (null ID)
         legacyList.add(new BookingRecord(null, "Invalid Court", "Address", "090000", "Date", "18:00 - 19:00", "C1", 1, 100000, 100000, "User", "090", "CONFIRMED", 0, 0));
         legacyList.add(new BookingRecord("#BK112233", "Valid Court", "Address", "090000", "Date", "18:00 - 19:00", "C1", 1, 100000, 100000, "User", "090", "CONFIRMED", 10.8, 106.6));
 
@@ -266,13 +265,11 @@ public class AppDatabaseMigrationTest {
 
         BookingRepository bookingRepository = new BookingRepository(context);
         
-        // 2. First import pass
         bookingRepository.ensureLegacyBookingsMigratedSync(context);
 
         UserRepository userRepository = new UserRepository(context);
         int legacyGuestUserId = userRepository.getOrCreateLegacyGuestUserSync();
 
-        // 3. Assert valid record exists in Room
         CountDownLatch latch1 = new CountDownLatch(1);
         final AppDatabase.Booking[] resultHolder1 = new AppDatabase.Booking[1];
         bookingRepository.getBookingByLegacyId("#BK112233", legacyGuestUserId, booking -> {
@@ -282,25 +279,20 @@ public class AppDatabaseMigrationTest {
         latch1.await(3, TimeUnit.SECONDS);
         Assert.assertNotNull("Valid booking imported into Room", resultHolder1[0]);
 
-        // 4. Assert original SharedPreferences source is untouched
         String jsonSource1 = storagePrefs.getString("bookings_guest_user", null);
         Assert.assertNotNull(jsonSource1);
 
-        // 5. Assert completion marker does NOT exist in Room
         AppDatabase dbInstance = AppDatabase.getInstance(context);
         AppDatabase.MigrationMarker marker1 = dbInstance.migrationMarkerDao().getByKey("legacy_guest_bk_migrated_v1");
         Assert.assertNull("Completion marker must NOT be written when invalid record existed", marker1);
 
-        // 6. Correct the invalid record in SharedPreferences source data
         legacyList.clear();
         legacyList.add(new BookingRecord("#BK445566", "Corrected Court", "Address", "090000", "Date", "18:00 - 19:00", "C1", 1, 100000, 100000, "User", "090", "CONFIRMED", 10.8, 106.6));
         legacyList.add(new BookingRecord("#BK112233", "Valid Court", "Address", "090000", "Date", "18:00 - 19:00", "C1", 1, 100000, 100000, "User", "090", "CONFIRMED", 10.8, 106.6));
         storagePrefs.edit().putString("bookings_guest_user", new Gson().toJson(legacyList)).commit();
 
-        // 7. Retry import pass
         bookingRepository.ensureLegacyBookingsMigratedSync(context);
 
-        // 8. Assert both records now exist in Room
         CountDownLatch latch2 = new CountDownLatch(1);
         final AppDatabase.Booking[] resultHolder2 = new AppDatabase.Booking[1];
         bookingRepository.getBookingByLegacyId("#BK445566", legacyGuestUserId, booking -> {
@@ -310,11 +302,9 @@ public class AppDatabaseMigrationTest {
         latch2.await(3, TimeUnit.SECONDS);
         Assert.assertNotNull("Corrected record imported into Room on retry pass", resultHolder2[0]);
 
-        // 9. Assert completion marker now DOES exist in Room
         AppDatabase.MigrationMarker marker2 = dbInstance.migrationMarkerDao().getByKey("legacy_guest_bk_migrated_v1");
         Assert.assertNotNull("Completion marker written on clean retry pass", marker2);
 
-        // 10. Assert valid record was NOT duplicated
         CountDownLatch latch3 = new CountDownLatch(1);
         final AppDatabase.Booking[] resultHolder3 = new AppDatabase.Booking[1];
         bookingRepository.getBookingByLegacyId("#BK112233", legacyGuestUserId, booking -> {

@@ -100,7 +100,7 @@ public class MyBookingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         setupDataObservation();
-        filterAndSetItems(); // club lưu ở SharedPreferences, cần làm mới khi quay lại màn hình
+        filterAndSetItems(); 
     }
 
     private void setupDataObservation() {
@@ -231,5 +231,3 @@ public class MyBookingsActivity extends BaseActivity {
         tvEmptyBookings.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }
-
-

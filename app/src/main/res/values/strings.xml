@@ -3,13 +3,11 @@
 
     <string name="app_name" translatable="false">CourtMate</string>
 
-    <!-- Google & Facebook Config -->
     <string name="default_web_client_id" translatable="false">460672310357-o0dcpovjpb86npsq4au6dl8afi8qn49l.apps.googleusercontent.com</string>
     <string name="facebook_app_id" translatable="false">4468997356692310</string>
     <string name="fb_login_protocol_scheme" translatable="false">fb4468997356692310</string>
     <string name="facebook_client_token" translatable="false">4b21bf0f03d54789057ccdf2def4503c</string>
 
-    <!-- Auth & Home UI Texts -->
     <string name="login_subtitle">Find courts &amp; play together</string>
     <string name="btn_login_gg">Continue with Google</string>
     <string name="btn_login_fb">Continue with Facebook</string>
@@ -17,12 +15,10 @@
     <string name="error_auth_failed">Authentication failed. Please try again.</string>
     <string name="msg_login_cancelled">Login cancelled.</string>
 
-    <!-- Play Fragment & Tabs -->
     <string name="tab_find_matches">Matches</string>
     <string name="tab_clubs_courts">Clubs</string>
     <string name="search_hint">Search matches, clubs,...</string>
 
-    <!-- Filters & Sorting -->
     <string name="filter_title">Filter &amp; Sort</string>
     <string name="filter_sport">Sport Type</string>
     <string name="filter_all">All</string>
@@ -33,14 +29,11 @@
     <string name="sort_price_high">Price: High to Low</string>
     <string name="btn_apply">Apply</string>
 
-    <!-- Dates (For Grouping) -->
     <string name="date_today">Today</string>
     <string name="date_tomorrow">Tomorrow</string>
 
-    <!-- Empty State -->
     <string name="empty_no_results">No results found matching your criteria.</string>
 
-    <!-- Filter: Skill Level & Date -->
     <string name="filter_skill_level">Skill Level</string>
     <string name="filter_level_any">Any Level</string>
     <string name="filter_level_beginner">Beginner</string>
@@ -73,7 +66,6 @@
     <string name="my_bookings_directions">Directions</string>
     <string name="my_bookings_empty">No bookings in this tab yet.</string>
 
-    <!-- Club Detail -->
     <string name="club_title">Club</string>
     <string name="club_members">Members</string>
     <string name="club_matches">Matches</string>
@@ -395,7 +387,6 @@
     <string name="club_matches_per_week">%1$d matches/week</string>
     <string name="action_share">Share</string>
 
-    <!-- AI Assistant Strings -->
     <string name="ai_assistant_title">CourtMate AI Assistant</string>
     <string name="ai_assistant_subtitle">Ask sports rules, find courts &amp; book slots</string>
     <string name="ai_typing">AI Assistant is thinking...</string>

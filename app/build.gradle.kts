@@ -61,29 +61,23 @@ dependencies {
     androidTestImplementation(libs.espresso.core)
     androidTestImplementation(libs.ext.junit)
 
-    // Room Database
     val roomVersion = "2.6.1"
     implementation("androidx.room:room-runtime:$roomVersion")
     annotationProcessor("androidx.room:room-compiler:$roomVersion")
 
-    // WorkManager
     implementation("androidx.work:work-runtime:2.9.1")
 
-    // Firebase
     implementation(platform("com.google.firebase:firebase-bom:35.1.0"))
     implementation("com.google.firebase:firebase-analytics")
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
 
-    // Google Sign-In (Credential Manager)
     implementation("androidx.credentials:credentials:1.3.0")
     implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
     implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
-    // Facebook SDK
     implementation("com.facebook.android:facebook-android-sdk:17.0.0")
     implementation("com.google.code.gson:gson:2.11.0")
 
-    // OkHttp for REST API
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

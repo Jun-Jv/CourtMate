@@ -71,7 +71,6 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             holder.tvBookingStatus.setTextColor(Color.parseColor("#1E9E4A"));
         }
 
-        // Bấm vào nút Directions -> Mở bản đồ chỉ đường
         holder.tvDirections.setOnClickListener(v -> {
             Intent intent = new Intent(context, PathfindingActivity.class);
             intent.putExtra(PathfindingActivity.EXTRA_DEST_LAT, item.getLatitude());
@@ -80,7 +79,6 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             context.startActivity(intent);
         });
 
-        // Bấm vào thẻ lịch đặt -> Mở màn hình Chi tiết đặt sân
         holder.itemView.setOnClickListener(v -> {
             String id = item.getId();
             Intent intent;
@@ -117,4 +115,3 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         }
     }
 }
-

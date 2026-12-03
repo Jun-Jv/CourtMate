@@ -6,7 +6,6 @@
     android:background="@color/cm_bg"
     android:orientation="vertical">
 
-    <!-- Header: Search & Filter -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -15,7 +14,6 @@
         android:orientation="horizontal"
         android:padding="16dp">
 
-        <!-- Thanh tìm kiếm -->
         <EditText
             android:id="@+id/edtSearch"
             android:layout_width="0dp"
@@ -32,7 +30,6 @@
             android:textColorHint="@color/cm_text_sub"
             android:textSize="14sp" />
 
-        <!-- Nút Lọc (Filter) -->
         <ImageButton
             android:id="@+id/btnFilter"
             android:layout_width="48dp"
@@ -43,7 +40,6 @@
             app:tint="#087F5B" />
     </LinearLayout>
 
-    <!-- TabLayout (Chuyển đổi 2 Tab) -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/tabLayout"
         android:layout_width="match_parent"
@@ -54,7 +50,6 @@
         app:tabTextColor="@color/cm_text_sub"
         app:tabTextAppearance="@style/TextAppearance.AppCompat.Medium" />
 
-    <!-- ViewPager2 (Chứa 2 màn hình danh sách) -->
     <androidx.viewpager2.widget.ViewPager2
         android:id="@+id/viewPager"
         android:layout_width="match_parent"

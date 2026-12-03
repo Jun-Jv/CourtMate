@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Auth & Home UI Texts -->
+    
     <string name="login_subtitle">Tìm sân thể thao &amp; kết nối đồng đội</string>
     <string name="btn_login_gg">Tiếp tục với Google</string>
     <string name="btn_login_fb">Tiếp tục với Facebook</string>
@@ -8,12 +8,10 @@
     <string name="error_auth_failed">Xác thực thất bại. Vui lòng thử lại.</string>
     <string name="msg_login_cancelled">Đã hủy đăng nhập.</string>
 
-    <!-- Play Fragment & Tabs -->
     <string name="tab_find_matches">Kèo</string>
     <string name="tab_clubs_courts">Câu lạc bộ</string>
     <string name="search_hint">Tìm kèo, câu lạc bộ,...</string>
 
-    <!-- Filters & Sorting -->
     <string name="filter_title">Lọc &amp; Sắp xếp</string>
     <string name="filter_sport">Môn thể thao</string>
     <string name="filter_all">Tất cả</string>
@@ -24,14 +22,11 @@
     <string name="sort_price_high">Giá: Cao xuống Thấp</string>
     <string name="btn_apply">Áp dụng</string>
 
-    <!-- Dates -->
     <string name="date_today">Hôm nay</string>
     <string name="date_tomorrow">Ngày mai</string>
 
-    <!-- Empty State -->
     <string name="empty_no_results">Không tìm thấy kết quả nào phù hợp.</string>
 
-    <!-- Filter: Skill Level & Date -->
     <string name="filter_skill_level">Trình độ</string>
     <string name="filter_level_any">Mọi trình độ</string>
     <string name="filter_level_beginner">Người mới</string>
@@ -64,7 +59,6 @@
     <string name="my_bookings_directions">Chỉ đường</string>
     <string name="my_bookings_empty">Chưa có lịch đặt nào trong mục này.</string>
 
-    <!-- Club Detail -->
     <string name="club_title">Câu lạc bộ</string>
     <string name="club_members">Thành viên</string>
     <string name="club_matches">Trận đấu</string>
@@ -76,7 +70,6 @@
     <string name="club_join">Tham gia câu lạc bộ</string>
     <string name="club_leave">Rời câu lạc bộ</string>
 
-    <!-- Book Court -->
     <string name="booking_step_1">Bước 1/3 · Chọn buổi chơi</string>
     <string name="change_month">Đổi tháng</string>
     <string name="choose_court">Chọn sân</string>
@@ -90,7 +83,6 @@
     <string name="hour">giờ</string>
     <string name="select_at_least_one_slot">Vui lòng chọn ít nhất 1 khung giờ</string>
 
-    <!-- Review Booking -->
     <string name="review_booking_title">Xem lại đặt sân</string>
     <string name="check_your_booking">Kiểm tra thông tin đặt sân</string>
     <string name="booking_step_2">Bước 2/3 · Kiểm tra thông tin</string>
@@ -102,7 +94,6 @@
     <string name="pay_venue_note">Thanh toán trực tiếp cho sân khi bạn đến. Ứng dụng không thu tiền.</string>
     <string name="continue_confirmation">Tiếp tục xác nhận đặt sân</string>
 
-    <!-- Pay at Court -->
     <string name="pay_at_court_title">Thanh toán tại sân</string>
     <string name="book_pay_at_court">Đặt sân ngay, thanh toán tại sân</string>
     <string name="booking_step_3">Bước 3/3 · Không thanh toán trong ứng dụng</string>
@@ -112,7 +103,6 @@
     <string name="show_booking_id">Xuất trình mã đặt sân tại quầy lễ tân và thanh toán trực tiếp cho sân.</string>
     <string name="confirm_pay_at_court">Xác nhận đặt sân · Thanh toán tại sân</string>
 
-    <!-- Booking Confirmed -->
     <string name="booking_confirmed">Đặt sân thành công</string>
     <string name="your_court_booked">Bạn đã đặt sân thành công!</string>
     <string name="reservation_confirmed_note">Lịch đặt sân của bạn đã được xác nhận. Vui lòng thanh toán trực tiếp khi đến sân.</string>
@@ -122,7 +112,6 @@
     <string name="confirmed_view_details">Xem chi tiết đặt sân</string>
     <string name="back_to_home">Về trang chủ</string>
 
-    <!-- Booking Details -->
     <string name="booking_details">Chi tiết đặt sân</string>
     <string name="confirmed">Đã xác nhận</string>
     <string name="cancelled">Đã hủy</string>
@@ -135,7 +124,6 @@
     <string name="due_at_court">Thanh toán tại sân: %1$s</string>
     <string name="booked_by">Người đặt: %1$s</string>
 
-    <!-- Cancel Booking -->
     <string name="cancel_this_booking">Bạn có chắc muốn hủy lịch đặt này?</string>
     <string name="paid_in_app">Đã thanh toán trong ứng dụng: 0đ</string>
     <string name="no_payment_collected">Ứng dụng chưa thu bất kỳ khoản thanh toán nào.</string>
@@ -146,7 +134,6 @@
     <string name="cancel_success_message">Lịch đặt sân của bạn đã được hủy.</string>
     <string name="cancel_reason_selected">Đã chọn</string>
 
-    <!-- Book Court -->
     <string name="booking_title">Đặt sân</string>
     <string name="booking_change_month">Đổi tháng</string>
     <string name="booking_choose_court">Chọn sân</string>
@@ -159,7 +146,6 @@
     <string name="booking_hour">giờ</string>
     <string name="booking_select_slot_error">Vui lòng chọn ít nhất 1 khung giờ</string>
 
-    <!-- Review Booking -->
     <string name="review_title">Xem lại đặt sân</string>
     <string name="review_check">Kiểm tra thông tin đặt sân</string>
     <string name="review_step">Bước 2/3 · Kiểm tra thông tin</string>
@@ -180,7 +166,6 @@
     <string name="review_save">Lưu</string>
     <string name="review_cancel">Hủy</string>
 
-    <!-- Pay At Court -->
     <string name="pay_title">Thanh toán tại sân</string>
     <string name="pay_heading">Đặt sân ngay, thanh toán tại sân</string>
     <string name="pay_step">Bước 3/3 · Không thanh toán trong ứng dụng</string>
@@ -193,7 +178,6 @@
     <string name="pay_venue">Địa điểm: %1$s</string>
     <string name="pay_rental">Tiền thuê sân (%1$d giờ): %2$s</string>
 
-    <!-- Booking Confirmed -->
     <string name="confirmed_title">Đặt sân thành công</string>
     <string name="confirmed_heading">Bạn đã đặt sân thành công!</string>
     <string name="confirmed_description">Lịch đặt sân của bạn đã được xác nhận. Vui lòng thanh toán trực tiếp khi đến sân.</string>
@@ -206,7 +190,6 @@
     <string name="confirmed_instructions">1. Đến trước giờ chơi 10 phút.\n2. Xuất trình mã đặt sân tại quầy lễ tân.\n3. Thanh toán trực tiếp tại sân.</string>
     <string name="confirmed_home">Về trang chủ</string>
 
-    <!-- Booking Details -->
     <string name="details_title">Chi tiết đặt sân</string>
     <string name="details_confirmed">Đã xác nhận</string>
     <string name="details_cancelled">Đã hủy</string>
@@ -221,7 +204,6 @@
     <string name="details_reschedule">Đổi lịch đặt sân</string>
     <string name="details_cancel">Hủy đặt sân</string>
 
-    <!-- Cancel Booking -->
     <string name="cancel_title">Hủy đặt sân</string>
     <string name="cancel_question">Bạn có chắc muốn hủy lịch đặt này?</string>
     <string name="cancel_total">Tổng tiền đặt sân: %1$s</string>
@@ -239,7 +221,6 @@
     <string name="cancel_reason_4">Lý do khác</string>
     <string name="cancel_booking">Hủy đặt sân</string>
 
-    <!-- Rating -->
     <string name="rating_already">Bạn đã đánh giá buổi chơi này.</string>
     <string name="rating_hint">Viết nhận xét ngắn về sân hoặc trận đấu...</string>
     <string name="rating_submit">Gửi đánh giá</string>
@@ -249,7 +230,6 @@
     <string name="rating_done">Đã đánh giá ✓</string>
     <string name="rating_experience">Đánh giá trải nghiệm</string>
 
-    <!-- Common errors -->
     <string name="error_occurred">Đã xảy ra lỗi: %1$s</string>
     <string name="error_generic">Đã xảy ra lỗi. Vui lòng thử lại.</string>
 
@@ -278,7 +258,6 @@
     <string name="pathfinding_error_toast">Đã xảy ra lỗi khi tìm đường.</string>
     <string name="pathfinding_map_error">Không mở được bản đồ.</string>
 
-    <!-- Help & Feedback -->
     <string name="feedback_select_star">Vui lòng chọn số sao đánh giá.</string>
     <string name="feedback_submitted">Cảm ơn bạn đã gửi đánh giá!</string>
     <string name="email_send_chooser">Gửi email</string>
@@ -400,7 +379,6 @@
     <string name="club_matches_per_week">%1$d trận/tuần</string>
     <string name="action_share">Chia sẻ</string>
 
-    <!-- AI Assistant Strings -->
     <string name="ai_assistant_title">Trợ lý AI CourtMate</string>
     <string name="ai_assistant_subtitle">Hỏi đáp luật chơi, tìm sân &amp; đặt lịch</string>
     <string name="ai_typing">Trợ lý AI đang suy nghĩ...</string>

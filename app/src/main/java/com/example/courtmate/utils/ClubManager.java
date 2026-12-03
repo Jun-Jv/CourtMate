@@ -47,7 +47,6 @@ public class ClubManager {
         prefs.edit().putStringSet(getLeftKey(), set).apply();
     }
 
-    /** Các club đã từng tham gia nhưng đã rời (dùng cho lịch sử trong My Bookings). */
     public static Set<String> getLeftClubIds(Context context) {
         if (context == null) return new HashSet<>();
         return getLeftSet(context);
@@ -106,4 +105,3 @@ public class ClubManager {
         return getJoinedSet(context).size();
     }
 }
-
