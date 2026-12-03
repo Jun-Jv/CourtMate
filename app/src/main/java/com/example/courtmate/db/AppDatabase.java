@@ -35,9 +35,11 @@ import java.util.concurrent.Executors;
                 AppDatabase.BookingParticipant.class,
                 AppDatabase.JoinedMatch.class,
                 AppDatabase.BookingSlot.class,
-                AppDatabase.MigrationMarker.class
+                AppDatabase.MigrationMarker.class,
+                AppDatabase.AiConversation.class,
+                AppDatabase.AiChatMessage.class
         },
-        version = 7,
+        version = 8,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -315,6 +317,61 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     }
 
+    @Entity(tableName = "ai_conversations")
+    public static class AiConversation {
+        @PrimaryKey(autoGenerate = true)
+        public int conversationId;
+        public String title;
+        public long createdAt = System.currentTimeMillis();
+        public long updatedAt = System.currentTimeMillis();
+        public String lastMessage;
+
+        public AiConversation() {}
+
+        @Ignore
+        public AiConversation(String title, String lastMessage) {
+            this.title = title;
+            this.lastMessage = lastMessage;
+            this.createdAt = System.currentTimeMillis();
+            this.updatedAt = System.currentTimeMillis();
+        }
+    }
+
+    @Entity(
+            tableName = "ai_chat_messages",
+            foreignKeys = {
+                    @ForeignKey(
+                            entity = AiConversation.class,
+                            parentColumns = "conversationId",
+                            childColumns = "conversationId",
+                            onDelete = ForeignKey.CASCADE
+                    )
+            },
+            indices = {
+                    @Index("conversationId")
+            }
+    )
+    public static class AiChatMessage {
+        @PrimaryKey(autoGenerate = true)
+        public int messageId;
+        public int conversationId;
+        public String senderType; // "USER" or "BOT"
+        public String text;
+        public long timestamp = System.currentTimeMillis();
+        public String quickPromptsJson;
+
+        public AiChatMessage() {}
+
+        @Ignore
+        public AiChatMessage(int conversationId, String senderType, String text, String quickPromptsJson) {
+            this.conversationId = conversationId;
+            this.senderType = senderType;
+            this.text = text;
+            this.quickPromptsJson = quickPromptsJson;
+            this.timestamp = System.currentTimeMillis();
+        }
+    }
+
     public static class SlotUsage {
         public int slotId;
         public int joined;
@@ -492,6 +549,52 @@ public abstract class AppDatabase extends RoomDatabase {
         @Query("SELECT * FROM migration_markers WHERE markerKey = :key LIMIT 1")
         MigrationMarker getByKey(String key);
     }
+
+    @Dao
+    public interface AiConversationDao {
+        @Insert
+        long insert(AiConversation conversation);
+
+        @Query("SELECT * FROM ai_conversations ORDER BY updatedAt DESC")
+        LiveData<List<AiConversation>> observeAll();
+
+        @Query("SELECT * FROM ai_conversations ORDER BY updatedAt DESC LIMIT 1")
+        AiConversation getLatestConversationSync();
+
+        @Query("SELECT * FROM ai_conversations WHERE conversationId = :id LIMIT 1")
+        AiConversation getById(int id);
+
+        @Query("UPDATE ai_conversations SET lastMessage = :lastMessage, updatedAt = :updatedAt WHERE conversationId = :id")
+        void updateLastMessage(int id, String lastMessage, long updatedAt);
+
+        @Query("DELETE FROM ai_conversations WHERE conversationId = :id")
+        void deleteById(int id);
+
+        @Query("DELETE FROM ai_conversations")
+        void deleteAll();
+    }
+
+    @Dao
+    public interface AiChatMessageDao {
+        @Insert
+        long insert(AiChatMessage message);
+
+        @Query("SELECT * FROM ai_chat_messages WHERE conversationId = :conversationId ORDER BY timestamp ASC")
+        LiveData<List<AiChatMessage>> observeMessages(int conversationId);
+
+        @Query("SELECT * FROM ai_chat_messages WHERE conversationId = :conversationId ORDER BY timestamp ASC")
+        List<AiChatMessage> getMessagesSync(int conversationId);
+
+        @Query("DELETE FROM ai_chat_messages WHERE conversationId = :conversationId")
+        void deleteByConversation(int conversationId);
+
+        @Query("DELETE FROM ai_chat_messages")
+        void deleteAll();
+    }
+
+    public abstract AiConversationDao aiConversationDao();
+
+    public abstract AiChatMessageDao aiChatMessageDao();
 
     public abstract UserDao userDao();
 
@@ -682,6 +785,29 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_7_8 = new Migration(7, 8) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TABLE IF NOT EXISTS `ai_conversations` (" +
+                    "`conversationId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`title` TEXT, " +
+                    "`createdAt` INTEGER NOT NULL, " +
+                    "`updatedAt` INTEGER NOT NULL, " +
+                    "`lastMessage` TEXT)");
+
+            db.execSQL("CREATE TABLE IF NOT EXISTS `ai_chat_messages` (" +
+                    "`messageId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`conversationId` INTEGER NOT NULL, " +
+                    "`senderType` TEXT, " +
+                    "`text` TEXT, " +
+                    "`timestamp` INTEGER NOT NULL, " +
+                    "`quickPromptsJson` TEXT, " +
+                    "FOREIGN KEY(`conversationId`) REFERENCES `ai_conversations`(`conversationId`) ON UPDATE NO ACTION ON DELETE CASCADE)");
+
+            db.execSQL("CREATE INDEX IF NOT EXISTS `index_ai_chat_messages_conversationId` ON `ai_chat_messages` (`conversationId`)");
+        }
+    };
+
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
@@ -690,7 +816,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     AppDatabase.class,
                                     "san_booking.db")
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
                             .addCallback(seedCallback)
                             .build();
                 }

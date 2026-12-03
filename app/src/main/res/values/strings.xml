@@ -395,6 +395,12 @@
     <string name="club_matches_per_week">%1$d matches/week</string>
     <string name="action_share">Share</string>
 
+    <!-- AI Assistant Strings -->
+    <string name="ai_assistant_title">CourtMate AI Assistant</string>
+    <string name="ai_assistant_subtitle">Ask sports rules, find courts &amp; book slots</string>
+    <string name="ai_typing">AI Assistant is thinking...</string>
+    <string name="ai_send">Send</string>
+    <string name="ai_hint">Ask AI assistant anything...</string>
+    <string name="ai_clear_history">Clear History</string>
+
 </resources>
-
-

@@ -5,6 +5,7 @@
 
     <color name="cm_green_dark">#0B6B4B</color>
     <color name="cm_green">#087F5B</color>
+    <color name="cm_green_light">#EAF4EF</color>
     <color name="cm_blob">#2E9E6F</color>
     <color name="cm_pill_bg">#DDF2E6</color>
     <color name="cm_bg">#F3F7F5</color>

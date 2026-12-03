@@ -129,6 +129,14 @@ public class HomeFragment extends Fragment {
             cardExplore.setOnClickListener(v -> openPlay(v, "sport_all"));
         }
 
+        View cardAiHome = view.findViewById(R.id.cardHomeAiAssistant);
+        if (cardAiHome != null) {
+            cardAiHome.setOnClickListener(v -> {
+                Intent intent = new Intent(requireContext(), com.example.courtmate.ui.chat.ai.AiChatActivity.class);
+                startActivity(intent);
+            });
+        }
+
         View cardFootball = view.findViewById(R.id.cardFootball);
         if (cardFootball != null) {
             cardFootball.setOnClickListener(v -> openPlay(v, "sport_football"));

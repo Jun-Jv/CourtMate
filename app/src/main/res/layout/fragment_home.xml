@@ -111,6 +111,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
+            android:layout_marginBottom="16dp"
             android:gravity="center"
             android:orientation="horizontal">
 
@@ -132,6 +133,13 @@
                 android:layout_margin="4dp"
                 android:background="@drawable/bg_banner_dot" />
         </LinearLayout>
+
+        <include
+            android:id="@+id/cardHomeAiAssistant"
+            layout="@layout/item_ai_chat_header_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" />
 
         <LinearLayout
             android:layout_width="match_parent"
