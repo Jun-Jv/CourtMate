@@ -26,6 +26,14 @@ android {
             "String", "GEMINI_API_KEY",
             "\"${localProps.getProperty("GEMINI_API_KEY", "")}\""
         )
+        buildConfigField(
+            "String", "GROQ_API_KEY",
+            "\"${localProps.getProperty("GROQ_API_KEY", "")}\""
+        )
+        buildConfigField(
+            "String", "FREEMODEL_API_KEY",
+            "\"${localProps.getProperty("FREEMODEL_API_KEY", "")}\""
+        )
     }
 
     buildFeatures {
