@@ -42,7 +42,7 @@ public class BookCourtActivity extends BaseActivity {
             "21:00 - 22:00"
     };
 
-    private static final int SLOT_PRICE = 120000;
+    private static final long SLOT_PRICE = 120_000L;
 
     private String venueName;
     private String venueAddress = "123 Hoàng Hoa Thám, Tân Bình, TP.HCM";
@@ -479,7 +479,7 @@ public class BookCourtActivity extends BaseActivity {
                 tvRight.setText(R.string.booking_selected);
                 tvRight.setTextColor(Color.parseColor("#1E9E4A"));
             } else {
-                tvRight.setText("120k");
+                tvRight.setText(CourtBookingStore.formatVnd(SLOT_PRICE));
                 tvRight.setTextColor(Color.parseColor("#111827"));
             }
 
@@ -541,7 +541,7 @@ public class BookCourtActivity extends BaseActivity {
 
         int hours = Math.max(1, selectedSlotIndices.size());
 
-        int total = hours * SLOT_PRICE;
+        long total = hours * SLOT_PRICE;
 
         String courtShort = getCourtNames()[selectedCourtIndex].split(" · ")[0];
         String hourLabel = getString(hours > 1
@@ -561,7 +561,7 @@ public class BookCourtActivity extends BaseActivity {
 
         int hours = Math.max(1, selectedSlotIndices.size());
 
-        int total = hours * SLOT_PRICE;
+        long total = hours * SLOT_PRICE;
 
         String courtFull =
                 getCourtNames()[selectedCourtIndex].replace(" · ", " - ");

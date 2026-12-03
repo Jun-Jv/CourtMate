@@ -73,8 +73,8 @@ public class CourtBookingStore {
                                               String timeSlot,
                                               String courtName,
                                               int hours,
-                                              int unitPriceVnd,
-                                              int totalAmountVnd,
+                                              long unitPriceVnd,
+                                              long totalAmountVnd,
                                               String contactName,
                                               String contactPhone,
                                               double latitude,
@@ -181,7 +181,7 @@ public class CourtBookingStore {
         return new ArrayList<>(RECORDS);
     }
 
-    public static String formatVnd(int amount) {
+    public static String formatVnd(long amount) {
         NumberFormat formatter = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
         formatter.setGroupingUsed(true);
         formatter.setMaximumFractionDigits(0);

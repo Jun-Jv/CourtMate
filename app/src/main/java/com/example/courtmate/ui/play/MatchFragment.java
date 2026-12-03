@@ -273,18 +273,12 @@ public class MatchFragment extends Fragment {
         } else if (currentSort == R.id.radioPriceLow) {
 
             filteredList.sort((m1, m2) ->
-                    Double.compare(
-                            m1.getPrice(),
-                            m2.getPrice()
-                    )
+                    Long.compare(m1.getTotalCourtPrice(), m2.getTotalCourtPrice())
             );
         } else if (currentSort == R.id.radioPriceHigh) {
 
             filteredList.sort((m1, m2) ->
-                    Double.compare(
-                            m2.getPrice(),
-                            m1.getPrice()
-                    )
+                    Long.compare(m2.getTotalCourtPrice(), m1.getTotalCourtPrice())
             );
         }
 
@@ -346,7 +340,7 @@ public class MatchFragment extends Fragment {
             joinedMatchRepository.getActiveJoinedMatchIdsForUser(requireContext(), activeIds -> {
                 if (allMatches != null) {
                     for (Match match : allMatches) {
-                        match.setJoined(activeIds.contains(match.getId()));
+                        match.syncJoinedState(activeIds.contains(match.getId()));
                     }
                 }
                 applyFilterAndSearch();

@@ -6,6 +6,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.app.ActivityCompat;
@@ -20,7 +21,6 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 
 public class MainActivity extends BaseActivity {
@@ -75,23 +75,34 @@ public class MainActivity extends BaseActivity {
 
         NavController navController = navHost.getNavController();
 
-        BottomNavigationView bottomNav =
-                findViewById(R.id.bottom_nav);
+        setupNavigationItem(R.id.nav_home_item, R.id.homeFragment, navController);
+        setupNavigationItem(R.id.nav_play_item, R.id.playFragment, navController);
+        setupNavigationItem(R.id.nav_chat_item, R.id.chatFragment, navController);
+        setupNavigationItem(R.id.nav_profile_item, R.id.profileFragment, navController);
 
-        bottomNav.setOnItemSelectedListener(item -> {
+        navController.addOnDestinationChangedListener(
+                (controller, destination, arguments) -> {
 
-            int destinationId = item.getItemId();
+                    int destinationId = destination.getId();
 
-            NavDestination current =
-                    navController.getCurrentDestination();
+                    updateNavigationSelection(destinationId);
+                }
+        );
+    }
+
+    private void setupNavigationItem(
+            int itemViewId,
+            int destinationId,
+            NavController navController
+    ) {
+        findViewById(itemViewId).setOnClickListener(view -> {
+            NavDestination current = navController.getCurrentDestination();
 
             if (current != null && current.getId() == destinationId) {
-                return true;
+                return;
             }
 
-            boolean popped = navController.popBackStack(
-                    destinationId, false
-            );
+            boolean popped = navController.popBackStack(destinationId, false);
 
             if (!popped) {
                 try {
@@ -100,27 +111,34 @@ public class MainActivity extends BaseActivity {
                             .build();
 
                     navController.navigate(destinationId, null, options);
-
                 } catch (IllegalArgumentException e) {
-                    return false;
+                    return;
                 }
             }
-
-            return true;
         });
+    }
 
-        navController.addOnDestinationChangedListener(
-                (controller, destination, arguments) -> {
+    private void updateNavigationSelection(int destinationId) {
+        if (destinationId != R.id.homeFragment
+                && destinationId != R.id.playFragment
+                && destinationId != R.id.chatFragment
+                && destinationId != R.id.profileFragment) {
+            return;
+        }
 
-                    int destinationId = destination.getId();
+        setNavigationIconSelected(R.id.nav_home_icon, destinationId == R.id.homeFragment);
+        setNavigationIconSelected(R.id.nav_play_icon, destinationId == R.id.playFragment);
+        setNavigationIconSelected(R.id.nav_chat_icon, destinationId == R.id.chatFragment);
+        setNavigationIconSelected(R.id.nav_profile_icon, destinationId == R.id.profileFragment);
+    }
 
-                    if (bottomNav.getMenu().findItem(destinationId) != null
-                            && bottomNav.getSelectedItemId() != destinationId) {
-
-                        bottomNav.setSelectedItemId(destinationId);
-                    }
-                }
-        );
+    private void setNavigationIconSelected(int iconViewId, boolean selected) {
+        ImageView icon = findViewById(iconViewId);
+        icon.setSelected(selected);
+        icon.setColorFilter(ContextCompat.getColor(
+                this,
+                selected ? R.color.nav_active_icon : R.color.nav_icon_inactive
+        ));
     }
 }
 

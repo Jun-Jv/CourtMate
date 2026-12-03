@@ -37,7 +37,7 @@ import java.util.concurrent.Executors;
                 AppDatabase.BookingSlot.class,
                 AppDatabase.MigrationMarker.class
         },
-        version = 7,
+        version = 9,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -83,7 +83,7 @@ public abstract class AppDatabase extends RoomDatabase {
         public String closeTime;
         public String ownerName;
         public String contact;
-        public double price;
+        public long price;
         public int maxPlayers;
         public String imageUrl;
 
@@ -93,7 +93,7 @@ public abstract class AppDatabase extends RoomDatabase {
         @Ignore
         public SanField(String name, String type, String address, double latitude, double longitude,
                         String openTime, String closeTime, String ownerName, String contact,
-                        double price, int maxPlayers, String imageUrl) {
+                        long price, int maxPlayers, String imageUrl) {
             this.name = name;
             this.type = type;
             this.address = address;
@@ -123,7 +123,7 @@ public abstract class AppDatabase extends RoomDatabase {
         public int sanId;
         public String startTime;
         public String endTime;
-        public Double price;
+        public Long price;
 
         public TimeSlot() {
         }
@@ -176,9 +176,9 @@ public abstract class AppDatabase extends RoomDatabase {
         public String receptionPhone;
         @ColumnInfo(defaultValue = "1")
         public int hours = 1;
-        public double totalPrice;
-        public double pricePerPerson;
-        public Double unitPriceVnd;
+        public long totalPrice;
+        public long pricePerPerson;
+        public Long unitPriceVnd;
         public String status = "CONFIRMED";
         @NonNull
         @ColumnInfo(defaultValue = "PENDING_SYNC")
@@ -682,6 +682,111 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_7_8 = new Migration(7, 8) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("CREATE TEMP TABLE `v8_booking_slots` AS " +
+                    "SELECT `bookingId`, `slotId`, `slotOrder` FROM `booking_slots`");
+            db.execSQL("CREATE TEMP TABLE `v8_booking_participants` AS " +
+                    "SELECT `id`, `bookingId`, `userId`, `status`, `joinedAt`, " +
+                    "`paymentStatus`, `paymentMethod`, `paidAt` FROM `booking_participants`");
+            db.execSQL("CREATE TEMP TABLE `v8_bookings` AS SELECT * FROM `bookings`");
+            db.execSQL("CREATE TEMP TABLE `v8_time_slots` AS SELECT * FROM `time_slots`");
+            db.execSQL("CREATE TEMP TABLE `v8_fields` AS SELECT * FROM `fields`");
+
+            db.execSQL("DROP TABLE `booking_slots`");
+            db.execSQL("DROP TABLE `booking_participants`");
+            db.execSQL("DROP TABLE `bookings`");
+            db.execSQL("DROP TABLE `time_slots`");
+            db.execSQL("DROP TABLE `fields`");
+
+            db.execSQL("CREATE TABLE `fields` (" +
+                    "`sanId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`name` TEXT, `type` TEXT, `address` TEXT, " +
+                    "`latitude` REAL NOT NULL, `longitude` REAL NOT NULL, " +
+                    "`openTime` TEXT, `closeTime` TEXT, `ownerName` TEXT, `contact` TEXT, " +
+                    "`price` INTEGER NOT NULL, `maxPlayers` INTEGER NOT NULL, `imageUrl` TEXT)");
+            db.execSQL("INSERT INTO `fields` " +
+                    "SELECT `sanId`, `name`, `type`, `address`, `latitude`, `longitude`, " +
+                    "`openTime`, `closeTime`, `ownerName`, `contact`, CAST(ROUND(`price`) AS INTEGER), " +
+                    "`maxPlayers`, `imageUrl` FROM `v8_fields`");
+
+            db.execSQL("CREATE TABLE `time_slots` (" +
+                    "`slotId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`sanId` INTEGER NOT NULL, `startTime` TEXT, `endTime` TEXT, `price` INTEGER, " +
+                    "FOREIGN KEY(`sanId`) REFERENCES `fields`(`sanId`) ON UPDATE NO ACTION ON DELETE CASCADE)");
+            db.execSQL("INSERT INTO `time_slots` " +
+                    "SELECT `slotId`, `sanId`, `startTime`, `endTime`, " +
+                    "CASE WHEN `price` IS NULL THEN NULL ELSE CAST(ROUND(`price`) AS INTEGER) END " +
+                    "FROM `v8_time_slots`");
+            db.execSQL("CREATE INDEX `index_time_slots_sanId` ON `time_slots` (`sanId`)");
+
+            db.execSQL("CREATE TABLE `bookings` (" +
+                    "`bookingId` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                    "`legacyBookingId` TEXT, `userId` INTEGER NOT NULL, `sanId` INTEGER, " +
+                    "`bookingDate` TEXT, `startTime` TEXT, `endTime` TEXT, " +
+                    "`venueName` TEXT, `venueAddress` TEXT, `courtName` TEXT, " +
+                    "`contactName` TEXT, `contactPhone` TEXT, `receptionPhone` TEXT, " +
+                    "`hours` INTEGER NOT NULL DEFAULT 1, `totalPrice` INTEGER NOT NULL, " +
+                    "`pricePerPerson` INTEGER NOT NULL, `unitPriceVnd` INTEGER, `status` TEXT, " +
+                    "`syncStatus` TEXT NOT NULL DEFAULT 'PENDING_SYNC', " +
+                    "`chatRoomSyncStatus` TEXT NOT NULL DEFAULT 'PENDING_SYNC', " +
+                    "`inviteCode` TEXT, `createdAt` INTEGER NOT NULL, `cancelledAt` INTEGER, " +
+                    "`latitude` REAL, `longitude` REAL, " +
+                    "FOREIGN KEY(`userId`) REFERENCES `users`(`userId`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                    "FOREIGN KEY(`sanId`) REFERENCES `fields`(`sanId`) ON UPDATE NO ACTION ON DELETE SET NULL)");
+            db.execSQL("INSERT INTO `bookings` (" +
+                    "`bookingId`, `legacyBookingId`, `userId`, `sanId`, `bookingDate`, `startTime`, `endTime`, " +
+                    "`venueName`, `venueAddress`, `courtName`, `contactName`, `contactPhone`, `receptionPhone`, " +
+                    "`hours`, `totalPrice`, `pricePerPerson`, `unitPriceVnd`, `status`, `syncStatus`, " +
+                    "`chatRoomSyncStatus`, `inviteCode`, `createdAt`, `cancelledAt`, `latitude`, `longitude`) " +
+                    "SELECT `bookingId`, `legacyBookingId`, `userId`, `sanId`, `bookingDate`, `startTime`, `endTime`, " +
+                    "`venueName`, `venueAddress`, `courtName`, `contactName`, `contactPhone`, `receptionPhone`, " +
+                    "`hours`, CAST(ROUND(`totalPrice`) AS INTEGER), CAST(ROUND(`pricePerPerson`) AS INTEGER), " +
+                    "CASE WHEN `unitPriceVnd` IS NULL THEN NULL ELSE CAST(ROUND(`unitPriceVnd`) AS INTEGER) END, " +
+                    "`status`, `syncStatus`, `chatRoomSyncStatus`, `inviteCode`, `createdAt`, `cancelledAt`, " +
+                    "`latitude`, `longitude` FROM `v8_bookings`");
+            db.execSQL("CREATE INDEX `index_bookings_userId` ON `bookings` (`userId`)");
+            db.execSQL("CREATE INDEX `index_bookings_sanId` ON `bookings` (`sanId`)");
+            db.execSQL("CREATE UNIQUE INDEX `index_bookings_inviteCode` ON `bookings` (`inviteCode`)");
+            db.execSQL("CREATE UNIQUE INDEX `index_bookings_legacyBookingId_userId` ON `bookings` (`legacyBookingId`, `userId`)");
+
+            db.execSQL("CREATE TABLE `booking_slots` (" +
+                    "`bookingId` INTEGER NOT NULL, `slotId` INTEGER NOT NULL, `slotOrder` INTEGER NOT NULL DEFAULT 0, " +
+                    "PRIMARY KEY(`bookingId`, `slotId`), " +
+                    "FOREIGN KEY(`bookingId`) REFERENCES `bookings`(`bookingId`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                    "FOREIGN KEY(`slotId`) REFERENCES `time_slots`(`slotId`) ON UPDATE NO ACTION ON DELETE CASCADE)");
+            db.execSQL("INSERT INTO `booking_slots` SELECT `bookingId`, `slotId`, `slotOrder` FROM `v8_booking_slots`");
+            db.execSQL("CREATE INDEX `index_booking_slots_bookingId` ON `booking_slots` (`bookingId`)");
+            db.execSQL("CREATE INDEX `index_booking_slots_slotId` ON `booking_slots` (`slotId`)");
+
+            db.execSQL("CREATE TABLE `booking_participants` (" +
+                    "`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `bookingId` INTEGER NOT NULL, " +
+                    "`userId` INTEGER NOT NULL, `status` TEXT, `joinedAt` INTEGER NOT NULL, " +
+                    "`paymentStatus` TEXT, `paymentMethod` TEXT, `paidAt` INTEGER, " +
+                    "FOREIGN KEY(`bookingId`) REFERENCES `bookings`(`bookingId`) ON UPDATE NO ACTION ON DELETE CASCADE, " +
+                    "FOREIGN KEY(`userId`) REFERENCES `users`(`userId`) ON UPDATE NO ACTION ON DELETE CASCADE)");
+            db.execSQL("INSERT INTO `booking_participants` " +
+                    "SELECT `id`, `bookingId`, `userId`, `status`, `joinedAt`, `paymentStatus`, `paymentMethod`, `paidAt` " +
+                    "FROM `v8_booking_participants`");
+            db.execSQL("CREATE UNIQUE INDEX `index_booking_participants_bookingId_userId` ON `booking_participants` (`bookingId`, `userId`)");
+            db.execSQL("CREATE INDEX `index_booking_participants_userId` ON `booking_participants` (`userId`)");
+
+            db.execSQL("DROP TABLE `v8_booking_slots`");
+            db.execSQL("DROP TABLE `v8_booking_participants`");
+            db.execSQL("DROP TABLE `v8_bookings`");
+            db.execSQL("DROP TABLE `v8_time_slots`");
+            db.execSQL("DROP TABLE `v8_fields`");
+        }
+    };
+
+    public static final Migration MIGRATION_8_9 = new Migration(8, 9) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("DROP TABLE IF EXISTS `match_return_confirmations`");
+        }
+    };
+
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
@@ -690,7 +795,7 @@ public abstract class AppDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     AppDatabase.class,
                                     "san_booking.db")
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
+                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9)
                             .addCallback(seedCallback)
                             .build();
                 }
@@ -753,8 +858,16 @@ public abstract class AppDatabase extends RoomDatabase {
                 }
             }
 
-            double total = (slot.price != null) ? slot.price : field.price;
-            double perPerson = Math.ceil(total / field.maxPlayers / 1000.0) * 1000;
+            long total = (slot.price != null) ? slot.price : field.price;
+            long share = total / Math.max(1, field.maxPlayers);
+            if (total % Math.max(1, field.maxPlayers) != 0) {
+                share++;
+            }
+            long roundedThousands = share / 1_000L;
+            if (share % 1_000L != 0) {
+                roundedThousands++;
+            }
+            long perPerson = roundedThousands * 1_000L;
 
             Booking b = new Booking();
             b.userId = userId;

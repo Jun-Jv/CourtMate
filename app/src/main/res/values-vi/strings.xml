@@ -98,7 +98,6 @@
     <string name="name_label">Họ tên: %1$s</string>
     <string name="phone_label">Số điện thoại: %1$s</string>
     <string name="contact_update_note">Thông tin cập nhật sẽ được gửi đến số điện thoại này.</string>
-    <string name="due_in_app">Thanh toán trong ứng dụng: %1$s</string>
     <string name="pay_venue_note">Thanh toán trực tiếp cho sân khi bạn đến. Ứng dụng không thu tiền.</string>
     <string name="continue_confirmation">Tiếp tục xác nhận đặt sân</string>
 
@@ -172,8 +171,8 @@
     <string name="review_time">Thời gian: %1$s</string>
     <string name="review_court">Sân: %1$s</string>
     <string name="review_rental">Tiền thuê sân (%1$dh x %2$s): %3$s</string>
-    <string name="review_due">Thanh toán trong ứng dụng: %1$s</string>
     <string name="review_payment_note">Thanh toán trực tiếp cho sân khi bạn đến. Ứng dụng không thu tiền.</string>
+    <string name="booking_overdue_fee_note">Phí quá giờ: %1$s cho mỗi giờ bắt đầu. Phần lẻ được làm tròn lên và chia đều cho người tham gia.</string>
     <string name="review_continue">Tiếp tục xác nhận đặt sân</string>
     <string name="review_name_hint">Họ tên</string>
     <string name="review_phone_input_hint">Số điện thoại</string>
@@ -185,9 +184,7 @@
     <string name="pay_heading">Đặt sân ngay, thanh toán tại sân</string>
     <string name="pay_step">Bước 3/3 · Không thanh toán trong ứng dụng</string>
     <string name="pay_description">Thanh toán trực tiếp tại sân:\nKhông cần thẻ, ví điện tử hoặc thanh toán trực tuyến.</string>
-    <string name="pay_reception">Lễ tân: %1$s</string>
     <string name="pay_methods">Phương thức thanh toán: Tiền mặt / Chuyển khoản tại sân</string>
-    <string name="pay_due">Thanh toán trong ứng dụng: %1$s</string>
     <string name="pay_instruction">Xuất trình mã đặt sân tại quầy lễ tân và thanh toán trực tiếp cho sân.</string>
     <string name="pay_confirm">Xác nhận đặt sân · Thanh toán tại sân</string>
     <string name="pay_venue">Địa điểm: %1$s</string>
@@ -225,7 +222,7 @@
     <string name="cancel_title">Hủy đặt sân</string>
     <string name="cancel_question">Bạn có chắc muốn hủy lịch đặt này?</string>
     <string name="cancel_total">Tổng tiền đặt sân: %1$s</string>
-    <string name="cancel_paid">Đã thanh toán trong ứng dụng: 0 VND</string>
+    <string name="cancel_paid">Đã thanh toán trong ứng dụng: %1$s</string>
     <string name="cancel_payment">Thanh toán: Tại sân</string>
     <string name="cancel_no_payment">Ứng dụng chưa thu bất kỳ khoản thanh toán nào.</string>
     <string name="cancel_reason_title">Lý do bạn muốn hủy?</string>
@@ -325,6 +322,7 @@
 
     <string name="match_detail_title">Chi tiết kèo</string>
     <string name="match_duration_two_hours">2 giờ</string>
+    <string name="match_duration_hours">%1$d giờ</string>
     <string name="match_find_route">Tìm đường</string>
     <string name="match_full_toast">Kèo này đã đủ người.</string>
     <string name="match_host_meta">Người tổ chức</string>
@@ -337,7 +335,9 @@
     <string name="match_not_found">Không tìm thấy kèo.</string>
     <string name="match_players_count">%1$d/%2$d người chơi</string>
     <string name="match_players_title">Người tham gia (%1$d/%2$d)</string>
-    <string name="match_price_details">50k / người</string>
+    <string name="match_price_details">Ước tính mỗi người cần thanh toán: %1$s</string>
+    <string name="match_court_rental_total">Tiền thuê sân: %1$s cho %2$d người (bao gồm bạn)</string>
+    <string name="match_full_label">Đã đủ người</string>
     <string name="match_skill_details">Trình độ: %1$s</string>
     <string name="match_spots_left">Còn %1$d chỗ</string>
     <string name="match_time_duration">%1$s · %2$s</string>

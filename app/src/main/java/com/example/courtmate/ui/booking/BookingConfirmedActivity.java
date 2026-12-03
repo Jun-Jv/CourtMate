@@ -62,7 +62,7 @@ public class BookingConfirmedActivity extends BaseActivity {
                     String courtStr = booking.courtName != null ? booking.courtName : "Court 2";
                     tvSession.setText(getString(R.string.confirmed_session, timeStr, courtStr));
 
-                    tvDue.setText(getString(R.string.confirmed_due, CourtBookingStore.formatVnd((int) booking.totalPrice)));
+                    tvDue.setText(getString(R.string.confirmed_due, CourtBookingStore.formatVnd(booking.totalPrice)));
                 }
             });
         });
