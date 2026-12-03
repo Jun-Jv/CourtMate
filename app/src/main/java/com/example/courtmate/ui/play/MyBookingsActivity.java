@@ -15,14 +15,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.courtmate.R;
 import com.example.courtmate.db.AppDatabase;
 import com.example.courtmate.model.BookingItem;
+import com.example.courtmate.model.Club;
 import com.example.courtmate.repository.BookingRepository;
 import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
+import com.example.courtmate.utils.ClubManager;
 import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 
 public class MyBookingsActivity extends BaseActivity {
@@ -97,6 +100,7 @@ public class MyBookingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         setupDataObservation();
+        filterAndSetItems(); // club lưu ở SharedPreferences, cần làm mới khi quay lại màn hình
     }
 
     private void setupDataObservation() {
@@ -196,10 +200,30 @@ public class MyBookingsActivity extends BaseActivity {
                     dayLabel,
                     "MATCH",
                     timeAndPlace,
-                    isLeft ? "LEFT" : "CONFIRMED",
+                    isLeft ? "LEFT" : "JOINED",
                     isItemUpcoming,
                     jm.latitude,
                     jm.longitude
+            ));
+        }
+
+        Set<String> leftClubIds = ClubManager.getLeftClubIds(this);
+        for (Club club : Club.sampleClubs()) {
+            boolean joined = ClubManager.isJoined(this, club.getId());
+            boolean left = !joined && leftClubIds.contains(club.getId());
+            if (!joined && !left) continue;
+            if (joined != showingUpcoming) continue;
+
+            items.add(new BookingItem(
+                    "club:" + club.getId(),
+                    club.getName(),
+                    "--",
+                    "CLUB",
+                    club.getAddress() != null ? club.getAddress() : "",
+                    joined ? "JOINED" : "LEFT",
+                    joined,
+                    club.getLatitude(),
+                    club.getLongitude()
             ));
         }
 

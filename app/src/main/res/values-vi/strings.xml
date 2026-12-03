@@ -59,6 +59,7 @@
     <string name="my_bookings_status_confirmed">Đã xác nhận</string>
     <string name="my_bookings_status_pending">Chờ xác nhận</string>
     <string name="my_bookings_status_left">Đã rời</string>
+    <string name="my_bookings_status_joined">Đã tham gia</string>
     <string name="my_bookings_status_cancelled">Đã hủy</string>
     <string name="my_bookings_directions">Chỉ đường</string>
     <string name="my_bookings_empty">Chưa có lịch đặt nào trong mục này.</string>

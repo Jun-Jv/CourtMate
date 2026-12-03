@@ -19,6 +19,10 @@ public class ClubManager {
         return (user != null) ? "joined_clubs_" + user.getUid() : "joined_clubs_guest";
     }
 
+    private static String getLeftKey() {
+        return getUserKey() + "_left";
+    }
+
     private static String getDeltaKey(String clubId) {
         return getUserKey() + "_delta_" + clubId;
     }
@@ -31,6 +35,22 @@ public class ClubManager {
     private static void saveJoinedSet(Context context, Set<String> set) {
         SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         prefs.edit().putStringSet(getUserKey(), set).apply();
+    }
+
+    private static Set<String> getLeftSet(Context context) {
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return new HashSet<>(prefs.getStringSet(getLeftKey(), new HashSet<>()));
+    }
+
+    private static void saveLeftSet(Context context, Set<String> set) {
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putStringSet(getLeftKey(), set).apply();
+    }
+
+    /** Các club đã từng tham gia nhưng đã rời (dùng cho lịch sử trong My Bookings). */
+    public static Set<String> getLeftClubIds(Context context) {
+        if (context == null) return new HashSet<>();
+        return getLeftSet(context);
     }
 
     private static int getMemberDelta(Context context, String clubId) {
@@ -54,6 +74,10 @@ public class ClubManager {
         if (!set.contains(clubId)) {
             set.add(clubId);
             saveJoinedSet(context, set);
+            Set<String> left = getLeftSet(context);
+            if (left.remove(clubId)) {
+                saveLeftSet(context, left);
+            }
             setMemberDelta(context, clubId, getMemberDelta(context, clubId) + 1);
         }
     }
@@ -64,6 +88,9 @@ public class ClubManager {
         if (set.contains(clubId)) {
             set.remove(clubId);
             saveJoinedSet(context, set);
+            Set<String> left = getLeftSet(context);
+            left.add(clubId);
+            saveLeftSet(context, left);
             setMemberDelta(context, clubId, getMemberDelta(context, clubId) - 1);
         }
     }
@@ -79,3 +106,4 @@ public class ClubManager {
         return getJoinedSet(context).size();
     }
 }
+

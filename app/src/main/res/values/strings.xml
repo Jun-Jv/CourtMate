@@ -68,6 +68,7 @@
     <string name="my_bookings_status_confirmed">Confirmed</string>
     <string name="my_bookings_status_pending">Pending</string>
     <string name="my_bookings_status_left">Left</string>
+    <string name="my_bookings_status_joined">Joined</string>
     <string name="my_bookings_status_cancelled">Cancelled</string>
     <string name="my_bookings_directions">Directions</string>
     <string name="my_bookings_empty">No bookings in this tab yet.</string>

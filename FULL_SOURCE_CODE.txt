@@ -853,7 +853,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public String phone;
         public String password;
 
-        public User() {}
+        public User() {
+        }
 
         @Ignore
         public User(String name, String phone, String password) {
@@ -880,7 +881,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public int maxPlayers;
         public String imageUrl;
 
-        public SanField() {}
+        public SanField() {
+        }
 
         @Ignore
         public SanField(String name, String type, String address, double latitude, double longitude,
@@ -917,7 +919,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public String endTime;
         public Double price;
 
-        public TimeSlot() {}
+        public TimeSlot() {
+        }
 
         @Ignore
         public TimeSlot(int sanId, String startTime, String endTime) {
@@ -1012,7 +1015,8 @@ public abstract class AppDatabase extends RoomDatabase {
         @ColumnInfo(defaultValue = "0")
         public int slotOrder = 0;
 
-        public BookingSlot() {}
+        public BookingSlot() {
+        }
 
         @Ignore
         public BookingSlot(int bookingId, int slotId, int slotOrder) {
@@ -1046,7 +1050,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public String paymentMethod;
         public Long paidAt;
 
-        public BookingParticipant() {}
+        public BookingParticipant() {
+        }
 
         @Ignore
         public BookingParticipant(int bookingId, int userId) {
@@ -1251,6 +1256,9 @@ public abstract class AppDatabase extends RoomDatabase {
         @Query("SELECT * FROM joined_matches WHERE userId = :userId AND status = 'JOINED' ORDER BY joinedAt DESC")
         LiveData<List<JoinedMatch>> observeJoinedMatches(int userId);
 
+        @Query("SELECT * FROM joined_matches WHERE userId = :userId ORDER BY joinedAt DESC")
+        LiveData<List<JoinedMatch>> observeAllMatches(int userId);
+
         @Query("SELECT * FROM joined_matches WHERE userId = :userId AND status = 'JOINED' ORDER BY joinedAt DESC")
         List<JoinedMatch> getJoinedMatchesSync(int userId);
 
@@ -1280,12 +1288,19 @@ public abstract class AppDatabase extends RoomDatabase {
     }
 
     public abstract UserDao userDao();
+
     public abstract FieldDao fieldDao();
+
     public abstract TimeSlotDao timeSlotDao();
+
     public abstract BookingDao bookingDao();
+
     public abstract BookingSlotDao bookingSlotDao();
+
     public abstract ParticipantDao participantDao();
+
     public abstract JoinedMatchDao joinedMatchDao();
+
     public abstract MigrationMarkerDao migrationMarkerDao();
 
     private static volatile AppDatabase INSTANCE;
@@ -2386,9 +2401,20 @@ public class Match {
             }
         }
 
+        // Cache club cÃ³ thá»ƒ chÆ°a Ä‘Æ°á»£c náº¡p (vd: vá»«a má»Ÿ láº¡i app) -> náº¡p rá»“i tÃ¬m láº¡i
+        for (Club club : Club.sampleClubs()) {
+            for (Match match : getMatchesForClub(club)) {
+                if (match.getId().equals(id)) {
+                    return match;
+                }
+            }
+        }
+
         return null;
     }
 }
+
+
 
 
 ========================================
@@ -2865,6 +2891,8 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 
+import androidx.lifecycle.LiveData;
+
 import com.example.courtmate.db.AppDatabase;
 import com.example.courtmate.model.BookingRecord;
 import com.example.courtmate.model.Match;
@@ -2890,6 +2918,10 @@ public class JoinedMatchRepository {
         this.db = AppDatabase.getInstance(context);
         this.userRepository = new UserRepository(context);
         this.mainHandler = new Handler(Looper.getMainLooper());
+    }
+
+    public LiveData<List<AppDatabase.JoinedMatch>> observeAllMatches(int userId) {
+        return db.joinedMatchDao().observeAllMatches(userId);
     }
 
     public void joinMatch(Context context, Match match, String title, String time,
@@ -5038,6 +5070,10 @@ import com.example.courtmate.utils.CourtBookingStore;
 import com.example.courtmate.utils.MatchReminderScheduler;
 import com.google.android.material.button.MaterialButton;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 public class PayAtCourtActivity extends BaseActivity {
 
     public static final String EXTRA_VENUE_NAME = "extra_venue_name";
@@ -5121,7 +5157,8 @@ public class PayAtCourtActivity extends BaseActivity {
                     String safeVenue = (venueName != null && !venueName.trim().isEmpty())
                             ? venueName : "SÃ¢n cáº§u lÃ´ng TÃ¢n BÃ¬nh";
                     String safeAddress = (venueAddress != null) ? venueAddress : "";
-                    String safeDate = (dateLabel != null) ? dateLabel : "Tue, 19 Nov 2024";
+                    String safeDate = (dateLabel != null) ? dateLabel
+                            : new SimpleDateFormat("EEE, dd MMM yyyy", Locale.ENGLISH).format(new Date());
                     String safeTime = (timeSlot != null) ? timeSlot : "19:00 - 21:00";
                     String safeCourt = (courtName != null) ? courtName : "Court 2";
 
@@ -5183,6 +5220,8 @@ public class PayAtCourtActivity extends BaseActivity {
         }
     }
 }
+
+
 
 ========================================
 FILE: app\src\main\java\com\example\courtmate\ui\booking\ReviewBookingActivity.java
@@ -6296,10 +6335,8 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
-import com.example.courtmate.utils.MatchReminderScheduler;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends BaseActivity {
 
@@ -6399,19 +6436,10 @@ public class MainActivity extends BaseActivity {
                     }
                 }
         );
-
-        // Test thÃ´ng bÃ¡o ngay: má»‘c -2h sáº½ báº¯n sau ~1 phÃºt ká»ƒ tá»« lÃºc má»Ÿ app
-        long now = System.currentTimeMillis();
-        long testStartMillis = now + TimeUnit.HOURS.toMillis(2) + TimeUnit.MINUTES.toMillis(1);
-        MatchReminderScheduler.scheduleReminders(
-                this,
-                "test_booking_0503_" + now,
-                "Court 2 - Indoor (05:03 - 06:03)",
-                "SÃ¢n cáº§u lÃ´ng TÃ¢n BÃ¬nh",
-                testStartMillis
-        );
     }
 }
+
+
 
 ========================================
 FILE: app\src\main\java\com\example\courtmate\ui\pathfinding\PathfindingActivity.java
@@ -6529,10 +6557,23 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.tvBookingTitle.setText(item.getTitle());
         holder.tvBookingTime.setText(item.getTimeAndCourt());
 
-        if ("PENDING".equalsIgnoreCase(item.getStatus())) {
+        String status = item.getStatus();
+        if ("PENDING".equalsIgnoreCase(status)) {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_pending));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FEF3C7"));
             holder.tvBookingStatus.setTextColor(Color.parseColor("#B45309"));
+        } else if ("CANCELLED".equalsIgnoreCase(status)) {
+            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_cancelled));
+            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FDECEA"));
+            holder.tvBookingStatus.setTextColor(Color.parseColor("#D32F2F"));
+        } else if ("JOINED".equalsIgnoreCase(status)) {
+            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_joined));
+            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#E6F4EA"));
+            holder.tvBookingStatus.setTextColor(Color.parseColor("#1E9E4A"));
+        } else if ("LEFT".equalsIgnoreCase(status)) {
+            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_left));
+            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#F1F3F4"));
+            holder.tvBookingStatus.setTextColor(Color.parseColor("#5F6368"));
         } else {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_confirmed));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#E6F4EA"));
@@ -6550,8 +6591,18 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
 
         // Báº¥m vÃ o tháº» lá»‹ch Ä‘áº·t -> Má»Ÿ mÃ n hÃ¬nh Chi tiáº¿t Ä‘áº·t sÃ¢n
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, BookingDetailActivity.class);
-            intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, item.getId());
+            String id = item.getId();
+            Intent intent;
+            if (id != null && id.startsWith("match:")) {
+                intent = new Intent(context, MatchDetailActivity.class);
+                intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, id.substring("match:".length()));
+            } else if (id != null && id.startsWith("club:")) {
+                intent = new Intent(context, ClubDetailActivity.class);
+                intent.putExtra(ClubDetailActivity.EXTRA_CLUB_ID, id.substring("club:".length()));
+            } else {
+                intent = new Intent(context, BookingDetailActivity.class);
+                intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, id);
+            }
             context.startActivity(intent);
         });
     }
@@ -6575,6 +6626,8 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         }
     }
 }
+
+
 
 ========================================
 FILE: app\src\main\java\com\example\courtmate\ui\play\ClubAdapter.java
@@ -8421,13 +8474,17 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.courtmate.R;
 import com.example.courtmate.db.AppDatabase;
 import com.example.courtmate.model.BookingItem;
+import com.example.courtmate.model.Club;
 import com.example.courtmate.repository.BookingRepository;
+import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
+import com.example.courtmate.utils.ClubManager;
 import com.google.android.material.tabs.TabLayout;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.Locale;
 
 public class MyBookingsActivity extends BaseActivity {
@@ -8439,14 +8496,17 @@ public class MyBookingsActivity extends BaseActivity {
     private BookingRepository bookingRepository;
     private UserRepository userRepository;
     private List<AppDatabase.Booking> currentBookingEntities = new ArrayList<>();
+    private JoinedMatchRepository joinedMatchRepository;
+    private List<AppDatabase.JoinedMatch> currentMatchEntities = new ArrayList<>();
+    private boolean observing = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_bookings);
-
         bookingRepository = new BookingRepository(this);
         userRepository = new UserRepository(this);
+        joinedMatchRepository = new JoinedMatchRepository(this);
 
         View header = findViewById(R.id.headerBookings);
         if (header != null) {
@@ -8499,16 +8559,28 @@ public class MyBookingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         setupDataObservation();
+        filterAndSetItems(); // club lÆ°u á»Ÿ SharedPreferences, cáº§n lÃ m má»›i khi quay láº¡i mÃ n hÃ¬nh
     }
 
     private void setupDataObservation() {
+        if (observing) return;
+        observing = true;
         AppDatabase.databaseWriteExecutor.execute(() -> {
             bookingRepository.ensureLegacyBookingsMigratedSync(this);
             userRepository.getOrCreateUserForSession(this, userId -> {
-                if (userId == -1) return;
+                if (userId == -1) {
+                    observing = false;
+                    return;
+                }
                 bookingRepository.observeMyBookings(userId).observe(this, bookings -> {
                     if (bookings != null) {
                         currentBookingEntities = bookings;
+                        filterAndSetItems();
+                    }
+                });
+                joinedMatchRepository.observeAllMatches(userId).observe(this, matches -> {
+                    if (matches != null) {
+                        currentMatchEntities = matches;
                         filterAndSetItems();
                     }
                 });
@@ -8564,10 +8636,62 @@ public class MyBookingsActivity extends BaseActivity {
             }
         }
 
+        for (AppDatabase.JoinedMatch jm : currentMatchEntities) {
+            if (jm == null) continue;
+            boolean isLeft = "LEFT".equalsIgnoreCase(jm.status);
+            boolean isItemUpcoming = !isLeft;
+            if (isItemUpcoming != showingUpcoming) continue;
+
+            String dayLabel = "--";
+            String timePart = jm.time != null ? jm.time : "";
+            if (timePart.contains(" - ")) {
+                String[] parts = timePart.split(" - ", 2);
+                dayLabel = parts[0];
+                timePart = parts[1];
+            }
+            String where = jm.location != null ? jm.location : "";
+            String timeAndPlace = where.isEmpty() ? timePart : timePart + " Â· " + where;
+            String matchKey = jm.matchId != null ? jm.matchId : String.valueOf(jm.legacyId);
+
+            items.add(new BookingItem(
+                    "match:" + matchKey,
+                    jm.title != null ? jm.title : "Match",
+                    dayLabel,
+                    "MATCH",
+                    timeAndPlace,
+                    isLeft ? "LEFT" : "JOINED",
+                    isItemUpcoming,
+                    jm.latitude,
+                    jm.longitude
+            ));
+        }
+
+        Set<String> leftClubIds = ClubManager.getLeftClubIds(this);
+        for (Club club : Club.sampleClubs()) {
+            boolean joined = ClubManager.isJoined(this, club.getId());
+            boolean left = !joined && leftClubIds.contains(club.getId());
+            if (!joined && !left) continue;
+            if (joined != showingUpcoming) continue;
+
+            items.add(new BookingItem(
+                    "club:" + club.getId(),
+                    club.getName(),
+                    "--",
+                    "CLUB",
+                    club.getAddress() != null ? club.getAddress() : "",
+                    joined ? "JOINED" : "LEFT",
+                    joined,
+                    club.getLatitude(),
+                    club.getLongitude()
+            ));
+        }
+
         adapter.setItems(items);
         tvEmptyBookings.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }
+
+
 
 
 ========================================
@@ -10209,6 +10333,10 @@ public class ClubManager {
         return (user != null) ? "joined_clubs_" + user.getUid() : "joined_clubs_guest";
     }
 
+    private static String getLeftKey() {
+        return getUserKey() + "_left";
+    }
+
     private static String getDeltaKey(String clubId) {
         return getUserKey() + "_delta_" + clubId;
     }
@@ -10221,6 +10349,22 @@ public class ClubManager {
     private static void saveJoinedSet(Context context, Set<String> set) {
         SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
         prefs.edit().putStringSet(getUserKey(), set).apply();
+    }
+
+    private static Set<String> getLeftSet(Context context) {
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        return new HashSet<>(prefs.getStringSet(getLeftKey(), new HashSet<>()));
+    }
+
+    private static void saveLeftSet(Context context, Set<String> set) {
+        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
+        prefs.edit().putStringSet(getLeftKey(), set).apply();
+    }
+
+    /** CÃ¡c club Ä‘Ã£ tá»«ng tham gia nhÆ°ng Ä‘Ã£ rá»i (dÃ¹ng cho lá»‹ch sá»­ trong My Bookings). */
+    public static Set<String> getLeftClubIds(Context context) {
+        if (context == null) return new HashSet<>();
+        return getLeftSet(context);
     }
 
     private static int getMemberDelta(Context context, String clubId) {
@@ -10244,6 +10388,10 @@ public class ClubManager {
         if (!set.contains(clubId)) {
             set.add(clubId);
             saveJoinedSet(context, set);
+            Set<String> left = getLeftSet(context);
+            if (left.remove(clubId)) {
+                saveLeftSet(context, left);
+            }
             setMemberDelta(context, clubId, getMemberDelta(context, clubId) + 1);
         }
     }
@@ -10254,6 +10402,9 @@ public class ClubManager {
         if (set.contains(clubId)) {
             set.remove(clubId);
             saveJoinedSet(context, set);
+            Set<String> left = getLeftSet(context);
+            left.add(clubId);
+            saveLeftSet(context, left);
             setMemberDelta(context, clubId, getMemberDelta(context, clubId) - 1);
         }
     }
@@ -10269,6 +10420,8 @@ public class ClubManager {
         return getJoinedSet(context).size();
     }
 }
+
+
 
 ========================================
 FILE: app\src\main\java\com\example\courtmate\utils\CourtBookingStore.java
@@ -18199,6 +18352,8 @@ FILE: app\src\main\res\values\strings.xml
     <string name="my_bookings_tab_past">Past</string>
     <string name="my_bookings_status_confirmed">Confirmed</string>
     <string name="my_bookings_status_pending">Pending</string>
+    <string name="my_bookings_status_left">Left</string>
+    <string name="my_bookings_status_cancelled">Cancelled</string>
     <string name="my_bookings_directions">Directions</string>
     <string name="my_bookings_empty">No bookings in this tab yet.</string>
 
@@ -18375,6 +18530,7 @@ FILE: app\src\main\res\values\strings.xml
     <string name="rating_done">Rated âœ“</string>
     <string name="rating_experience">Rate Experience</string>
 
+    <string name="error_occurred">An error occurred: %1$s</string>
     <string name="error_generic">Something went wrong. Please try again.</string>
 
     <string name="cancel_default_subtitle">Tan Binh badminton court Â· 19:00</string>
@@ -18524,6 +18680,8 @@ FILE: app\src\main\res\values\strings.xml
     <string name="action_share">Share</string>
 
 </resources>
+
+
 
 
 ========================================
@@ -18751,6 +18909,8 @@ FILE: app\src\main\res\values-vi\strings.xml
     <string name="my_bookings_tab_past">ÄÃ£ qua</string>
     <string name="my_bookings_status_confirmed">ÄÃ£ xÃ¡c nháº­n</string>
     <string name="my_bookings_status_pending">Chá» xÃ¡c nháº­n</string>
+    <string name="my_bookings_status_left">ÄÃ£ rá»i</string>
+    <string name="my_bookings_status_cancelled">ÄÃ£ há»§y</string>
     <string name="my_bookings_directions">Chá»‰ Ä‘Æ°á»ng</string>
     <string name="my_bookings_empty">ChÆ°a cÃ³ lá»‹ch Ä‘áº·t nÃ o trong má»¥c nÃ y.</string>
 
@@ -18940,6 +19100,7 @@ FILE: app\src\main\res\values-vi\strings.xml
     <string name="rating_experience">ÄÃ¡nh giÃ¡ tráº£i nghiá»‡m</string>
 
     <!-- Common errors -->
+    <string name="error_occurred">ÄÃ£ xáº£y ra lá»—i: %1$s</string>
     <string name="error_generic">ÄÃ£ xáº£y ra lá»—i. Vui lÃ²ng thá»­ láº¡i.</string>
 
     <string name="cancel_default_subtitle">SÃ¢n cáº§u lÃ´ng TÃ¢n BÃ¬nh Â· 19:00</string>
@@ -19037,11 +19198,11 @@ FILE: app\src\main\res\values-vi\strings.xml
     <string name="notification_joined_club">Báº¡n Ä‘Ã£ tham gia %1$s</string>
     <string name="notification_just_now">Vá»«a xong</string>
     <string name="notification_left_club">Báº¡n Ä‘Ã£ rá»i %1$s</string>
-    <string name="notification_left_match">Báº¡n Ä‘Ã£ rá»i kÃ¨o "%1$s"</string>
+    <string name="notification_left_match">Báº¡n Ä‘Ã£ rá»i kÃ¨o \"%1$s\"</string>
     <string name="notification_minutes_ago">%1$d phÃºt trÆ°á»›c</string>
     <string name="notification_yesterday">HÃ´m qua</string>
     <string name="match_price_label">GiÃ¡</string>
-    <string name="notification_joined_match">Báº¡n Ä‘Ã£ tham gia kÃ¨o "%1$s" (%2$s)</string>
+    <string name="notification_joined_match">Báº¡n Ä‘Ã£ tham gia kÃ¨o \"%1$s\" (%2$s)</string>
     <string name="notification_booking_confirmed">Äáº·t sÃ¢n thÃ nh cÃ´ng táº¡i %1$s vÃ o ngÃ y %2$s, lÃºc %3$s</string>
     <string name="notification_booking_cancelled">Äáº·t sÃ¢n %1$s táº¡i %2$s Ä‘Ã£ bá»‹ há»§y.</string>
     <string name="notification_feedback_recorded">Cáº£m Æ¡n báº¡n! ÄÃ¡nh giÃ¡ %1$s sao (%2$s) cá»§a báº¡n Ä‘Ã£ Ä‘Æ°á»£c ghi nháº­n.</string>
@@ -19090,6 +19251,8 @@ FILE: app\src\main\res\values-vi\strings.xml
     <string name="action_share">Chia sáº»</string>
 
 </resources>
+
+
 
 
 ========================================

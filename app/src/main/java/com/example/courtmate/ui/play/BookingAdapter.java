@@ -57,6 +57,10 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_cancelled));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FDECEA"));
             holder.tvBookingStatus.setTextColor(Color.parseColor("#D32F2F"));
+        } else if ("JOINED".equalsIgnoreCase(status)) {
+            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_joined));
+            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#E6F4EA"));
+            holder.tvBookingStatus.setTextColor(Color.parseColor("#1E9E4A"));
         } else if ("LEFT".equalsIgnoreCase(status)) {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_left));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#F1F3F4"));
@@ -83,6 +87,9 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             if (id != null && id.startsWith("match:")) {
                 intent = new Intent(context, MatchDetailActivity.class);
                 intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, id.substring("match:".length()));
+            } else if (id != null && id.startsWith("club:")) {
+                intent = new Intent(context, ClubDetailActivity.class);
+                intent.putExtra(ClubDetailActivity.EXTRA_CLUB_ID, id.substring("club:".length()));
             } else {
                 intent = new Intent(context, BookingDetailActivity.class);
                 intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, id);
@@ -110,3 +117,4 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         }
     }
 }
+
