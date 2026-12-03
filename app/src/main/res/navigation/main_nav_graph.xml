@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_nav_graph"
+    app:startDestination="@id/homeFragment">
+
+    <fragment
+        android:id="@+id/homeFragment"
+        android:name="com.example.courtmate.ui.home.HomeFragment"
+        android:label="@string/tab_home"
+        tools:layout="@layout/fragment_home" />
+
+    <fragment
+        android:id="@+id/playFragment"
+        android:name="com.example.courtmate.ui.play.PlayFragment"
+        android:label="@string/tab_play"
+        tools:layout="@layout/fragment_placeholder" />
+
+    <fragment
+        android:id="@+id/chatFragment"
+        android:name="com.example.courtmate.ui.chat.ChatListFragment"
+        android:label="@string/tab_chat"
+        tools:layout="@layout/fragment_chat_list" />
+
+    <fragment
+        android:id="@+id/profileFragment"
+        android:name="com.example.courtmate.ui.profile.ProfileFragment"
+        android:label="@string/tab_profile"
+        tools:layout="@layout/fragment_profile" />
+</navigation>

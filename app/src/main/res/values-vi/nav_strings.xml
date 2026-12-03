@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="tab_home">Trang chủ</string>
+    <string name="tab_courts">Sân</string>
+    <string name="tab_play">Buổi chơi</string>
+    <string name="tab_chat">Tin nhắn</string>
+    <string name="tab_profile">Cá nhân</string>
+    <string name="nav_search">Tìm sân</string>
+</resources>

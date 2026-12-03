@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="group_type_club">Câu lạc bộ</string>
+    <string name="group_type_court">Sân</string>
+    <string name="chat_empty">Chưa có nhóm chat nào</string>
+    <string name="chat_hint">Nhập tin nhắn</string>
+    <string name="chat_send">Gửi</string>
+    <string name="chat_login_required">Vui lòng đăng nhập trước</string>
+    <string name="chat_send_failed">Gửi tin nhắn thất bại</string>
+</resources>
