@@ -21,13 +21,15 @@ public class Match {
     private final double latitude;
     private final double longitude;
     private final String skillLevel;
-    private final double price;
+    private long courtHourlyPriceVnd;
+    private int durationHours;
+    private long totalCourtPrice;
     private boolean isJoined = false;
 
     public Match(String id, String sport, String time, String title,
                  String location, int currentPlayers, int maxPlayers,
                  double latitude, double longitude,
-                 double price, String skillLevel) {
+                 long courtHourlyPriceVnd, int durationHours, String skillLevel) {
 
         this.id = id;
         this.sport = sport;
@@ -39,8 +41,17 @@ public class Match {
         this.maxPlayers = maxPlayers;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.price = price;
         this.skillLevel = skillLevel;
+        this.courtHourlyPriceVnd = courtHourlyPriceVnd > 0
+                ? courtHourlyPriceVnd
+                : MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND;
+        this.durationHours = durationHours > 0
+                ? durationHours
+                : MatchPricing.DEFAULT_MATCH_DURATION_HOURS;
+        this.totalCourtPrice = MatchPricing.calculateTotalCourtPrice(
+                this.courtHourlyPriceVnd,
+                this.durationHours
+        );
     }
 
     public Match(String id, String sport, String time, String title,
@@ -49,7 +60,23 @@ public class Match {
 
         this(id, sport, time, title, location,
                 currentPlayers, maxPlayers,
-                latitude, longitude, 0, skillLevel);
+                latitude, longitude,
+                MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                skillLevel);
+    }
+
+    @Deprecated
+    public Match(String id, String sport, String time, String title,
+                 String location, int currentPlayers, int maxPlayers,
+                 double latitude, double longitude,
+                 long legacyPricePerPersonVnd, String skillLevel) {
+        this(id, sport, time, title, location,
+                currentPlayers, maxPlayers,
+                latitude, longitude,
+                MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                skillLevel);
     }
 
     public String getId() {
@@ -100,8 +127,25 @@ public class Match {
         return skillLevel;
     }
 
-    public double getPrice() {
-        return price;
+    public long getCourtHourlyPriceVnd() {
+        return courtHourlyPriceVnd > 0
+                ? courtHourlyPriceVnd
+                : MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND;
+    }
+
+    public int getDurationHours() {
+        return durationHours > 0
+                ? durationHours
+                : MatchPricing.DEFAULT_MATCH_DURATION_HOURS;
+    }
+
+    public long getTotalCourtPrice() {
+        return totalCourtPrice > 0
+                ? totalCourtPrice
+                : MatchPricing.calculateTotalCourtPrice(
+                getCourtHourlyPriceVnd(),
+                getDurationHours()
+        );
     }
 
     public boolean isJoined() {
@@ -172,6 +216,13 @@ public class Match {
         return -1;
     }
 
+    public void syncJoinedState(boolean joined) {
+        if (isJoined != joined) {
+            currentPlayers = Math.max(0, currentPlayers + (joined ? 1 : -1));
+            isJoined = joined;
+        }
+    }
+
     private static final Map<String, List<Match>> clubMatchesCache =
             new HashMap<>();
 
@@ -215,7 +266,8 @@ public class Match {
                     6, 10,
                     club.getLatitude(),
                     club.getLongitude(),
-                    35000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "All Levels"
             ));
 
@@ -228,7 +280,8 @@ public class Match {
                     8, 12,
                     club.getLatitude(),
                     club.getLongitude(),
-                    40000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Intermediate"
             ));
 
@@ -253,7 +306,8 @@ public class Match {
                     "Sân cầu lông Tân Bình",
                     6, 10,
                     10.8012, 106.6523,
-                    35000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "All Levels"
             ));
 
@@ -264,7 +318,8 @@ public class Match {
                     "Nhà thi đấu Nông Lâm",
                     4, 8,
                     10.8704, 106.7892,
-                    30000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Intermediate"
             ));
 
@@ -275,7 +330,8 @@ public class Match {
                     "Sân cầu lông Thủ Đức",
                     3, 8,
                     10.8500, 106.7700,
-                    30000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Beginner"
             ));
 
@@ -286,7 +342,8 @@ public class Match {
                     "Sân Pickleball Thảo Điền",
                     3, 8,
                     10.8039, 106.7312,
-                    50000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Beginner"
             ));
 
@@ -297,7 +354,8 @@ public class Match {
                     "Sân Pickleball Bình Thạnh",
                     5, 8,
                     10.8100, 106.7100,
-                    45000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Intermediate"
             ));
 
@@ -308,7 +366,8 @@ public class Match {
                     "Sân mini Phú Nhuận",
                     9, 10,
                     10.7993, 106.6801,
-                    60000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Advanced"
             ));
 
@@ -319,7 +378,8 @@ public class Match {
                     "Sân bóng đá Thủ Đức",
                     7, 10,
                     10.8500, 106.7600,
-                    50000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "All Levels"
             ));
 
@@ -330,7 +390,8 @@ public class Match {
                     "Sân bóng chuyền Bình Thạnh",
                     8, 12,
                     10.8105, 106.7105,
-                    35000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "All Levels"
             ));
 
@@ -341,7 +402,8 @@ public class Match {
                     "Nhà thi đấu Thủ Đức",
                     6, 12,
                     10.8505, 106.7705,
-                    40000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Intermediate"
             ));
 
@@ -352,7 +414,8 @@ public class Match {
                     "Sân thể thao Gò Vấp",
                     5, 12,
                     10.8380, 106.6650,
-                    30000,
+                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
+                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
                     "Beginner"
             ));
         }

@@ -11,8 +11,8 @@ public class BookingRecord implements Serializable {
     private final String timeSlot;
     private final String courtName;
     private final int hours;
-    private final int unitPriceVnd;
-    private final int totalAmountVnd;
+    private final long unitPriceVnd;
+    private final long totalAmountVnd;
     private final String contactName;
     private final String contactPhone;
     private String status;
@@ -27,8 +27,8 @@ public class BookingRecord implements Serializable {
                          String timeSlot,
                          String courtName,
                          int hours,
-                         int unitPriceVnd,
-                         int totalAmountVnd,
+                         long unitPriceVnd,
+                         long totalAmountVnd,
                          String contactName,
                          String contactPhone,
                          String status,
@@ -83,11 +83,11 @@ public class BookingRecord implements Serializable {
         return hours;
     }
 
-    public int getUnitPriceVnd() {
+    public long getUnitPriceVnd() {
         return unitPriceVnd;
     }
 
-    public int getTotalAmountVnd() {
+    public long getTotalAmountVnd() {
         return totalAmountVnd;
     }
 

@@ -118,8 +118,8 @@ public class BookingRepository {
                         b.courtName = rec.getCourtName();
                         b.hours = rec.getHours() > 0 ? rec.getHours() : 1;
                         b.totalPrice = rec.getTotalAmountVnd();
-                        b.unitPriceVnd = (double) rec.getUnitPriceVnd();
-                        b.pricePerPerson = Math.ceil(b.totalPrice / 10.0 / 1000.0) * 1000;
+                        b.unitPriceVnd = rec.getUnitPriceVnd();
+                        b.pricePerPerson = roundUpPerPersonVnd(b.totalPrice, 10);
                         b.contactName = rec.getContactName();
                         b.contactPhone = rec.getContactPhone();
                         b.status = (rec.getStatus() != null && !rec.getStatus().isEmpty()) ? rec.getStatus() : "CONFIRMED";
@@ -148,7 +148,7 @@ public class BookingRepository {
 
     public void createDirectCourtBooking(Context context, int userId, String venueName, String venueAddress,
                                          String receptionPhone, String dateLabel, String timeSlot,
-                                         String courtName, int hours, int unitPrice, int totalAmount,
+                                         String courtName, int hours, long unitPrice, long totalAmount,
                                          String contactName, String contactPhone, double lat, double lon,
                                          BookingCallback callback) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
@@ -171,8 +171,8 @@ public class BookingRepository {
                     b.courtName = (courtName != null) ? courtName : "Court 2";
                     b.hours = hours > 0 ? hours : 1;
                     b.totalPrice = totalAmount;
-                    b.unitPriceVnd = (double) unitPrice;
-                    b.pricePerPerson = Math.ceil(b.totalPrice / 10.0 / 1000.0) * 1000;
+                    b.unitPriceVnd = unitPrice;
+                    b.pricePerPerson = roundUpPerPersonVnd(b.totalPrice, 10);
                     b.contactName = (contactName != null) ? contactName : "User";
                     b.contactPhone = (contactPhone != null) ? contactPhone : "";
                     b.status = "CONFIRMED";
@@ -234,12 +234,12 @@ public class BookingRepository {
                         }
                     }
 
-                    double total = 0;
+                    long total = 0;
                     for (AppDatabase.TimeSlot s : slots) {
                         total += (s.price != null) ? s.price : field.price;
                     }
 
-                    double perPerson = Math.ceil(total / field.maxPlayers / 1000.0) * 1000;
+                    long perPerson = roundUpPerPersonVnd(total, field.maxPlayers);
 
                     AppDatabase.Booking b = new AppDatabase.Booking();
                     b.userId = userId;
@@ -356,5 +356,21 @@ public class BookingRepository {
             });
             mainHandler.post(() -> callback.onResult(success));
         });
+    }
+
+    private static long roundUpPerPersonVnd(long totalAmountVnd, int participantCount) {
+        if (totalAmountVnd <= 0) {
+            return 0L;
+        }
+        long count = Math.max(1, participantCount);
+        long share = totalAmountVnd / count;
+        if (totalAmountVnd % count != 0) {
+            share++;
+        }
+        long roundedThousands = share / 1_000L;
+        if (share % 1_000L != 0) {
+            roundedThousands++;
+        }
+        return roundedThousands * 1_000L;
     }
 }

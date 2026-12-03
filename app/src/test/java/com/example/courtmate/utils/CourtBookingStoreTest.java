@@ -15,4 +15,9 @@ public class CourtBookingStoreTest {
     public void formatVndFormatsZeroWithoutFractionDigits() {
         assertEquals("0 VND", CourtBookingStore.formatVnd(0));
     }
+
+    @Test
+    public void formatVndSupportsLongAmounts() {
+        assertEquals("9.000.000.000 VND", CourtBookingStore.formatVnd(9000000000L));
+    }
 }

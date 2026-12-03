@@ -346,7 +346,7 @@ public class BookingDetailActivity extends BaseActivity {
                 R.string.details_booked_by,
                 bookingEntity.contactName != null ? bookingEntity.contactName : "User"
         ));
-        String dueFormatted = CourtBookingStore.formatVnd((int) bookingEntity.totalPrice);
+        String dueFormatted = CourtBookingStore.formatVnd(bookingEntity.totalPrice);
         tvDueAtCourt.setText(getString(
                 R.string.details_due,
                 dueFormatted

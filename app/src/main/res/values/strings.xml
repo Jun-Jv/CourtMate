@@ -95,7 +95,6 @@
     <string name="name_label">Name: %1$s</string>
     <string name="phone_label">Phone: %1$s</string>
     <string name="contact_update_note">Updates will be sent to this number.</string>
-    <string name="due_in_app">Due in app: %1$s</string>
     <string name="pay_venue_note">Pay the venue directly when you arrive. No payment is collected in this app.</string>
     <string name="continue_confirmation">Continue to booking confirmation</string>
     <!--  Pay at Court  -->
@@ -166,8 +165,8 @@
     <string name="review_time">Time: %1$s</string>
     <string name="review_court">Court: %1$s</string>
     <string name="review_rental">Court rental (%1$dh x %2$s): %3$s</string>
-    <string name="review_due">Due in app: %1$s</string>
     <string name="review_payment_note">Pay the venue directly when you arrive. No payment is collected in this app.</string>
+    <string name="booking_overdue_fee_note">Overtime fee: %1$s per started hour. Partial hours are rounded up and the fee is split among participants.</string>
     <string name="review_continue">Continue to booking confirmation</string>
     <string name="review_name_hint">Name</string>
     <string name="review_phone_input_hint">Phone</string>
@@ -178,9 +177,7 @@
     <string name="pay_heading">Book now, pay at the court</string>
     <string name="pay_step">Step 3 of 3 · No in-app payment</string>
     <string name="pay_description">Pay the venue directly: At the court\nNo card, wallet, or online checkout required.</string>
-    <string name="pay_reception">Reception: %1$s</string>
     <string name="pay_methods">Payment methods: Cash / Bank transfer at venue</string>
-    <string name="pay_due">Due in app: %1$s</string>
     <string name="pay_instruction">Show your booking ID at reception and settle payment directly with the venue.</string>
     <string name="pay_confirm">Confirm booking · Pay at court</string>
     <string name="pay_venue">Venue: %1$s</string>
@@ -216,7 +213,7 @@
     <string name="cancel_title">Cancel booking</string>
     <string name="cancel_question">Cancel this booking?</string>
     <string name="cancel_total">Booking total: %1$s</string>
-    <string name="cancel_paid">Paid in this app: 0 VND</string>
+    <string name="cancel_paid">Paid in this app: %1$s</string>
     <string name="cancel_payment">Payment: Pay at court</string>
     <string name="cancel_no_payment">No payment was collected by this app.</string>
     <string name="cancel_reason_title">Why are you cancelling?</string>
@@ -301,6 +298,7 @@
     <!--  Match Details  -->
     <string name="match_detail_title">Match details</string>
     <string name="match_duration_two_hours">2 hours</string>
+    <string name="match_duration_hours">%1$d hours</string>
     <string name="match_find_route">Find route</string>
     <string name="match_full_toast">This match is full.</string>
     <string name="match_host_meta">Host</string>
@@ -313,7 +311,9 @@
     <string name="match_not_found">Match not found.</string>
     <string name="match_players_count">%1$d/%2$d players</string>
     <string name="match_players_title">Players (%1$d/%2$d)</string>
-    <string name="match_price_details">50k / person</string>
+    <string name="match_price_details">Estimated amount per person: %1$s</string>
+    <string name="match_court_rental_total">Court rental: %1$s for %2$d players (including you)</string>
+    <string name="match_full_label">Match full</string>
     <string name="match_skill_details">Skill level: %1$s</string>
     <string name="match_spots_left">%1$d spots left</string>
     <string name="match_time_duration">%1$s · %2$s</string>

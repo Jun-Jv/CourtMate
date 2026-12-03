@@ -7,6 +7,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.core.app.ActivityCompat;
@@ -21,7 +22,6 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
-import com.google.android.material.bottomnavigation.BottomNavigationView;
 
 
 public class MainActivity extends BaseActivity {
@@ -79,51 +79,14 @@ public class MainActivity extends BaseActivity {
 
         NavController navController = navHost.getNavController();
 
-        BottomNavigationView bottomNav =
-                findViewById(R.id.bottom_nav);
-
-        bottomNav.setOnItemSelectedListener(item -> {
-
-            int destinationId = item.getItemId();
-
-            NavDestination current =
-                    navController.getCurrentDestination();
-
-            if (current != null && current.getId() == destinationId) {
-                return true;
-            }
-
-            boolean popped = navController.popBackStack(
-                    destinationId, false
-            );
-
-            if (!popped) {
-                try {
-                    NavOptions options = new NavOptions.Builder()
-                            .setLaunchSingleTop(true)
-                            .build();
-
-                    navController.navigate(destinationId, null, options);
-
-                } catch (IllegalArgumentException e) {
-                    return false;
-                }
-            }
-
-            return true;
-        });
+        setupNavigationItem(R.id.nav_home_item, R.id.homeFragment, navController);
+        setupNavigationItem(R.id.nav_play_item, R.id.playFragment, navController);
+        setupNavigationItem(R.id.nav_chat_item, R.id.chatFragment, navController);
+        setupNavigationItem(R.id.nav_profile_item, R.id.profileFragment, navController);
 
         navController.addOnDestinationChangedListener(
-                (controller, destination, arguments) -> {
-
-                    int destinationId = destination.getId();
-
-                    if (bottomNav.getMenu().findItem(destinationId) != null
-                            && bottomNav.getSelectedItemId() != destinationId) {
-
-                        bottomNav.setSelectedItemId(destinationId);
-                    }
-                }
+                (controller, destination, arguments) ->
+                        updateNavigationSelection(destination.getId())
         );
 
         handleIntent(getIntent());
@@ -154,12 +117,8 @@ public class MainActivity extends BaseActivity {
         NavController navController = navHost.getNavController();
 
         Bundle args = new Bundle();
-        args.putString(
-                "selectedSport",
-                intent.getStringExtra(EXTRA_SELECTED_SPORT) != null
-                        ? intent.getStringExtra(EXTRA_SELECTED_SPORT)
-                        : "sport_all"
-        );
+        String sport = intent.getStringExtra(EXTRA_SELECTED_SPORT);
+        args.putString("selectedSport", sport != null ? sport : "sport_all");
 
         navController.popBackStack(R.id.playFragment, true);
 
@@ -167,5 +126,56 @@ public class MainActivity extends BaseActivity {
             navController.navigate(R.id.playFragment, args);
         } catch (IllegalArgumentException ignored) {
         }
+    }
+
+    private void setupNavigationItem(
+            int itemViewId,
+            int destinationId,
+            NavController navController
+    ) {
+        findViewById(itemViewId).setOnClickListener(view -> {
+            NavDestination current = navController.getCurrentDestination();
+
+            if (current != null && current.getId() == destinationId) {
+                return;
+            }
+
+            boolean popped = navController.popBackStack(destinationId, false);
+
+            if (!popped) {
+                try {
+                    NavOptions options = new NavOptions.Builder()
+                            .setLaunchSingleTop(true)
+                            .build();
+
+                    navController.navigate(destinationId, null, options);
+                } catch (IllegalArgumentException e) {
+                    return;
+                }
+            }
+        });
+    }
+
+    private void updateNavigationSelection(int destinationId) {
+        if (destinationId != R.id.homeFragment
+                && destinationId != R.id.playFragment
+                && destinationId != R.id.chatFragment
+                && destinationId != R.id.profileFragment) {
+            return;
+        }
+
+        setNavigationIconSelected(R.id.nav_home_icon, destinationId == R.id.homeFragment);
+        setNavigationIconSelected(R.id.nav_play_icon, destinationId == R.id.playFragment);
+        setNavigationIconSelected(R.id.nav_chat_icon, destinationId == R.id.chatFragment);
+        setNavigationIconSelected(R.id.nav_profile_icon, destinationId == R.id.profileFragment);
+    }
+
+    private void setNavigationIconSelected(int iconViewId, boolean selected) {
+        ImageView icon = findViewById(iconViewId);
+        icon.setSelected(selected);
+        icon.setColorFilter(ContextCompat.getColor(
+                this,
+                selected ? R.color.nav_active_icon : R.color.nav_icon_inactive
+        ));
     }
 }
