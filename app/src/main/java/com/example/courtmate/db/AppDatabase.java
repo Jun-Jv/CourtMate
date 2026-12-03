@@ -1003,12 +1003,49 @@ public abstract class AppDatabase extends RoomDatabase {
         }
 
         List<SanField> fields = new ArrayList<>();
+        // Football
         fields.add(new SanField("Sân 5 Số 1", "Sân 5", "123 Đường A, Quận 1, TP.HCM",
                 10.7769, 106.7009, "06:00", "23:00", "Anh Hùng", "0900000001",
                 300000, 10, ""));
         fields.add(new SanField("Sân 7 Số 2", "Sân 7", "45 Đường B, Quận 3, TP.HCM",
                 10.7840, 106.6860, "06:00", "23:00", "Chị Lan", "0900000002",
                 500000, 14, ""));
+        fields.add(new SanField("Sân bóng đá Khu B ĐHQG", "Sân 5 - Football", "KTX Khu B ĐHQG, TP. Thủ Đức",
+                10.8820, 106.7830, "06:00", "22:30", "Anh Nam", "0900000003",
+                220000, 10, ""));
+        fields.add(new SanField("Thu Duc 7v7 Football Arena", "Sân 7 - Football", "Đỗ Xuân Hợp, TP. Thủ Đức",
+                10.8425, 106.7950, "06:00", "23:00", "Anh Tuấn", "0900000004",
+                320000, 14, ""));
+
+        // Badminton
+        fields.add(new SanField("Nhà thi đấu ĐH Nông Lâm", "Badminton", "KP6, Linh Trung, TP. Thủ Đức",
+                10.8704, 106.7892, "06:00", "22:00", "Ban quản lý", "0900000005",
+                80000, 8, ""));
+        fields.add(new SanField("Sân cầu lông Tân Bình", "Badminton", "Hoàng Hoa Thám, Tân Bình, TP.HCM",
+                10.8012, 106.6523, "05:30", "23:00", "Anh Minh", "0900000006",
+                100000, 8, ""));
+        fields.add(new SanField("CLB Cầu lông Quận 10 Arena", "Badminton", "Thành Thái, Quận 10, TP.HCM",
+                10.7735, 106.6675, "06:00", "23:00", "Chị Thảo", "0900000007",
+                130000, 8, ""));
+
+        // Pickleball
+        fields.add(new SanField("Sân Pickleball Thảo Điền", "Pickleball", "Thảo Điền, TP. Thủ Đức",
+                10.8039, 106.7312, "06:00", "22:00", "Anh Khoa", "0900000008",
+                160000, 8, ""));
+        fields.add(new SanField("Làng Đại Học Pickleball Club", "Pickleball", "KĐT ĐHQG, TP. Thủ Đức",
+                10.8780, 106.8010, "06:00", "22:00", "Anh Dũng", "0900000009",
+                130000, 8, ""));
+        fields.add(new SanField("Saigon Pickleball Hub", "Pickleball", "Nguyễn Thị Thập, Quận 7, TP.HCM",
+                10.7345, 106.7215, "06:00", "22:30", "Chị Vy", "0900000010",
+                200000, 8, ""));
+
+        // Volleyball
+        fields.add(new SanField("Nhà thi đấu Phú Thọ", "Volleyball", "Lý Thường Kiệt, Quận 11, TP.HCM",
+                10.7685, 106.6575, "06:00", "21:30", "Ban quản lý", "0900000011",
+                180000, 12, ""));
+        fields.add(new SanField("Sân bóng chuyền Bình Thạnh", "Volleyball", "Điện Biên Phủ, Bình Thạnh, TP.HCM",
+                10.8105, 106.7105, "06:00", "22:00", "Anh Phát", "0900000012",
+                140000, 12, ""));
 
         List<Long> ids = db.fieldDao().insertAll(fields);
 

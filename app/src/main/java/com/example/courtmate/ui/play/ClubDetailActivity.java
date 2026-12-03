@@ -129,8 +129,14 @@ public class ClubDetailActivity extends BaseActivity {
         }
 
         tvName.setText(club.getName());
-        tvDesc.setText(getString(getClubDescriptionResId()));
-
+        int descResId = getClubDescriptionResId();
+        if (descResId != 0) {
+            tvDesc.setText(getString(descResId));
+        } else if (club.getDescription() != null && !club.getDescription().trim().isEmpty()) {
+            tvDesc.setText(club.getDescription());
+        } else {
+            tvDesc.setText(R.string.club_default_desc);
+        }
         updateMembersUI();
 
         tvMatches.setText(getString(
@@ -324,7 +330,7 @@ public class ClubDetailActivity extends BaseActivity {
             case "club_go_vap_volleyball":
                 return R.string.club_go_vap_volleyball_desc;
             default:
-                return R.string.club_default_desc;
+                return 0;
         }
     }
 

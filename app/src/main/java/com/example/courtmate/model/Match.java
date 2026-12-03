@@ -306,8 +306,7 @@ public class Match {
                     "Sân cầu lông Tân Bình",
                     6, 10,
                     10.8012, 106.6523,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    100_000L, 2,
                     "All Levels"
             ));
 
@@ -318,8 +317,7 @@ public class Match {
                     "Nhà thi đấu Nông Lâm",
                     4, 8,
                     10.8704, 106.7892,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    80_000L, 2,
                     "Intermediate"
             ));
 
@@ -330,8 +328,7 @@ public class Match {
                     "Sân cầu lông Thủ Đức",
                     3, 8,
                     10.8500, 106.7700,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    90_000L, 2,
                     "Beginner"
             ));
 
@@ -342,8 +339,7 @@ public class Match {
                     "Sân Pickleball Thảo Điền",
                     3, 8,
                     10.8039, 106.7312,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    160_000L, 2,
                     "Beginner"
             ));
 
@@ -354,8 +350,7 @@ public class Match {
                     "Sân Pickleball Bình Thạnh",
                     5, 8,
                     10.8100, 106.7100,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    150_000L, 2,
                     "Intermediate"
             ));
 
@@ -366,8 +361,7 @@ public class Match {
                     "Sân mini Phú Nhuận",
                     9, 10,
                     10.7993, 106.6801,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    280_000L, 2,
                     "Advanced"
             ));
 
@@ -378,8 +372,7 @@ public class Match {
                     "Sân bóng đá Thủ Đức",
                     7, 10,
                     10.8500, 106.7600,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    240_000L, 2,
                     "All Levels"
             ));
 
@@ -390,8 +383,7 @@ public class Match {
                     "Sân bóng chuyền Bình Thạnh",
                     8, 12,
                     10.8105, 106.7105,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    140_000L, 2,
                     "All Levels"
             ));
 
@@ -402,8 +394,7 @@ public class Match {
                     "Nhà thi đấu Thủ Đức",
                     6, 12,
                     10.8505, 106.7705,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    120_000L, 2,
                     "Intermediate"
             ));
 
@@ -414,8 +405,188 @@ public class Match {
                     "Sân thể thao Gò Vấp",
                     5, 12,
                     10.8380, 106.6650,
-                    MatchPricing.DEFAULT_HOURLY_COURT_PRICE_VND,
-                    MatchPricing.DEFAULT_MATCH_DURATION_HOURS,
+                    110_000L, 2,
+                    "Beginner"
+            ));
+
+            // --- 16 TRẬN MỚI (g11 - g26) ---
+            // Badminton (+4)
+            globalMatchesCache.add(new Match(
+                    "g11", "Badminton",
+                    "Today - 20:00",
+                    "Kèo cầu lông đôi nam nữ buổi tối",
+                    "Sân cầu lông Linh Trung, Thủ Đức",
+                    5, 8,
+                    10.8655, 106.7790,
+                    85_000L, 2,
+                    "All Levels"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g12", "Badminton",
+                    "Fri - 19:30",
+                    "Advanced doubles sparring",
+                    "CLB Cầu lông Quận 10",
+                    6, 8,
+                    10.7735, 106.6675,
+                    130_000L, 2,
+                    "Advanced"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g13", "Badminton",
+                    "Sat - 07:30",
+                    "Morning badminton social",
+                    "Sân cầu lông Bình Thạnh Arena",
+                    4, 8,
+                    10.8065, 106.7140,
+                    95_000L, 2,
+                    "Beginner"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g14", "Badminton",
+                    "Wed - 18:30",
+                    "Midweek smash & footwork drills",
+                    "Sân cầu lông Gò Vấp Center",
+                    7, 10,
+                    10.8340, 106.6710,
+                    110_000L, 2,
+                    "Intermediate"
+            ));
+
+            // Pickleball (+4)
+            globalMatchesCache.add(new Match(
+                    "g15", "Pickleball",
+                    "Today - 18:00",
+                    "After-work pickleball social",
+                    "Sân Pickleball Dĩ An - Làng Đại Học",
+                    6, 8,
+                    10.8780, 106.8010,
+                    130_000L, 2,
+                    "All Levels"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g16", "Pickleball",
+                    "Sun - 17:00",
+                    "Competitive pickleball doubles",
+                    "Saigon Pickleball Hub, Quận 7",
+                    6, 8,
+                    10.7345, 106.7215,
+                    200_000L, 2,
+                    "Advanced"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g17", "Pickleball",
+                    "Thu - 19:00",
+                    "Pickleball dink & kitchen practice",
+                    "Sân Pickleball Quận 2 An Phú",
+                    4, 8,
+                    10.7985, 106.7480,
+                    180_000L, 2,
+                    "Intermediate"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g18", "Pickleball",
+                    "Sat - 07:00",
+                    "Newbie pickleball welcome court",
+                    "Sân Pickleball Tân Phú",
+                    2, 8,
+                    10.7910, 106.6280,
+                    120_000L, 2,
+                    "Beginner"
+            ));
+
+            // Football (+4)
+            globalMatchesCache.add(new Match(
+                    "g19", "Football",
+                    "Today - 19:30",
+                    "Kèo sân 5 sinh viên Làng Đại Học",
+                    "Sân bóng đá Khu B ĐHQG",
+                    8, 10,
+                    10.8820, 106.7830,
+                    220_000L, 1,
+                    "All Levels"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g20", "Football",
+                    "Tomorrow - 20:00",
+                    "7-a-side evening friendly",
+                    "Sân bóng đá cỏ nhân tạo Quận 9",
+                    11, 14,
+                    10.8425, 106.7950,
+                    320_000L, 2,
+                    "Intermediate"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g21", "Football",
+                    "Fri - 18:30",
+                    "Beginner 5v5 fun football",
+                    "Sân mini Tân Bình Sport",
+                    6, 10,
+                    10.8050, 106.6480,
+                    250_000L, 1,
+                    "Beginner"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g22", "Football",
+                    "Sun - 19:00",
+                    "High-tempo 7v7 challenge",
+                    "Sân bóng đá Quận 7 Phú Mỹ Hưng",
+                    12, 14,
+                    10.7290, 106.7120,
+                    350_000L, 2,
+                    "Advanced"
+            ));
+
+            // Volleyball (+4)
+            globalMatchesCache.add(new Match(
+                    "g23", "Volleyball",
+                    "Sat - 15:30",
+                    "Giao lưu bóng chuyền 6v6 cuối tuần",
+                    "Nhà thi đấu Đại học Nông Lâm",
+                    9, 12,
+                    10.8712, 106.7905,
+                    100_000L, 2,
+                    "All Levels"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g24", "Volleyball",
+                    "Thu - 18:00",
+                    "Advanced spiking & blocking match",
+                    "Nhà thi đấu Phú Thọ, Quận 11",
+                    10, 12,
+                    10.7685, 106.6575,
+                    180_000L, 2,
+                    "Advanced"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g25", "Volleyball",
+                    "Fri - 17:30",
+                    "Intermediate mixed volleyball",
+                    "Sân bóng chuyền Quận 3",
+                    7, 12,
+                    10.7820, 106.6880,
+                    150_000L, 2,
+                    "Intermediate"
+            ));
+
+            globalMatchesCache.add(new Match(
+                    "g26", "Volleyball",
+                    "Mon - 18:00",
+                    "Bóng chuyền hơi & cơ bản cho người mới",
+                    "Trung tâm TDTT Bình Tân",
+                    6, 12,
+                    10.7650, 106.6050,
+                    90_000L, 2,
                     "Beginner"
             ));
         }
