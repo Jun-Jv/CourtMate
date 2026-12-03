@@ -131,7 +131,7 @@ public class BookingDetailActivity extends BaseActivity {
 
     private void shareCurrentBooking() {
         if (bookingEntity == null) {
-            Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
             return;
         }
 

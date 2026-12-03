@@ -5,6 +5,7 @@
     android:background="@color/cm_bg_top"
     android:orientation="vertical">
 
+    <!-- HEADER -->
     <LinearLayout
         android:id="@+id/headerChat"
         android:layout_width="match_parent"
@@ -27,16 +28,37 @@
             android:src="@android:drawable/ic_menu_revert"
             android:tint="@color/cm_green" />
 
-        <TextView
-            android:id="@+id/tvRoomTitle"
+        <!-- GROUP NAME AND LEAVE -->
+        <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:textColor="#222222"
-            android:textSize="18sp"
-            android:textStyle="bold" />
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/tvRoomTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#222222"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/tvLeaveGroup"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="@string/club_chat_leave"
+                android:textColor="#D32F2F"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                android:visibility="gone" />
+
+        </LinearLayout>
+
     </LinearLayout>
 
+    <!-- MESSAGES -->
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rvMessages"
         android:layout_width="match_parent"
@@ -45,6 +67,7 @@
         android:clipToPadding="false"
         android:padding="12dp" />
 
+    <!-- MESSAGE INPUT -->
     <LinearLayout
         android:id="@+id/bottomInputChat"
         android:layout_width="match_parent"
@@ -80,5 +103,7 @@
             android:textAllCaps="false"
             android:textColor="@color/white"
             android:textStyle="bold" />
+
     </LinearLayout>
+
 </LinearLayout>

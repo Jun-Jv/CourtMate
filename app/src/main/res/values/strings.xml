@@ -1,52 +1,48 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-
     <string name="app_name" translatable="false">CourtMate</string>
-
+    <!--  Google & Facebook Config  -->
     <string name="default_web_client_id" translatable="false">460672310357-o0dcpovjpb86npsq4au6dl8afi8qn49l.apps.googleusercontent.com</string>
     <string name="facebook_app_id" translatable="false">4468997356692310</string>
     <string name="fb_login_protocol_scheme" translatable="false">fb4468997356692310</string>
     <string name="facebook_client_token" translatable="false">4b21bf0f03d54789057ccdf2def4503c</string>
-
-    <string name="login_subtitle">Find courts &amp; play together</string>
+    <!--  Auth & Home UI Texts  -->
+    <string name="login_subtitle">Find courts and play together</string>
     <string name="btn_login_gg">Continue with Google</string>
     <string name="btn_login_fb">Continue with Facebook</string>
     <string name="btn_logout">Logout</string>
     <string name="error_auth_failed">Authentication failed. Please try again.</string>
     <string name="msg_login_cancelled">Login cancelled.</string>
-
+    <!--  Play Fragment & Tabs  -->
     <string name="tab_find_matches">Matches</string>
-    <string name="tab_clubs_courts">Clubs</string>
-    <string name="search_hint">Search matches, clubs,...</string>
-
-    <string name="filter_title">Filter &amp; Sort</string>
+    <string name="tab_clubs_courts">Courts</string>
+    <string name="search_hint">Search matches, courts,...</string>
+    <!--  Filters & Sorting  -->
+    <string name="filter_title">Filter and Sort</string>
     <string name="filter_sport">Sport Type</string>
     <string name="filter_all">All</string>
-
     <string name="sort_by">Sort By</string>
     <string name="sort_distance_nearest">Distance: Nearest first</string>
     <string name="sort_price_low">Price: Low to High</string>
     <string name="sort_price_high">Price: High to Low</string>
     <string name="btn_apply">Apply</string>
-
+    <!--  Dates  -->
     <string name="date_today">Today</string>
     <string name="date_tomorrow">Tomorrow</string>
-
+    <!--  Empty State  -->
     <string name="empty_no_results">No results found matching your criteria.</string>
-
+    <!--  Filter: Skill Level & Date  -->
     <string name="filter_skill_level">Skill Level</string>
     <string name="filter_level_any">Any Level</string>
     <string name="filter_level_beginner">Beginner</string>
     <string name="filter_level_intermediate">Intermediate</string>
     <string name="filter_level_advanced">Advanced</string>
-
     <string name="filter_time">Time</string>
     <string name="date_any">Any Time</string>
     <string name="date_this_weekend">This Weekend</string>
     <string name="btn_change_lang">English</string>
     <string name="title_home">Welcome to CourtMate</string>
     <string name="btn_find_court">Find Route to Court</string>
-
+    <!--  Join Success  -->
     <string name="join_success_title">You\'re in!</string>
     <string name="join_success_subtitle">You have joined this match. The host has been notified and we will remind you before it starts.</string>
     <string name="join_success_view_bookings">View my bookings</string>
@@ -54,19 +50,16 @@
     <string name="join_success_sample_title">Friendly doubles - all levels</string>
     <string name="join_success_sample_time">Today, 19 Nov · 19:00</string>
     <string name="join_success_sample_location" translatable="false">Tân Bình badminton court</string>
-
+    <!--  My Bookings  -->
     <string name="my_bookings_title">My bookings</string>
     <string name="my_bookings_tab_upcoming">Upcoming</string>
     <string name="my_bookings_tab_past">Past</string>
     <string name="my_bookings_status_confirmed">Confirmed</string>
     <string name="my_bookings_status_pending">Pending</string>
-    <string name="my_bookings_status_left">Left</string>
-    <string name="my_bookings_status_joined">Joined</string>
-    <string name="my_bookings_status_cancelled">Cancelled</string>
     <string name="my_bookings_directions">Directions</string>
     <string name="my_bookings_empty">No bookings in this tab yet.</string>
-
-    <string name="club_title">Club</string>
+    <!--  Court Detail  -->
+    <string name="club_title">Court</string>
     <string name="club_members">Members</string>
     <string name="club_matches">Matches</string>
     <string name="club_courts">Courts</string>
@@ -74,9 +67,19 @@
     <string name="club_book_court">Book a court</string>
     <string name="club_upcoming_matches">Upcoming matches</string>
     <string name="club_see_all">See all</string>
-    <string name="club_join">Join club</string>
-    <string name="club_leave">Leave club</string>
-
+    <string name="club_join">Join court</string>
+    <string name="club_leave">Leave court</string>
+    <!--  Court Group Chat  -->
+    <string name="club_chat_section_title">Court Group Chat</string>
+    <string name="club_chat_section_description">Join the group chat to talk with other members of this court.</string>
+    <string name="club_chat_join">Join Club Chat</string>
+    <string name="club_chat_joined">Joined</string>
+    <!--  Court Notifications  -->
+    <string name="notifications_clubs">Courts</string>
+    <string name="feedback_topic_matches">Matches and Courts</string>
+    <string name="notification_joined_club_chat">You joined the group chat of %1$s</string>
+    <string name="notification_left_club_chat">You left the group chat of %1$s</string>
+    <!--  Booking: Choose Court  -->
     <string name="change_month">Change month</string>
     <string name="choose_court">Choose a court</string>
     <string name="available_start_times">Available start times</string>
@@ -87,7 +90,7 @@
     <string name="hours">hours</string>
     <string name="hour">hour</string>
     <string name="select_at_least_one_slot">Select at least 1 time slot</string>
-
+    <!--  Review Booking  -->
     <string name="review_booking_title">Review booking</string>
     <string name="check_your_booking">Check your booking</string>
     <string name="booking_step_2">Step 2 of 3 · Review your details</string>
@@ -98,7 +101,7 @@
     <string name="due_in_app">Due in app: %1$s</string>
     <string name="pay_venue_note">Pay the venue directly when you arrive. No payment is collected in this app.</string>
     <string name="continue_confirmation">Continue to booking confirmation</string>
-
+    <!--  Pay at Court  -->
     <string name="pay_at_court_title">Pay at the court</string>
     <string name="book_pay_at_court">Book now, pay at the court</string>
     <string name="booking_step_3">Step 3 of 3 · No in-app payment</string>
@@ -107,7 +110,7 @@
     <string name="payment_methods">Payment methods: Cash / Bank transfer at venue</string>
     <string name="show_booking_id">Show your booking ID at reception and settle payment directly with the venue.</string>
     <string name="confirm_pay_at_court">Confirm booking · Pay at court</string>
-
+    <!--  Booking Confirmed  -->
     <string name="booking_confirmed">Booking confirmed</string>
     <string name="your_court_booked">Your court is booked!</string>
     <string name="reservation_confirmed_note">Your reservation is confirmed. Pay the venue directly when you arrive.</string>
@@ -116,7 +119,7 @@
     <string name="arrival_instructions">1. Arrive 10 minutes before your session.\n2. Show your booking ID at reception.\n3. Pay the venue directly at the court.</string>
     <string name="view_booking_details">View booking details</string>
     <string name="back_to_home">Back to home</string>
-
+    <!--  Booking Details  -->
     <string name="booking_details">Booking details</string>
     <string name="confirmed">Confirmed</string>
     <string name="cancelled">Cancelled</string>
@@ -128,7 +131,7 @@
     <string name="session_label">Session: %1$s</string>
     <string name="due_at_court">Due at court: %1$s</string>
     <string name="booked_by">Booked by: %1$s</string>
-
+    <!--  Cancel Booking  -->
     <string name="cancel_this_booking">Cancel this booking?</string>
     <string name="paid_in_app">Paid in this app: 0đ</string>
     <string name="no_payment_collected">No payment was collected by this app.</string>
@@ -139,7 +142,7 @@
     <string name="cancel_success_message">Your booking has been cancelled.</string>
     <string name="cancel_reason_selected">Selected</string>
     <string name="cancel_booking">Cancel booking</string>
-
+    <!--  Booking Step 1  -->
     <string name="booking_title">Book a court</string>
     <string name="booking_step_1">Step 1 of 3 · Choose your session</string>
     <string name="booking_change_month">Change month</string>
@@ -153,7 +156,7 @@
     <string name="booking_hours">hours</string>
     <string name="booking_hour">hour</string>
     <string name="booking_select_slot_error">Select at least 1 time slot</string>
-
+    <!--  Review Screen  -->
     <string name="review_title">Review booking</string>
     <string name="review_check">Check your booking</string>
     <string name="review_step">Step 2 of 3 · Review your details</string>
@@ -173,7 +176,7 @@
     <string name="review_phone_input_hint">Phone</string>
     <string name="review_save">Save</string>
     <string name="review_cancel">Cancel</string>
-
+    <!--  Payment Screen  -->
     <string name="pay_title">Pay at the court</string>
     <string name="pay_heading">Book now, pay at the court</string>
     <string name="pay_step">Step 3 of 3 · No in-app payment</string>
@@ -185,7 +188,7 @@
     <string name="pay_confirm">Confirm booking · Pay at court</string>
     <string name="pay_venue">Venue: %1$s</string>
     <string name="pay_rental">Court rental (%1$d hours): %2$s</string>
-
+    <!--  Confirmation Screen  -->
     <string name="confirmed_title">Booking confirmed</string>
     <string name="confirmed_heading">Your court is booked!</string>
     <string name="confirmed_description">Your reservation is confirmed. Pay the venue directly when you arrive.</string>
@@ -198,7 +201,7 @@
     <string name="confirmed_instructions">1. Arrive 10 minutes before your session.\n2. Show your booking ID at reception.\n3. Pay the venue directly at the court.</string>
     <string name="confirmed_view_details">View booking details</string>
     <string name="confirmed_home">Back to home</string>
-
+    <!--  Details Screen  -->
     <string name="details_title">Booking details</string>
     <string name="details_confirmed">Confirmed</string>
     <string name="details_cancelled">Cancelled</string>
@@ -212,7 +215,7 @@
     <string name="details_note">Show booking ID %1$s at reception when you arrive.</string>
     <string name="details_reschedule">Reschedule booking</string>
     <string name="details_cancel">Cancel booking</string>
-
+    <!--  Cancel Screen  -->
     <string name="cancel_title">Cancel booking</string>
     <string name="cancel_question">Cancel this booking?</string>
     <string name="cancel_total">Booking total: %1$s</string>
@@ -228,7 +231,7 @@
     <string name="cancel_reason_2">I booked the wrong time</string>
     <string name="cancel_reason_3">I found another court</string>
     <string name="cancel_reason_4">Other reason</string>
-
+    <!--  Rating  -->
     <string name="rating_already">You have already rated this session.</string>
     <string name="rating_hint">Write a quick review about the court or match...</string>
     <string name="rating_submit">Submit</string>
@@ -237,19 +240,17 @@
     <string name="rating_unavailable">Rate Experience (Unavailable)</string>
     <string name="rating_done">Rated ✓</string>
     <string name="rating_experience">Rate Experience</string>
-
-    <string name="error_occurred">An error occurred: %1$s</string>
-    <string name="error_generic">Something went wrong. Please try again.</string>
-
-    <string name="cancel_default_subtitle">Tan Binh badminton court · 19:00</string>
     <string name="rating_title">Rate %1$s</string>
+    <!--  General Errors  -->
+    <string name="error_occurred">An error occurred: %1$s</string>
+    <string name="cancel_default_subtitle">Tan Binh badminton court · 19:00</string>
     <string name="email_support_subject">CourtMate Support Request</string>
+    <!--  Notifications  -->
     <string name="notifications_title">Notifications</string>
     <string name="notifications_all">All</string>
     <string name="notifications_matches">Matches</string>
-    <string name="notifications_clubs">Clubs</string>
     <string name="notifications_empty">No notifications yet.</string>
-
+    <!--  Pathfinding  -->
     <string name="pathfinding_title">COURTMATE</string>
     <string name="pathfinding_subtitle">Find your way to the sports venue</string>
     <string name="pathfinding_start_label">STARTING POINT</string>
@@ -258,43 +259,34 @@
     <string name="pathfinding_find_route">FIND ROUTE</string>
     <string name="pathfinding_result_default">Distance and travel time will be displayed here.</string>
     <string name="pathfinding_open_map">OPEN MAP</string>
-
     <string name="pathfinding_api_key_error">GraphHopper API key is missing or invalid.</string>
     <string name="pathfinding_loading">Finding route...</string>
     <string name="pathfinding_result_success">ROUTE FOUND SUCCESSFULLY!\n\nDistance: %1$.2f km\nEstimated time: %2$d minutes</string>
     <string name="pathfinding_route_error">Unable to find route.\nPlease check your Internet connection, API key and GraphHopper configuration.</string>
     <string name="pathfinding_error_toast">An error occurred while finding the route.</string>
     <string name="pathfinding_map_error">Unable to open the map.</string>
-
+    <!--  Help & Feedback  -->
     <string name="feedback_select_star">Please select a star rating.</string>
     <string name="feedback_submitted">Thank you for your feedback!</string>
     <string name="email_send_chooser">Send email</string>
-
-    <string name="help_feedback_title">Help &amp; Feedback</string>
+    <string name="help_feedback_title">Help and Feedback</string>
     <string name="help_faq_title">Frequently Asked Questions</string>
-
     <string name="help_faq_q1">How do I book a court?</string>
     <string name="help_faq_a1">Select a court, choose an available time slot, and follow the instructions to complete your booking.</string>
-
     <string name="help_faq_q2">How do I cancel a booking?</string>
     <string name="help_faq_a2">Go to your bookings, select the booking you want to cancel, and follow the cancellation instructions.</string>
-
     <string name="help_faq_q3">How can I contact the court owner?</string>
     <string name="help_faq_a3">Open the court details and use the chat feature to contact the court owner.</string>
-
-    <string name="help_rate_send_feedback">Rate &amp; Send Feedback</string>
+    <string name="help_rate_send_feedback">Rate and Send Feedback</string>
     <string name="help_tap_stars">Tap the stars to rate your experience</string>
-
     <string name="feedback_topic_booking">Court Booking</string>
-    <string name="feedback_topic_matches">Matches &amp; Clubs</string>
     <string name="feedback_topic_app">App Experience</string>
     <string name="feedback_comment_hint">Share your feedback with us...</string>
     <string name="feedback_submit">Submit Feedback</string>
-
     <string name="help_direct_support">Direct Support</string>
     <string name="help_call_hotline">Call Hotline</string>
     <string name="help_email_support">Email Support</string>
-
+    <!--  Booking Court Names  -->
     <string name="booking_court_1">Court 1</string>
     <string name="booking_court_2">Court 2</string>
     <string name="booking_court_3">Court 3</string>
@@ -302,14 +294,14 @@
     <string name="booking_hour_plural">hours</string>
     <string name="booking_hour_singular">hour</string>
     <string name="booking_summary_session">%1$d %2$s · %3$s</string>
-
+    <!--  Court Information  -->
     <string name="club_description_meta">%1$s · %2$d members · %3$s · %4$s</string>
     <string name="club_distance_km">%1$.1f km away</string>
     <string name="club_find_route">Find route</string>
     <string name="club_stat_courts">Courts</string>
     <string name="club_stat_matches">Matches</string>
     <string name="club_stat_members">Members</string>
-
+    <!--  Match Details  -->
     <string name="match_detail_title">Match details</string>
     <string name="match_duration_two_hours">2 hours</string>
     <string name="match_find_route">Find route</string>
@@ -328,7 +320,8 @@
     <string name="match_skill_details">Skill level: %1$s</string>
     <string name="match_spots_left">%1$d spots left</string>
     <string name="match_time_duration">%1$s · %2$s</string>
-
+    <string name="match_price_label">Price</string>
+    <!--  Notification Time & Messages  -->
     <string name="notification_days_ago">%1$d days ago</string>
     <string name="notification_hour_ago">1 hour ago</string>
     <string name="notification_hours_ago">%1$d hours ago</string>
@@ -338,60 +331,65 @@
     <string name="notification_left_match">You left match \"%1$s\"</string>
     <string name="notification_minutes_ago">%1$d minutes ago</string>
     <string name="notification_yesterday">Yesterday</string>
-    <string name="match_price_label">Price</string>
     <string name="notification_joined_match">You joined match \"%1$s\" (%2$s)</string>
     <string name="notification_booking_confirmed">Booking confirmed at %1$s on %2$s, %3$s</string>
     <string name="notification_booking_cancelled">Booking %1$s at %2$s has been cancelled.</string>
     <string name="notification_feedback_recorded">Thank you! Your %1$s rating (%2$s) has been recorded.</string>
-
+    <!--  Notification Channel  -->
     <string name="notification_channel_name">CourtMate Notifications</string>
-    <string name="notification_channel_description">Booking, match and club notifications</string>
-
+    <string name="notification_channel_description">Booking, match and court notifications</string>
+    <!--  Home  -->
     <string name="default_user_name">you</string>
     <string name="home_welcome">Hello, %1$s! 👋</string>
-
     <string name="home_welcome_default">Hello! 👋</string>
     <string name="home_subtitle">Enjoy sports every day\nwith CourtMate!</string>
     <string name="home_about_title">About CourtMate</string>
     <string name="home_about_description">CourtMate helps you find and book sports courts, join matches, and connect with the player community.</string>
     <string name="home_cta_title">Start your sports\njourney with\nCourtMate!</string>
-    <string name="home_explore">Explore now  →</string>
+    <string name="home_explore">Explore now →</string>
     <string name="home_sports_title">Explore sports</string>
-
+    <!--  Home Banners  -->
     <string name="banner_title_1">Connect through passion\nEnjoy every sport</string>
     <string name="banner_description_1">Explore an exciting sports community with CourtMate!</string>
     <string name="banner_title_2">Find your court\nBook with ease</string>
     <string name="banner_description_2">Find the right sports court and book your time easily.</string>
     <string name="banner_title_3">Connect with the community\nCreate matches together</string>
     <string name="banner_description_3">Meet new friends, find teammates, and join exciting matches!</string>
-
     <string name="home_profile_description">Personal profile</string>
-
+    <!--  Court Descriptions  -->
     <string name="club_nong_lam_desc">A standard badminton facility with a spacious and airy environment, suitable for students and players.</string>
     <string name="club_tan_binh_desc">A badminton community for players of different skill levels.</string>
     <string name="club_thu_duc_badminton_desc">Connect with badminton players, practice techniques, and enjoy friendly games.</string>
-
     <string name="club_thao_dien_desc">A friendly Pickleball community suitable for beginners and experienced players.</string>
     <string name="club_binh_thanh_pickleball_desc">Enjoy weekend Pickleball games and group practice sessions.</string>
     <string name="club_district7_pickleball_desc">A community for Pickleball enthusiasts of all skill levels.</string>
-
     <string name="club_phu_nhuan_football_desc">A football community that organizes friendly matches on mini football pitches.</string>
     <string name="club_thu_duc_football_desc">Find teammates, organize football matches, and connect through weekend games.</string>
     <string name="club_go_vap_football_desc">A recreational football community for sports enthusiasts.</string>
-
     <string name="club_binh_thanh_volleyball_desc">A volleyball community for friendly games and players of different skill levels.</string>
     <string name="club_thu_duc_volleyball_desc">Organizes volleyball practice sessions and friendly matches.</string>
     <string name="club_go_vap_volleyball_desc">Connect with volleyball players and find teams to join in matches.</string>
-
     <string name="club_default_desc">Club introduction information.</string>
     <string name="club_matches_per_week">%1$d matches/week</string>
+    <!--  Share  -->
     <string name="action_share">Share</string>
-
+    <!--  Club Chat  -->
+    <string name="club_chat_leave">Leave group</string>
+    <string name="club_chat_leave_title">Leave this group?</string>
+    <string name="club_chat_leave_message">Are you sure you want to leave this club chat?</string>
+    <string name="club_chat_leave_cancel">Cancel</string>
+    <string name="club_chat_leave_confirm">Leave</string>
+    <string name="club_chat_left_success">You have left the group.</string>
+    <string name="club_chat_join_success">You have joined the club chat!</string>
+    <!--  Bổ sung từ bản có AI  -->
+    <string name="my_bookings_status_left">Left</string>
+    <string name="my_bookings_status_joined">Joined</string>
+    <string name="my_bookings_status_cancelled">Cancelled</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
     <string name="ai_assistant_title">CourtMate AI Assistant</string>
-    <string name="ai_assistant_subtitle">Ask sports rules, find courts &amp; book slots</string>
+    <string name="ai_assistant_subtitle">Ask sports rules, find courts and book slots</string>
     <string name="ai_typing">AI Assistant is thinking...</string>
     <string name="ai_send">Send</string>
     <string name="ai_hint">Ask AI assistant anything...</string>
     <string name="ai_clear_history">Clear History</string>
-
 </resources>

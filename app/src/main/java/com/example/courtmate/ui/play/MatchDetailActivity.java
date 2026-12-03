@@ -143,7 +143,7 @@ public class MatchDetailActivity extends BaseActivity {
                         updatePlayerUI();
                         JoinSuccessActivity.start(MatchDetailActivity.this, match);
                     } else {
-                        Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
                         updateJoinButtonUI();
                         updatePlayerUI();
                     }
@@ -164,7 +164,7 @@ public class MatchDetailActivity extends BaseActivity {
                                 AppNotification.TYPE_CANCELLED
                         );
                     } else {
-                        Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
                         updateJoinButtonUI();
                         updatePlayerUI();
                     }
