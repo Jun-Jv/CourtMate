@@ -35,6 +35,11 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 public class MatchDetailActivity extends BaseActivity {
 
     public static final String EXTRA_MATCH_ID = "match_id";
+    public static final String EXTRA_FALLBACK_TITLE = "fallback_title";
+    public static final String EXTRA_FALLBACK_TIME = "fallback_time";
+    public static final String EXTRA_FALLBACK_LOCATION = "fallback_location";
+    public static final String EXTRA_FALLBACK_LAT = "fallback_lat";
+    public static final String EXTRA_FALLBACK_LON = "fallback_lon";
 
     private static final double START_LAT = 10.870157;
     private static final double START_LON = 106.788644;
@@ -54,6 +59,42 @@ public class MatchDetailActivity extends BaseActivity {
 
         String matchId = getIntent().getStringExtra(EXTRA_MATCH_ID);
         match = Match.getMatchById(matchId);
+
+        if (match == null) {
+            String fallbackTitle = getIntent().getStringExtra(EXTRA_FALLBACK_TITLE);
+            String fallbackTime = getIntent().getStringExtra(EXTRA_FALLBACK_TIME);
+            String fallbackLocation = getIntent().getStringExtra(EXTRA_FALLBACK_LOCATION);
+            double fallbackLat = getIntent().getDoubleExtra(EXTRA_FALLBACK_LAT, START_LAT);
+            double fallbackLon = getIntent().getDoubleExtra(EXTRA_FALLBACK_LON, START_LON);
+
+            if (fallbackTitle != null && !fallbackTitle.trim().isEmpty()) {
+                String safeId = (matchId != null && !matchId.trim().isEmpty())
+                        ? matchId.trim()
+                        : "fallback_" + Math.abs(fallbackTitle.hashCode());
+                String safeTime = (fallbackTime != null && !fallbackTime.trim().isEmpty())
+                        ? fallbackTime.trim()
+                        : "18:00 - 20:00";
+                String safeLocation = (fallbackLocation != null && !fallbackLocation.trim().isEmpty())
+                        ? fallbackLocation.trim()
+                        : "TP. Hồ Chí Minh";
+
+                match = new Match(
+                        safeId,
+                        fallbackTitle.trim(),
+                        getString(R.string.sport_badminton),
+                        safeTime,
+                        safeLocation,
+                        4,
+                        8,
+                        fallbackLat,
+                        fallbackLon,
+                        120_000L,
+                        2,
+                        "Trung bình"
+                );
+                match.setJoined(true);
+            }
+        }
 
         if (match == null) {
             Toast.makeText(this, R.string.match_not_found, Toast.LENGTH_SHORT).show();
@@ -301,9 +342,9 @@ public class MatchDetailActivity extends BaseActivity {
         tvPrice.setText(matchFullForViewer
                 ? getString(R.string.match_full_toast)
                 : getString(
-                        R.string.match_price_details,
-                        CourtBookingStore.formatVnd(courtShare)
-                ));
+                R.string.match_price_details,
+                CourtBookingStore.formatVnd(courtShare)
+        ));
     }
 
     private void generateAvatars(LinearLayout container, int count) {

@@ -3,7 +3,6 @@ package com.example.courtmate.utils;
 import android.content.Context;
 import android.content.SharedPreferences;
 
-import com.example.courtmate.model.Club;
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseUser;
 
@@ -21,10 +20,6 @@ public class ClubManager {
 
     private static String getLeftKey() {
         return getUserKey() + "_left";
-    }
-
-    private static String getDeltaKey(String clubId) {
-        return getUserKey() + "_delta_" + clubId;
     }
 
     private static Set<String> getJoinedSet(Context context) {
@@ -52,16 +47,6 @@ public class ClubManager {
         return getLeftSet(context);
     }
 
-    private static int getMemberDelta(Context context, String clubId) {
-        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        return prefs.getInt(getDeltaKey(clubId), 0);
-    }
-
-    private static void setMemberDelta(Context context, String clubId, int delta) {
-        SharedPreferences prefs = context.getApplicationContext().getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE);
-        prefs.edit().putInt(getDeltaKey(clubId), delta).apply();
-    }
-
     public static boolean isJoined(Context context, String clubId) {
         if (context == null || clubId == null) return false;
         return getJoinedSet(context).contains(clubId);
@@ -77,7 +62,6 @@ public class ClubManager {
             if (left.remove(clubId)) {
                 saveLeftSet(context, left);
             }
-            setMemberDelta(context, clubId, getMemberDelta(context, clubId) + 1);
         }
     }
 
@@ -90,14 +74,7 @@ public class ClubManager {
             Set<String> left = getLeftSet(context);
             left.add(clubId);
             saveLeftSet(context, left);
-            setMemberDelta(context, clubId, getMemberDelta(context, clubId) - 1);
         }
-    }
-
-    public static int getAdjustedMemberCount(Context context, Club club) {
-        if (club == null) return 0;
-        if (context == null) return Math.max(0, club.getMemberCount());
-        return Math.max(0, club.getMemberCount() + getMemberDelta(context, club.getId()));
     }
 
     public static int getJoinedClubsCount(Context context) {
@@ -105,3 +82,5 @@ public class ClubManager {
         return getJoinedSet(context).size();
     }
 }
+
+

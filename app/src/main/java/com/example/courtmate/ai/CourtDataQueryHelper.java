@@ -67,7 +67,7 @@ public class CourtDataQueryHelper {
         List<AppDatabase.SanField> matchedFields = new ArrayList<>();
 
         for (AppDatabase.SanField f : allFields) {
-            boolean matchSport = (sportType == null) || 
+            boolean matchSport = (sportType == null) ||
                     ("Football".equalsIgnoreCase(sportType) && (f.type != null && (f.type.contains("5") || f.type.contains("7") || f.type.toLowerCase(Locale.ROOT).contains("football")))) ||
                     (f.type != null && f.type.toLowerCase(Locale.ROOT).contains(sportType.toLowerCase(Locale.ROOT)));
             boolean matchPrice = (f.price <= maxPrice);
@@ -81,12 +81,11 @@ public class CourtDataQueryHelper {
 
         List<Club> matchedClubs = new ArrayList<>();
         for (Club club : Club.sampleClubs()) {
-            if (sportType == null || club.getSport().equalsIgnoreCase(sportType) || 
+            if (sportType == null || club.getSport().equalsIgnoreCase(sportType) ||
                     (userLocation != null && !userLocation.trim().isEmpty() && club.getAddress().toLowerCase(Locale.ROOT).contains(userLocation.toLowerCase(Locale.ROOT)))) {
                 matchedClubs.add(club);
             }
         }
-        matchedClubs.sort((c1, c2) -> Integer.compare(c2.getMemberCount(), c1.getMemberCount()));
 
         List<Match> matchedMatches = new ArrayList<>();
         for (Match m : Match.getGlobalMatches()) {
@@ -134,7 +133,10 @@ public class CourtDataQueryHelper {
             summary.append("\n[CÂU LẠC BỘ & ĐỊA ĐIỂM CỘNG ĐỒNG THAM KHẢO]:\n");
             for (int i = 0; i < Math.min(matchedClubs.size(), 4); i++) {
                 Club c = matchedClubs.get(i);
-                summary.append("- CLB: ").append(c.getName()).append(" (Môn: ").append(c.getSport()).append(") tại ").append(c.getAddress()).append(" (").append(c.getMemberCount()).append(" thành viên)\n");
+                summary.append("- CLB: ").append(c.getName())
+                        .append(" (Môn: ").append(c.getSport())
+                        .append(") tại ").append(c.getAddress())
+                        .append("\n");
             }
         }
 
