@@ -99,7 +99,7 @@
                 android:textColor="@color/cm_text_sub"
                 android:textSize="14sp" />
 
-            <!-- STATISTICS -->
+            <!-- STATISTICS (ĐÃ BỎ CỘT THÀNH VIÊN) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -111,31 +111,6 @@
                 android:paddingTop="16dp"
                 android:paddingEnd="10dp"
                 android:paddingBottom="16dp">
-
-                <LinearLayout
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <TextView
-                        android:id="@+id/tvStatMembers"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:textColor="@color/cm_green"
-                        android:textSize="18sp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:text="@string/club_stat_members"
-                        android:textColor="@color/cm_text_sub"
-                        android:textSize="12sp" />
-                </LinearLayout>
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -298,6 +273,34 @@
                     app:cornerRadius="16dp"
                     app:icon="@drawable/ic_nav_chat"
                     app:iconTint="@color/cm_green" />
+
+                <!-- NGƯỜI THAM GIA NHÓM CHAT (HIỆN NGAY DƯỚI JOIN CLUB CHAT) -->
+                <LinearLayout
+                    android:id="@+id/layoutChatParticipants"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:orientation="vertical"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:id="@+id/tvChatParticipantsTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textColor="#222222"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <LinearLayout
+                        android:id="@+id/containerChatAvatars"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="10dp"
+                        android:clipToPadding="false"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal" />
+
+                </LinearLayout>
 
             </LinearLayout>
 

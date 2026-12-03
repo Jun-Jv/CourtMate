@@ -1,3 +1,4 @@
+
 package com.example.courtmate.ui.chat;
 
 import android.content.Intent;
@@ -15,7 +16,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.courtmate.R;
 import com.example.courtmate.model.ChatGroup;
 import com.example.courtmate.model.Club;
-import com.example.courtmate.utils.ClubManager;
+import com.example.courtmate.utils.ClubChatManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,19 +28,35 @@ public class ChatListFragment extends Fragment {
 
     @Nullable
     @Override
-    public View onCreateView(@NonNull LayoutInflater inflater,
-                             @Nullable ViewGroup container,
-                             @Nullable Bundle savedInstanceState) {
-        View view = inflater.inflate(R.layout.fragment_chat_list, container, false);
+    public View onCreateView(
+            @NonNull LayoutInflater inflater,
+            @Nullable ViewGroup container,
+            @Nullable Bundle savedInstanceState
+    ) {
+
+        View view = inflater.inflate(
+                R.layout.fragment_chat_list,
+                container,
+                false
+        );
 
         rvChatGroups = view.findViewById(R.id.rvChatGroups);
         tvEmptyChat = view.findViewById(R.id.tvEmptyChat);
-        rvChatGroups.setLayoutManager(new LinearLayoutManager(requireContext()));
+
+        rvChatGroups.setLayoutManager(
+                new LinearLayoutManager(requireContext())
+        );
 
         View cardAi = view.findViewById(R.id.cardAiAssistant);
+
         if (cardAi != null) {
             cardAi.setOnClickListener(v -> {
-                Intent intent = new Intent(requireContext(), com.example.courtmate.ui.chat.ai.AiChatActivity.class);
+
+                Intent intent = new Intent(
+                        requireContext(),
+                        com.example.courtmate.ui.chat.ai.AiChatActivity.class
+                );
+
                 startActivity(intent);
             });
         }
@@ -54,23 +71,56 @@ public class ChatListFragment extends Fragment {
     }
 
     private void loadChatGroups() {
+
         List<ChatGroup> groups = new ArrayList<>();
 
+        // Chỉ hiển thị những CLB đã nhấn Join Club Chat
         for (Club club : Club.sampleClubs()) {
-            if (ClubManager.isJoined(requireContext(), club.getId())) {
-                groups.add(new ChatGroup(club.getId(), club.getName(), ChatGroup.TYPE_CLUB));
+
+            if (ClubChatManager.isJoined(
+                    requireContext(),
+                    club.getId()
+            )) {
+
+                groups.add(
+                        new ChatGroup(
+                                club.getId(),
+                                club.getName(),
+                                ChatGroup.TYPE_CLUB
+                        )
+                );
             }
         }
 
-        rvChatGroups.setAdapter(new ChatGroupAdapter(groups, this::openGroup));
+        rvChatGroups.setAdapter(
+                new ChatGroupAdapter(
+                        groups,
+                        this::openGroup
+                )
+        );
 
-        tvEmptyChat.setVisibility(groups.isEmpty() ? View.VISIBLE : View.GONE);
+        tvEmptyChat.setVisibility(
+                groups.isEmpty() ? View.VISIBLE : View.GONE
+        );
     }
 
     private void openGroup(ChatGroup group) {
-        Intent intent = new Intent(requireContext(), ChatRoomActivity.class);
-        intent.putExtra(ChatRoomActivity.EXTRA_GROUP_ID, group.getId());
-        intent.putExtra(ChatRoomActivity.EXTRA_GROUP_NAME, group.getName());
+
+        Intent intent = new Intent(
+                requireContext(),
+                ChatRoomActivity.class
+        );
+
+        intent.putExtra(
+                ChatRoomActivity.EXTRA_GROUP_ID,
+                group.getId()
+        );
+
+        intent.putExtra(
+                ChatRoomActivity.EXTRA_GROUP_NAME,
+                group.getName()
+        );
+
         startActivity(intent);
     }
 }

@@ -89,6 +89,11 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
             if (id != null && id.startsWith("match:")) {
                 intent = new Intent(context, MatchDetailActivity.class);
                 intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, id.substring("match:".length()));
+                intent.putExtra(MatchDetailActivity.EXTRA_FALLBACK_TITLE, item.getTitle());
+                intent.putExtra(MatchDetailActivity.EXTRA_FALLBACK_TIME, item.getTimeAndCourt());
+                intent.putExtra(MatchDetailActivity.EXTRA_FALLBACK_LOCATION, item.getTimeAndCourt());
+                intent.putExtra(MatchDetailActivity.EXTRA_FALLBACK_LAT, item.getLatitude());
+                intent.putExtra(MatchDetailActivity.EXTRA_FALLBACK_LON, item.getLongitude());
             } else if (id != null && id.startsWith("club:")) {
                 intent = new Intent(context, ClubDetailActivity.class);
                 intent.putExtra(ClubDetailActivity.EXTRA_CLUB_ID, id.substring("club:".length()));
