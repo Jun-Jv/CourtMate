@@ -30,12 +30,13 @@
         android:layout_marginTop="16dp"
         android:layout_weight="1"
         android:clipToPadding="false"
-        android:paddingBottom="100dp" />
+        android:paddingBottom="120dp" />
 
     <TextView
         android:id="@+id/tvEmptyChat"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="120dp"
         android:gravity="center"
         android:padding="24dp"
         android:text="@string/chat_empty"
