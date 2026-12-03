@@ -16,6 +16,7 @@ import com.example.courtmate.R;
 import com.example.courtmate.db.AppDatabase;
 import com.example.courtmate.model.BookingItem;
 import com.example.courtmate.repository.BookingRepository;
+import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.google.android.material.tabs.TabLayout;
@@ -33,14 +34,17 @@ public class MyBookingsActivity extends BaseActivity {
     private BookingRepository bookingRepository;
     private UserRepository userRepository;
     private List<AppDatabase.Booking> currentBookingEntities = new ArrayList<>();
+    private JoinedMatchRepository joinedMatchRepository;
+    private List<AppDatabase.JoinedMatch> currentMatchEntities = new ArrayList<>();
+    private boolean observing = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_bookings);
-
         bookingRepository = new BookingRepository(this);
         userRepository = new UserRepository(this);
+        joinedMatchRepository = new JoinedMatchRepository(this);
 
         View header = findViewById(R.id.headerBookings);
         if (header != null) {
@@ -96,13 +100,24 @@ public class MyBookingsActivity extends BaseActivity {
     }
 
     private void setupDataObservation() {
+        if (observing) return;
+        observing = true;
         AppDatabase.databaseWriteExecutor.execute(() -> {
             bookingRepository.ensureLegacyBookingsMigratedSync(this);
             userRepository.getOrCreateUserForSession(this, userId -> {
-                if (userId == -1) return;
+                if (userId == -1) {
+                    observing = false;
+                    return;
+                }
                 bookingRepository.observeMyBookings(userId).observe(this, bookings -> {
                     if (bookings != null) {
                         currentBookingEntities = bookings;
+                        filterAndSetItems();
+                    }
+                });
+                joinedMatchRepository.observeAllMatches(userId).observe(this, matches -> {
+                    if (matches != null) {
+                        currentMatchEntities = matches;
                         filterAndSetItems();
                     }
                 });
@@ -158,7 +173,39 @@ public class MyBookingsActivity extends BaseActivity {
             }
         }
 
+        for (AppDatabase.JoinedMatch jm : currentMatchEntities) {
+            if (jm == null) continue;
+            boolean isLeft = "LEFT".equalsIgnoreCase(jm.status);
+            boolean isItemUpcoming = !isLeft;
+            if (isItemUpcoming != showingUpcoming) continue;
+
+            String dayLabel = "--";
+            String timePart = jm.time != null ? jm.time : "";
+            if (timePart.contains(" - ")) {
+                String[] parts = timePart.split(" - ", 2);
+                dayLabel = parts[0];
+                timePart = parts[1];
+            }
+            String where = jm.location != null ? jm.location : "";
+            String timeAndPlace = where.isEmpty() ? timePart : timePart + " · " + where;
+            String matchKey = jm.matchId != null ? jm.matchId : String.valueOf(jm.legacyId);
+
+            items.add(new BookingItem(
+                    "match:" + matchKey,
+                    jm.title != null ? jm.title : "Match",
+                    dayLabel,
+                    "MATCH",
+                    timeAndPlace,
+                    isLeft ? "LEFT" : "CONFIRMED",
+                    isItemUpcoming,
+                    jm.latitude,
+                    jm.longitude
+            ));
+        }
+
         adapter.setItems(items);
         tvEmptyBookings.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }
+
+

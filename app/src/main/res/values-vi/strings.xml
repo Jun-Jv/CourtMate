@@ -58,6 +58,8 @@
     <string name="my_bookings_tab_past">Đã qua</string>
     <string name="my_bookings_status_confirmed">Đã xác nhận</string>
     <string name="my_bookings_status_pending">Chờ xác nhận</string>
+    <string name="my_bookings_status_left">Đã rời</string>
+    <string name="my_bookings_status_cancelled">Đã hủy</string>
     <string name="my_bookings_directions">Chỉ đường</string>
     <string name="my_bookings_empty">Chưa có lịch đặt nào trong mục này.</string>
 
@@ -248,6 +250,7 @@
 
     <!-- Common errors -->
     <string name="error_occurred">Đã xảy ra lỗi: %1$s</string>
+    <string name="error_generic">Đã xảy ra lỗi. Vui lòng thử lại.</string>
 
     <string name="cancel_default_subtitle">Sân cầu lông Tân Bình · 19:00</string>
     <string name="rating_title">Đánh giá %1$s</string>
@@ -344,11 +347,11 @@
     <string name="notification_joined_club">Bạn đã tham gia %1$s</string>
     <string name="notification_just_now">Vừa xong</string>
     <string name="notification_left_club">Bạn đã rời %1$s</string>
-    <string name="notification_left_match">Bạn đã rời kèo "%1$s"</string>
+    <string name="notification_left_match">Bạn đã rời kèo \"%1$s\"</string>
     <string name="notification_minutes_ago">%1$d phút trước</string>
     <string name="notification_yesterday">Hôm qua</string>
     <string name="match_price_label">Giá</string>
-    <string name="notification_joined_match">Bạn đã tham gia kèo "%1$s" (%2$s)</string>
+    <string name="notification_joined_match">Bạn đã tham gia kèo \"%1$s\" (%2$s)</string>
     <string name="notification_booking_confirmed">Đặt sân thành công tại %1$s vào ngày %2$s, lúc %3$s</string>
     <string name="notification_booking_cancelled">Đặt sân %1$s tại %2$s đã bị hủy.</string>
     <string name="notification_feedback_recorded">Cảm ơn bạn! Đánh giá %1$s sao (%2$s) của bạn đã được ghi nhận.</string>
@@ -397,3 +400,5 @@
     <string name="action_share">Chia sẻ</string>
 
 </resources>
+
+

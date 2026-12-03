@@ -67,6 +67,8 @@
     <string name="my_bookings_tab_past">Past</string>
     <string name="my_bookings_status_confirmed">Confirmed</string>
     <string name="my_bookings_status_pending">Pending</string>
+    <string name="my_bookings_status_left">Left</string>
+    <string name="my_bookings_status_cancelled">Cancelled</string>
     <string name="my_bookings_directions">Directions</string>
     <string name="my_bookings_empty">No bookings in this tab yet.</string>
 
@@ -244,6 +246,7 @@
     <string name="rating_experience">Rate Experience</string>
 
     <string name="error_occurred">An error occurred: %1$s</string>
+    <string name="error_generic">Something went wrong. Please try again.</string>
 
     <string name="cancel_default_subtitle">Tan Binh badminton court · 19:00</string>
     <string name="rating_title">Rate %1$s</string>
@@ -339,11 +342,11 @@
     <string name="notification_joined_club">You joined %1$s</string>
     <string name="notification_just_now">Just now</string>
     <string name="notification_left_club">You left %1$s</string>
-    <string name="notification_left_match">You left match "%1$s"</string>
+    <string name="notification_left_match">You left match \"%1$s\"</string>
     <string name="notification_minutes_ago">%1$d minutes ago</string>
     <string name="notification_yesterday">Yesterday</string>
     <string name="match_price_label">Price</string>
-    <string name="notification_joined_match">You joined match "%1$s" (%2$s)</string>
+    <string name="notification_joined_match">You joined match \"%1$s\" (%2$s)</string>
     <string name="notification_booking_confirmed">Booking confirmed at %1$s on %2$s, %3$s</string>
     <string name="notification_booking_cancelled">Booking %1$s at %2$s has been cancelled.</string>
     <string name="notification_feedback_recorded">Thank you! Your %1$s rating (%2$s) has been recorded.</string>
@@ -392,3 +395,5 @@
     <string name="action_share">Share</string>
 
 </resources>
+
+

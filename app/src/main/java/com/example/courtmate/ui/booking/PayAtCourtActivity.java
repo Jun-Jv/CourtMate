@@ -16,6 +16,10 @@ import com.example.courtmate.utils.CourtBookingStore;
 import com.example.courtmate.utils.MatchReminderScheduler;
 import com.google.android.material.button.MaterialButton;
 
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
+
 public class PayAtCourtActivity extends BaseActivity {
 
     public static final String EXTRA_VENUE_NAME = "extra_venue_name";
@@ -92,14 +96,15 @@ public class PayAtCourtActivity extends BaseActivity {
                 userRepository.getOrCreateUserForSession(this, userId -> {
                     if (userId == -1) {
                         btnConfirm.setEnabled(true);
-                        Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
                         return;
                     }
 
                     String safeVenue = (venueName != null && !venueName.trim().isEmpty())
                             ? venueName : "Sân cầu lông Tân Bình";
                     String safeAddress = (venueAddress != null) ? venueAddress : "";
-                    String safeDate = (dateLabel != null) ? dateLabel : "Tue, 19 Nov 2024";
+                    String safeDate = (dateLabel != null) ? dateLabel
+                            : new SimpleDateFormat("EEE, dd MMM yyyy", Locale.ENGLISH).format(new Date());
                     String safeTime = (timeSlot != null) ? timeSlot : "19:00 - 21:00";
                     String safeCourt = (courtName != null) ? courtName : "Court 2";
 
@@ -161,3 +166,4 @@ public class PayAtCourtActivity extends BaseActivity {
         }
     }
 }
+

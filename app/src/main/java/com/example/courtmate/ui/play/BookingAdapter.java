@@ -48,10 +48,19 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.tvBookingTitle.setText(item.getTitle());
         holder.tvBookingTime.setText(item.getTimeAndCourt());
 
-        if ("PENDING".equalsIgnoreCase(item.getStatus())) {
+        String status = item.getStatus();
+        if ("PENDING".equalsIgnoreCase(status)) {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_pending));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FEF3C7"));
             holder.tvBookingStatus.setTextColor(Color.parseColor("#B45309"));
+        } else if ("CANCELLED".equalsIgnoreCase(status)) {
+            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_cancelled));
+            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FDECEA"));
+            holder.tvBookingStatus.setTextColor(Color.parseColor("#D32F2F"));
+        } else if ("LEFT".equalsIgnoreCase(status)) {
+            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_left));
+            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#F1F3F4"));
+            holder.tvBookingStatus.setTextColor(Color.parseColor("#5F6368"));
         } else {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_confirmed));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#E6F4EA"));
@@ -69,8 +78,15 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
 
         // Bấm vào thẻ lịch đặt -> Mở màn hình Chi tiết đặt sân
         holder.itemView.setOnClickListener(v -> {
-            Intent intent = new Intent(context, BookingDetailActivity.class);
-            intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, item.getId());
+            String id = item.getId();
+            Intent intent;
+            if (id != null && id.startsWith("match:")) {
+                intent = new Intent(context, MatchDetailActivity.class);
+                intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, id.substring("match:".length()));
+            } else {
+                intent = new Intent(context, BookingDetailActivity.class);
+                intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, id);
+            }
             context.startActivity(intent);
         });
     }

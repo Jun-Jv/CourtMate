@@ -16,8 +16,11 @@ import com.google.gson.Gson;
 import com.google.gson.reflect.TypeToken;
 
 import java.lang.reflect.Type;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.UUID;
 
 public class BookingRepository {
@@ -31,6 +34,7 @@ public class BookingRepository {
 
     public interface BookingCallback {
         void onSuccess(int bookingId);
+
         void onError(String errorMessage);
     }
 
@@ -70,7 +74,8 @@ public class BookingRepository {
 
         List<BookingRecord> legacyRecords = null;
         try {
-            Type listType = new TypeToken<ArrayList<BookingRecord>>() {}.getType();
+            Type listType = new TypeToken<ArrayList<BookingRecord>>() {
+            }.getType();
             legacyRecords = new Gson().fromJson(json, listType);
         } catch (Exception e) {
             e.printStackTrace();
@@ -142,10 +147,10 @@ public class BookingRepository {
     }
 
     public void createDirectCourtBooking(Context context, int userId, String venueName, String venueAddress,
-                                        String receptionPhone, String dateLabel, String timeSlot,
-                                        String courtName, int hours, int unitPrice, int totalAmount,
-                                        String contactName, String contactPhone, double lat, double lon,
-                                        BookingCallback callback) {
+                                         String receptionPhone, String dateLabel, String timeSlot,
+                                         String courtName, int hours, int unitPrice, int totalAmount,
+                                         String contactName, String contactPhone, double lat, double lon,
+                                         BookingCallback callback) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
             try {
                 long suffix = 10000000L + (System.currentTimeMillis() % 89999999L);
@@ -159,7 +164,8 @@ public class BookingRepository {
                     b.venueName = (venueName != null && !venueName.trim().isEmpty()) ? venueName.trim() : "Sân cầu lông Tân Bình";
                     b.venueAddress = (venueAddress != null) ? venueAddress : "";
                     b.receptionPhone = (receptionPhone != null) ? receptionPhone : "028 3810 2024";
-                    b.bookingDate = (dateLabel != null) ? dateLabel : "Tue, 19 Nov 2024";
+                    b.bookingDate = (dateLabel != null) ? dateLabel
+                            : new SimpleDateFormat("EEE, dd MMM yyyy", Locale.ENGLISH).format(new Date());
                     b.startTime = (timeSlot != null && timeSlot.contains(" - ")) ? timeSlot.split(" - ")[0] : "19:00";
                     b.endTime = (timeSlot != null && timeSlot.contains(" - ")) ? timeSlot.split(" - ")[1] : "21:00";
                     b.courtName = (courtName != null) ? courtName : "Court 2";
@@ -216,8 +222,11 @@ public class BookingRepository {
                         throw new IllegalArgumentException("At least one time slot is required");
                     }
 
+                    if (field.maxPlayers <= 0) {
+                        throw new IllegalArgumentException("Venue maxPlayers must be > 0");
+                    }
+                    List<AppDatabase.SlotUsage> usage = db.bookingDao().getSlotUsage(field.sanId, date);
                     for (AppDatabase.TimeSlot s : slots) {
-                        List<AppDatabase.SlotUsage> usage = db.bookingDao().getSlotUsage(field.sanId, date);
                         for (AppDatabase.SlotUsage u : usage) {
                             if (u.slotId == s.slotId) {
                                 throw new IllegalStateException("Khung giờ " + s.startTime + " đã có người đặt");
@@ -337,8 +346,14 @@ public class BookingRepository {
 
     public void cancelBooking(int bookingId, int userId, Callback<Boolean> callback) {
         AppDatabase.databaseWriteExecutor.execute(() -> {
-            int rowsUpdated = db.bookingDao().cancelForUser(bookingId, userId, System.currentTimeMillis());
-            boolean success = (rowsUpdated > 0);
+            boolean success = db.runInTransaction(() -> {
+                int rowsUpdated = db.bookingDao().cancelForUser(bookingId, userId, System.currentTimeMillis());
+                if (rowsUpdated > 0) {
+                    db.participantDao().refundAll(bookingId);
+                    return true;
+                }
+                return false;
+            });
             mainHandler.post(() -> callback.onResult(success));
         });
     }

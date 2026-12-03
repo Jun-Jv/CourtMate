@@ -100,10 +100,9 @@ public class CancelBookingActivity extends BaseActivity {
                                 AppNotification.CATEGORY_MATCHES,
                                 AppNotification.TYPE_CANCELLED
                         );
-
                         Toast.makeText(
                                 CancelBookingActivity.this,
-                                getString(R.string.cancel_success),
+                                getString(R.string.error_generic),
                                 Toast.LENGTH_SHORT
                         ).show();
                         finish();
@@ -111,7 +110,7 @@ public class CancelBookingActivity extends BaseActivity {
                         btnCancel.setEnabled(true);
                         Toast.makeText(
                                 CancelBookingActivity.this,
-                                getString(R.string.error_occurred),
+                                getString(R.string.error_generic),
                                 Toast.LENGTH_SHORT
                         ).show();
                     }
