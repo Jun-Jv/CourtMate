@@ -25,10 +25,10 @@ import com.example.courtmate.model.MatchPricing;
 import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.CourtBookingStore;
+import com.example.courtmate.utils.GoogleMapsHelper;
+import com.example.courtmate.utils.LocationUtils;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
-import com.example.courtmate.utils.LocationUtils;
-import com.example.courtmate.utils.GoogleMapsHelper;
 import com.example.courtmate.utils.ShareHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -41,6 +41,9 @@ public class MatchDetailActivity extends BaseActivity {
     public static final String EXTRA_FALLBACK_LOCATION = "fallback_location";
     public static final String EXTRA_FALLBACK_LAT = "fallback_lat";
     public static final String EXTRA_FALLBACK_LON = "fallback_lon";
+
+    private static final double START_LAT = 10.870157;
+    private static final double START_LON = 106.788644;
 
     private Match match;
     private MaterialButton btnJoinMatch;
@@ -78,9 +81,9 @@ public class MatchDetailActivity extends BaseActivity {
 
                 match = new Match(
                         safeId,
-                        fallbackTitle.trim(),
                         getString(R.string.sport_badminton),
                         safeTime,
+                        fallbackTitle.trim(),
                         safeLocation,
                         4,
                         8,
