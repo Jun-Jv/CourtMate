@@ -15,12 +15,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.courtmate.R;
 import com.example.courtmate.db.AppDatabase;
 import com.example.courtmate.model.BookingItem;
-import com.example.courtmate.model.Club;
 import com.example.courtmate.repository.BookingRepository;
 import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.repository.UserRepository;
 import com.example.courtmate.ui.base.BaseActivity;
-import com.example.courtmate.utils.ClubManager;
 import com.google.android.material.tabs.TabLayout;
 
 import java.text.ParseException;
@@ -30,7 +28,6 @@ import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.Set;
 
 public class MyBookingsActivity extends BaseActivity {
 
@@ -141,6 +138,7 @@ public class MyBookingsActivity extends BaseActivity {
         List<BookingItem> items = new ArrayList<>();
         long now = System.currentTimeMillis();
 
+        // 1. Chỉ lấy các sân đã đặt (phân loại Sắp tới / Đã qua theo ngày & giờ so với hiện tại)
         for (AppDatabase.Booking rec : currentBookingEntities) {
             if (rec == null) continue;
 
@@ -169,11 +167,11 @@ public class MyBookingsActivity extends BaseActivity {
 
             String courtStr = (rec.courtName != null && rec.courtName.contains(" - "))
                     ? rec.courtName.split(" - ")[0]
-                    : (rec.courtName != null ? rec.courtName : "Court 2");
+                    : (rec.courtName != null ? rec.courtName : "S\u00E2n 2");
 
             String timeSlotStr = (rec.startTime != null && rec.endTime != null)
                     ? rec.startTime + " - " + rec.endTime
-                    : "19:00 - 21:00";
+                    : "18:00 - 19:00";
             String timeAndCourt = timeSlotStr + " \u00B7 " + courtStr;
 
             String displayId = (rec.legacyBookingId != null && !rec.legacyBookingId.isEmpty())
@@ -199,6 +197,7 @@ public class MyBookingsActivity extends BaseActivity {
             ));
         }
 
+        // 2. Chỉ lấy các kèo đã tham gia (phân loại Sắp tới / Đã qua theo thời gian so với hiện tại)
         for (AppDatabase.JoinedMatch jm : currentMatchEntities) {
             if (jm == null) continue;
 
@@ -243,27 +242,6 @@ public class MyBookingsActivity extends BaseActivity {
                     isItemUpcoming,
                     jm.latitude,
                     jm.longitude
-            ));
-        }
-
-        // Danh sách CLB đã tham gia / đã rời (xóa khối này nếu chỉ muốn hiện đặt sân và trận đấu)
-        Set<String> leftClubIds = ClubManager.getLeftClubIds(this);
-        for (Club club : Club.sampleClubs()) {
-            boolean joined = ClubManager.isJoined(this, club.getId());
-            boolean left = !joined && leftClubIds.contains(club.getId());
-            if (!joined && !left) continue;
-            if (joined != showingUpcoming) continue;
-
-            items.add(new BookingItem(
-                    "club:" + club.getId(),
-                    club.getName(),
-                    "--",
-                    "CLUB",
-                    club.getAddress() != null ? club.getAddress() : "",
-                    joined ? "JOINED" : "LEFT",
-                    joined,
-                    club.getLatitude(),
-                    club.getLongitude()
             ));
         }
 

@@ -56,7 +56,7 @@ public final class ClubChatManager {
                         Context.MODE_PRIVATE
                 )
                 .edit()
-                .putStringSet(getUserKey(), set)
+                .putStringSet(getUserKey(), new HashSet<>(set))
                 .apply();
     }
 
@@ -98,5 +98,15 @@ public final class ClubChatManager {
         joined.remove(clubId);
 
         saveJoinedSet(context, joined);
+    }
+
+    // Chỉ đếm các câu lạc bộ đã tham gia nhóm chat
+    public static int getJoinedClubChatsCount(Context context) {
+
+        if (context == null) {
+            return 0;
+        }
+
+        return getJoinedSet(context).size();
     }
 }
