@@ -69,7 +69,7 @@ public class CancelBookingActivity extends BaseActivity {
                     tvTotal.setText(getString(R.string.cancel_total, CourtBookingStore.formatVnd((int) booking.totalPrice)));
                 } else {
                     tvSubtitle.setText(getString(R.string.cancel_default_subtitle));
-                    tvTotal.setText(getString(R.string.cancel_total, "240.000đ"));
+                    tvTotal.setText(getString(R.string.cancel_total, CourtBookingStore.formatVnd(240000)));
                 }
             });
         });

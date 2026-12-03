@@ -138,7 +138,7 @@
     <string name="booked_by">Booked by: %1$s</string>
 
     <string name="cancel_this_booking">Cancel this booking?</string>
-    <string name="paid_in_app">Paid in this app: 0đ</string>
+    <string name="paid_in_app">Paid in this app: 0 VND</string>
     <string name="no_payment_collected">No payment was collected by this app.</string>
     <string name="why_cancelling">Why are you cancelling?</string>
     <string name="cancellation_note">Cancelling releases your court. For the venue\'s cancellation terms or any direct payment questions, contact reception.</string>
@@ -224,7 +224,7 @@
     <string name="cancel_title">Cancel booking</string>
     <string name="cancel_question">Cancel this booking?</string>
     <string name="cancel_total">Booking total: %1$s</string>
-    <string name="cancel_paid">Paid in this app: 0đ</string>
+    <string name="cancel_paid">Paid in this app: 0 VND</string>
     <string name="cancel_payment">Payment: Pay at court</string>
     <string name="cancel_no_payment">No payment was collected by this app.</string>
     <string name="cancel_reason_title">Why are you cancelling?</string>

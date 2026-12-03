@@ -5,6 +5,11 @@
     <string name="chat_empty">No chat groups yet</string>
     <string name="chat_hint">Type a message</string>
     <string name="chat_send">Send</string>
+    <string name="chat_back">Go back</string>
+    <string name="chat_group_subtitle">Group chat</string>
+    <string name="chat_sent">Sent</string>
+    <string name="chat_today">Today</string>
+    <string name="chat_yesterday">Yesterday</string>
     <string name="chat_login_required">Please log in first</string>
     <string name="chat_send_failed">Failed to send message</string>
 </resources>
