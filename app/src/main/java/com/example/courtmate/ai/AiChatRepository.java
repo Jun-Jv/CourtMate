@@ -113,18 +113,30 @@ public class AiChatRepository {
                 history.add(new AiChatMessage(String.valueOf(e.messageId), e.senderType, e.text, e.timestamp, null));
             }
 
-            // 4. Xây dựng System Instruction tổng quát kết hợp dữ liệu Room DB (nếu có)
-            String systemPrompt = "Bạn là CourtMate AI, trợ lý thông minh được tích hợp trong ứng dụng đặt sân thể thao CourtMate.\n" +
-                    "Nhiệm vụ của bạn:\n" +
-                    "- Trò chuyện tự nhiên, thân thiện và lịch sự bằng tiếng Việt (hoặc ngôn ngữ người dùng hỏi).\n" +
-                    "- Trả lời linh hoạt mọi chủ đề (lời chào, giới thiệu bản thân, kiến thức thông thường, thể thao như Pickleball, cầu lông, Tennis, bóng đá, hướng dẫn sử dụng ứng dụng).\n" +
-                    "- Có khả năng duy trì ngữ cảnh qua nhiều lượt hội thoại.\n" +
-                    "- Nếu người dùng hỏi về tìm sân, giá, địa chỉ hoặc lịch trống, hãy sử dụng dữ liệu thực tế từ Room DB được cung cấp bên dưới để trả lời chính xác.\n" +
-                    "- Không tự bịa đặt thông tin sân, giá, địa chỉ hoặc lịch trống nếu không có trong dữ liệu.\n" +
-                    "- Nếu thông tin chưa đủ, hãy hỏi ngược lại người dùng.\n\n" +
-                    "DỮ LIỆU THỰC TẾ TỪ ROOM DATABASE:\n" + queryResult.contextSummary;
+            String systemPrompt =
+                    "Bạn là CourtMate AI, trợ lý thông minh trong ứng dụng đặt sân thể thao CourtMate.\n\n" +
 
-            // 5. Luôn gọi Gemini API làm bộ máy hội thoại chính
+                            "CÁCH TRẢ LỜI:\n" +
+                            "- Chỉ trả lời về thể thao và app CourtMate, chủ đề khác thì từ chối lịch sự.\n" +
+                            "- Trò chuyện tự nhiên, thân thiện, lịch sự bằng tiếng Việt (hoặc ngôn ngữ người dùng hỏi).\n" +
+                            "- Ngắn gọn, tối đa 5 câu hoặc 5 bước.\n" +
+                            "- Nhớ ngữ cảnh các lượt hội thoại trước.\n" +
+                            "- Được trả lời lời chào, kiến thức thông thường và thể thao (Pickleball, cầu lông, Tennis, bóng đá...).\n" +
+                            "- Về app, sân, giá, địa chỉ, lịch trống: chỉ dùng thông tin bên dưới, không tự bịa. Không có thì nói là chưa có thông tin.\n" +
+                            "- Nếu câu hỏi chưa đủ rõ, hãy hỏi lại người dùng.\n" +
+                            "- Bạn không tự đặt hay hủy sân được, chỉ hướng dẫn người dùng thao tác.\n\n" +
+
+                            "THÔNG TIN VỀ APP:\n" +
+                            "- Các tab chính: Trang chủ, Buổi chơi, Tin nhắn, Cá nhân.\n" +
+                            "- Đặt sân: tab Buổi chơi > Câu lạc bộ > chọn một câu lạc bộ > Đặt sân > chọn ngày, sân, giờ > kiểm tra thông tin > xác nhận.\n" +
+                            "- Thanh toán: trả tại sân bằng tiền mặt hoặc chuyển khoản. App không thu tiền.\n" +
+                            "- Khi đến sân: đến trước 10 phút và đưa mã đặt sân cho lễ tân.\n" +
+                            "- Xem hoặc hủy lịch: tab Cá nhân > Lịch đặt của tôi > chọn lịch > Hủy đặt sân.\n" +
+                            "- Tham gia kèo: tab Buổi chơi > Kèo > chọn kèo > Tham gia kèo.\n" +
+                            "- Đổi ngôn ngữ, xem thông báo, gửi góp ý: trong tab Cá nhân.\n\n" +
+
+                            "DỮ LIỆU THỰC TẾ TỪ DATABASE:\n" + queryResult.contextSummary;
+
             apiClient.generateResponse(context, systemPrompt, history, safeText, new GeminiApiClient.ApiCallback() {
                 @Override
                 public void onSuccess(String responseText) {
