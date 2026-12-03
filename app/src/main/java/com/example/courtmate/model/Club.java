@@ -89,6 +89,7 @@ public class Club {
         if (clubsCache == null) {
             clubsCache = new ArrayList<>();
 
+            // --- 12 CLB GỐC (GIỮ NGUYÊN ID) ---
             clubsCache.add(new Club(
                     "club_nong_lam",
                     "Nhà thi đấu Trường Đại học Nông Lâm",
@@ -207,6 +208,131 @@ public class Club {
                     84, 2, 1,
                     "Khu vực Gò Vấp, TP. Hồ Chí Minh",
                     10.8380, 106.6650
+            ));
+
+            // --- 12 SÂN / CLB MỚI ---
+            // Badminton (+3)
+            clubsCache.add(new Club(
+                    "club_quan10_badminton",
+                    "CLB Cầu lông Quận 10 Arena",
+                    "Cụm 6 sân thảm PVC đạt chuẩn, đèn chống chói, tổ chức kèo đánh đôi mỗi tối.",
+                    "Badminton",
+                    142, 6, 6,
+                    "Đường Thành Thái, Quận 10, TP. Hồ Chí Minh",
+                    10.7735, 106.6675
+            ));
+
+            clubsCache.add(new Club(
+                    "club_binh_thanh_badminton",
+                    "Binh Thanh Smash Hub",
+                    "Sân cầu lông trong nhà có bãi đỗ xe rộng, nhận giao lưu vãng lai và thuê theo tháng.",
+                    "Badminton",
+                    108, 4, 5,
+                    "Đường Điện Biên Phủ, Bình Thạnh, TP. Hồ Chí Minh",
+                    10.8065, 106.7140
+            ));
+
+            clubsCache.add(new Club(
+                    "club_quan9_badminton",
+                    "Linh Trung - Quận 9 Badminton",
+                    "Không gian thoáng, giá mềm cho sinh viên khu vực Thủ Đức và Quận 9.",
+                    "Badminton",
+                    130, 5, 4,
+                    "Đường Lê Văn Việt, TP. Thủ Đức",
+                    10.8460, 106.7860
+            ));
+
+            // Pickleball (+3)
+            clubsCache.add(new Club(
+                    "club_lang_dh_pickleball",
+                    "Làng Đại Học Pickleball Club",
+                    "Cụm sân Pickleball ngoài trời có mái che, giao lưu sôi nổi buổi chiều tối.",
+                    "Pickleball",
+                    96, 4, 4,
+                    "Khu đô thị ĐHQG, TP. Thủ Đức - Dĩ An",
+                    10.8780, 106.8010
+            ));
+
+            clubsCache.add(new Club(
+                    "club_an_phu_pickleball",
+                    "An Phu Pickleball Court",
+                    "Mặt sân tiêu chuẩn thi đấu, có cho thuê vợt và bóng tại quầy lễ tân.",
+                    "Pickleball",
+                    124, 5, 4,
+                    "Phường An Phú, TP. Thủ Đức",
+                    10.7985, 106.7480
+            ));
+
+            clubsCache.add(new Club(
+                    "club_tan_phu_pickleball",
+                    "Tan Phu Pickleball Social",
+                    "Nhóm chơi hòa đồng, có hướng dẫn luật cơ bản cho người mới tập làm quen.",
+                    "Pickleball",
+                    78, 3, 3,
+                    "Đường Lũy Bán Bích, Quận Tân Phú, TP. Hồ Chí Minh",
+                    10.7910, 106.6280
+            ));
+
+            // Football (+3)
+            clubsCache.add(new Club(
+                    "club_khu_b_football",
+                    "Sân bóng đá Sinh viên Khu B",
+                    "Cụm sân 5 và sân 7 cỏ nhân tạo mới thay, phục vụ kèo sinh viên cả tuần.",
+                    "Football",
+                    210, 8, 5,
+                    "Khu vực Ký túc xá Khu B ĐHQG, TP. Thủ Đức",
+                    10.8820, 106.7830
+            ));
+
+            clubsCache.add(new Club(
+                    "club_quan9_football",
+                    "Thu Duc 7v7 Football Arena",
+                    "Hệ thống sân 7 rộng rãi, đèn LED sáng rõ, có căn-tin và khu nghỉ mát.",
+                    "Football",
+                    148, 6, 4,
+                    "Đường Đỗ Xuân Hợp, TP. Thủ Đức",
+                    10.8425, 106.7950
+            ));
+
+            clubsCache.add(new Club(
+                    "club_quan7_football",
+                    "District 7 Mini Pitch Club",
+                    "Cộng đồng đá phủi lịch sự, chia đội cân bằng, thường xuyên tổ chức giải giao hữu.",
+                    "Football",
+                    132, 5, 3,
+                    "Đường Nguyễn Thị Thập, Quận 7, TP. Hồ Chí Minh",
+                    10.7290, 106.7120
+            ));
+
+            // Volleyball (+3)
+            clubsCache.add(new Club(
+                    "club_phu_tho_volleyball",
+                    "Phu Tho Volleyball Club",
+                    "Sân bóng chuyền trong nhà mặt gỗ tiêu chuẩn, quy tụ nhiều đội trình độ khá.",
+                    "Volleyball",
+                    145, 5, 3,
+                    "Đường Lý Thường Kiệt, Quận 11, TP. Hồ Chí Minh",
+                    10.7685, 106.6575
+            ));
+
+            clubsCache.add(new Club(
+                    "club_quan3_volleyball",
+                    "District 3 Volleyball Squad",
+                    "Nhóm bóng chuyền giao lưu sau giờ làm, không khí vui vẻ và hỗ trợ kỹ thuật.",
+                    "Volleyball",
+                    89, 3, 2,
+                    "Đường Võ Văn Tần, Quận 3, TP. Hồ Chí Minh",
+                    10.7820, 106.6880
+            ));
+
+            clubsCache.add(new Club(
+                    "club_binh_tan_volleyball",
+                    "Binh Tan Volleyball Center",
+                    "Sân rộng, có cả bóng chuyền da và bóng chuyền hơi cho mọi lứa tuổi.",
+                    "Volleyball",
+                    94, 4, 2,
+                    "Đường Tên Lửa, Quận Bình Tân, TP. Hồ Chí Minh",
+                    10.7650, 106.6050
             ));
         }
 
