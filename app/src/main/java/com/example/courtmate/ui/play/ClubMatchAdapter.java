@@ -19,6 +19,7 @@ import com.example.courtmate.model.Match;
 import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
+import com.example.courtmate.utils.LocationUtils;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
@@ -62,9 +63,28 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
         holder.tvTitle.setText(match.getTitle());
         holder.tvPlayers.setText(holder.itemView.getContext().getString(R.string.match_players_count, match.getCurrentPlayers(), match.getMaxPlayers()));
 
-        holder.tvLocation.setText("📍 " + match.getLocation());
-        RouteHelper.getDistanceAsync(club.getLatitude(), club.getLongitude(), distanceText -> {
-            holder.tvLocation.setText("📍 " + match.getLocation() + " · " + distanceText);
+        String matchId = match.getId();
+        holder.boundMatchId = matchId;
+        holder.tvLocation.setText("📍 " + match.getLocation() + " · -- km");
+        LocationUtils.getCurrentLocation(holder.itemView.getContext(), location -> {
+            if (location == null) return;
+            RouteHelper.getDistanceAsync(
+                    location.getLatitude(),
+                    location.getLongitude(),
+                    match.getLatitude(),
+                    match.getLongitude(),
+                    distanceText -> {
+                        int currentPosition = holder.getBindingAdapterPosition();
+                        if (currentPosition != RecyclerView.NO_POSITION
+                                && currentPosition < matches.size()
+                                && matches.get(currentPosition).getId().equals(matchId)
+                                && matchId.equals(holder.boundMatchId)) {
+                            holder.tvLocation.setText(
+                                    "📍 " + match.getLocation() + " · " + distanceText
+                            );
+                        }
+                    }
+            );
         });
 
         if (match.isJoined()) {
@@ -156,6 +176,7 @@ public class ClubMatchAdapter extends RecyclerView.Adapter<ClubMatchAdapter.Matc
     static class MatchViewHolder extends RecyclerView.ViewHolder {
         TextView tvSport, tvTime, tvTitle, tvLocation, tvPlayers;
         MaterialButton btnJoin;
+        String boundMatchId;
 
         public MatchViewHolder(@NonNull View itemView) {
             super(itemView);

@@ -34,6 +34,10 @@ android {
             "String", "FREEMODEL_API_KEY",
             "\"${localProps.getProperty("FREEMODEL_API_KEY", "")}\""
         )
+        buildConfigField(
+            "String", "GRAPHHOPPER_API_KEY",
+            "\"${localProps.getProperty("GRAPHHOPPER_API_KEY", "")}\""
+        )
     }
 
     buildFeatures {
@@ -88,4 +92,5 @@ dependencies {
     implementation("com.google.code.gson:gson:2.11.0")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 }

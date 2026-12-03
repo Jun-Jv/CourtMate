@@ -28,6 +28,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHolder> {
 
     private List<Match> matches;
+    private double originLatitude;
+    private double originLongitude;
+    private boolean hasOrigin;
+    private long originGeneration;
 
     public MatchAdapter(List<Match> matches) {
         this.matches = matches;
@@ -35,6 +39,20 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
 
     public void updateData(List<Match> newMatches) {
         this.matches = newMatches;
+        notifyDataSetChanged();
+    }
+
+    public void setOrigin(double latitude, double longitude) {
+        originLatitude = latitude;
+        originLongitude = longitude;
+        hasOrigin = true;
+        originGeneration++;
+        notifyDataSetChanged();
+    }
+
+    public void clearOrigin() {
+        hasOrigin = false;
+        originGeneration++;
         notifyDataSetChanged();
     }
 
@@ -63,27 +81,33 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
                 )
         );
 
-        holder.tvLocation.setText("\uD83D\uDCCD " + match.getLocation());
-
         String matchId = match.getId();
+        long boundGeneration = originGeneration;
+        holder.boundMatchId = matchId;
+        holder.boundOriginGeneration = boundGeneration;
+        holder.tvLocation.setText("\uD83D\uDCCD " + match.getLocation() + " \u00B7 -- km");
 
-        RouteHelper.getDistanceAsync(
-                match.getLatitude(),
-                match.getLongitude(),
-                distanceText -> {
-                    int currentPosition = holder.getBindingAdapterPosition();
-
-                    if (currentPosition != RecyclerView.NO_POSITION
-                            && currentPosition < matches.size()
-                            && matches.get(currentPosition).getId().equals(matchId)) {
-
-                        holder.tvLocation.setText(
-                                "\uD83D\uDCCD " + match.getLocation()
-                                        + " \u00B7 " + distanceText
-                        );
+        if (hasOrigin) {
+            RouteHelper.getDistanceAsync(
+                    originLatitude,
+                    originLongitude,
+                    match.getLatitude(),
+                    match.getLongitude(),
+                    distanceText -> {
+                        int currentPosition = holder.getBindingAdapterPosition();
+                        if (currentPosition != RecyclerView.NO_POSITION
+                                && currentPosition < matches.size()
+                                && matches.get(currentPosition).getId().equals(matchId)
+                                && matchId.equals(holder.boundMatchId)
+                                && holder.boundOriginGeneration == boundGeneration) {
+                            holder.tvLocation.setText(
+                                    "\uD83D\uDCCD " + match.getLocation()
+                                            + " \u00B7 " + distanceText
+                            );
+                        }
                     }
-                }
-        );
+            );
+        }
 
         updateJoinButtonUI(holder.btnJoin, match.isJoined(), holder.itemView);
 
@@ -254,6 +278,8 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
 
         TextView tvSport, tvTime, tvTitle, tvLocation, tvPlayers;
         MaterialButton btnJoin;
+        String boundMatchId;
+        long boundOriginGeneration;
 
         public MatchViewHolder(@NonNull View itemView) {
             super(itemView);
