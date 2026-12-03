@@ -6,6 +6,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
+import com.example.courtmate.BuildConfig;
 import com.example.courtmate.model.AiChatMessage;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
@@ -27,7 +28,7 @@ import okhttp3.ResponseBody;
 public class GeminiApiClient {
 
     private static final String TAG = "GeminiApiClient";
-    public static final String DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+    public static final String DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite";
     private static final String BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models/";
     private static final MediaType JSON_MEDIA_TYPE = MediaType.parse("application/json; charset=utf-8");
 
@@ -40,13 +41,14 @@ public class GeminiApiClient {
 
     public interface ApiCallback {
         void onSuccess(String responseText);
+
         void onError(String errorMessage);
     }
 
     public GeminiApiClient() {
         this.client = new OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
-                .readTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(60, TimeUnit.SECONDS)
                 .writeTimeout(15, TimeUnit.SECONDS)
                 .build();
         this.gson = new Gson();
@@ -61,7 +63,7 @@ public class GeminiApiClient {
                 return customKey.trim();
             }
         }
-        return "";
+        return BuildConfig.GEMINI_API_KEY;
     }
 
     public static void saveApiKey(Context context, String apiKey) {
@@ -78,12 +80,13 @@ public class GeminiApiClient {
             return;
         }
 
-        String url = BASE_URL + DEFAULT_GEMINI_MODEL + ":generateContent?key=" + apiKey;
+        String url = BASE_URL + DEFAULT_GEMINI_MODEL + ":generateContent";
         String jsonPayload = buildRequestBodyJson(systemPrompt, history, userPrompt);
 
         RequestBody body = RequestBody.create(jsonPayload, JSON_MEDIA_TYPE);
         Request request = new Request.Builder()
                 .url(url)
+                .addHeader("x-goog-api-key", apiKey)
                 .post(body)
                 .build();
 
