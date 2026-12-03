@@ -153,7 +153,7 @@
 
     <!-- Cancel Booking -->
     <string name="cancel_this_booking">Bạn có chắc muốn hủy lịch đặt này?</string>
-    <string name="paid_in_app">Đã thanh toán trong ứng dụng: 0đ</string>
+    <string name="paid_in_app">Đã thanh toán trong ứng dụng: 0 VND</string>
     <string name="no_payment_collected">Ứng dụng chưa thu bất kỳ khoản thanh toán nào.</string>
     <string name="why_cancelling">Lý do bạn muốn hủy?</string>
     <string name="cancellation_note">Việc hủy sẽ giải phóng sân đã đặt. Nếu có thắc mắc về chính sách hủy hoặc khoản thanh toán trực tiếp, vui lòng liên hệ quầy lễ tân.</string>
@@ -242,7 +242,7 @@
     <string name="cancel_title">Hủy đặt sân</string>
     <string name="cancel_question">Bạn có chắc muốn hủy lịch đặt này?</string>
     <string name="cancel_total">Tổng tiền đặt sân: %1$s</string>
-    <string name="cancel_paid">Đã thanh toán trong ứng dụng: 0đ</string>
+    <string name="cancel_paid">Đã thanh toán trong ứng dụng: 0 VND</string>
     <string name="cancel_payment">Thanh toán: Tại sân</string>
     <string name="cancel_no_payment">Ứng dụng chưa thu bất kỳ khoản thanh toán nào.</string>
     <string name="cancel_reason_title">Lý do bạn muốn hủy?</string>

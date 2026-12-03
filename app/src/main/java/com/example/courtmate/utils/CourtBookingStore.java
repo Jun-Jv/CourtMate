@@ -182,7 +182,10 @@ public class CourtBookingStore {
     }
 
     public static String formatVnd(int amount) {
-        NumberFormat formatter = NumberFormat.getNumberInstance(Locale.GERMANY);
-        return formatter.format(amount) + "đ";
+        NumberFormat formatter = NumberFormat.getNumberInstance(new Locale("vi", "VN"));
+        formatter.setGroupingUsed(true);
+        formatter.setMaximumFractionDigits(0);
+        formatter.setMinimumFractionDigits(0);
+        return formatter.format(amount) + " VND";
     }
 }

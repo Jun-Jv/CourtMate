@@ -5,7 +5,7 @@
 
     <color name="cm_green_dark">#0B6B4B</color>
     <color name="cm_green">#087F5B</color>
-    <color name="cm_green_light">#EAF4EF</color>
+    <color name="cm_green_light">#E6F4EA</color>
     <color name="cm_blob">#2E9E6F</color>
     <color name="cm_pill_bg">#DDF2E6</color>
     <color name="cm_bg">#F3F7F5</color>
@@ -17,4 +17,12 @@
     <color name="cm_text_main">#222222</color>
     <color name="cm_text_sub">#5F6B66</color>
     <color name="cm_facebook">#1877F2</color>
+
+    <color name="chat_bg">#F1F8F5</color>
+    <color name="chat_input_hint">#91A29A</color>
+    <color name="chat_timestamp">#82958C</color>
+    <color name="chat_avatar_peach">#F6C6B5</color>
+    <color name="chat_avatar_blue">#BFDCF1</color>
+    <color name="chat_avatar_yellow">#F5DFA0</color>
+    <color name="chat_avatar_lavender">#D7C8EE</color>
 </resources>
