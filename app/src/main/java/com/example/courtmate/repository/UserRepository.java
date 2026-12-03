@@ -63,6 +63,17 @@ public class UserRepository {
                         user = newUser;
                     } catch (Exception e) {
                         user = db.userDao().getByFirebaseUid(uid);
+                        if (user == null) {
+                            // có thể trùng phone (unique) -> thử lại không kèm phone
+                            try {
+                                newUser.phone = null;
+                                long id = db.userDao().insert(newUser);
+                                newUser.userId = (int) id;
+                                user = newUser;
+                            } catch (Exception ignored) {
+                                user = db.userDao().getByFirebaseUid(uid);
+                            }
+                        }
                     }
                 }
             } else {
@@ -126,6 +137,16 @@ public class UserRepository {
                     user = newUser;
                 } catch (Exception e) {
                     user = db.userDao().getByFirebaseUid(firebaseUid);
+                    if (user == null) {
+                        try {
+                            newUser.phone = null;
+                            long insertedId = db.userDao().insert(newUser);
+                            newUser.userId = (int) insertedId;
+                            user = newUser;
+                        } catch (Exception ignored) {
+                            user = db.userDao().getByFirebaseUid(firebaseUid);
+                        }
+                    }
                 }
             }
             final int userId = (user != null) ? user.userId : -1;

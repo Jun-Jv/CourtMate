@@ -115,6 +115,7 @@ public class ChatRoomActivity extends BaseActivity {
                 .addSnapshotListener((snapshot, error) -> {
                     if (error != null) {
                         Log.e(TAG, "Listen failed", error);
+                        Toast.makeText(ChatRoomActivity.this, String.valueOf(error.getMessage()), Toast.LENGTH_LONG).show();
                         return;
                     }
                     if (snapshot == null) {

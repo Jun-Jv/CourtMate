@@ -5,6 +5,8 @@ import android.content.SharedPreferences;
 import android.os.Handler;
 import android.os.Looper;
 
+import androidx.lifecycle.LiveData;
+
 import com.example.courtmate.db.AppDatabase;
 import com.example.courtmate.model.BookingRecord;
 import com.example.courtmate.model.Match;
@@ -32,7 +34,12 @@ public class JoinedMatchRepository {
         this.mainHandler = new Handler(Looper.getMainLooper());
     }
 
-    public void joinMatch(Context context, Match match, String title, String time, String location, Callback<Boolean> callback) {
+    public LiveData<List<AppDatabase.JoinedMatch>> observeAllMatches(int userId) {
+        return db.joinedMatchDao().observeAllMatches(userId);
+    }
+
+    public void joinMatch(Context context, Match match, String title, String time,
+                          String location, Callback<Boolean> callback) {
         if (match == null || match.getId() == null || match.getId().trim().isEmpty()) {
             if (callback != null) callback.onResult(false);
             return;
@@ -45,7 +52,9 @@ public class JoinedMatchRepository {
         final double lat = match.getLatitude();
         final double lon = match.getLongitude();
 
-        userRepository.getOrCreateUserForSession(context, userId -> {
+        userRepository.getOrCreateUserForSession(context, userId ->
+
+        {
             if (userId == -1) {
                 if (callback != null) callback.onResult(false);
                 return;

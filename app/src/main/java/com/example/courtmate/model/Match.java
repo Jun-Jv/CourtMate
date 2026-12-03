@@ -313,6 +313,17 @@ public class Match {
             }
         }
 
+        // Cache club có thể chưa được nạp (vd: vừa mở lại app) -> nạp rồi tìm lại
+        for (Club club : Club.sampleClubs()) {
+            for (Match match : getMatchesForClub(club)) {
+                if (match.getId().equals(id)) {
+                    return match;
+                }
+            }
+        }
+
         return null;
     }
 }
+
+

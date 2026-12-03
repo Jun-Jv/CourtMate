@@ -59,7 +59,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public String phone;
         public String password;
 
-        public User() {}
+        public User() {
+        }
 
         @Ignore
         public User(String name, String phone, String password) {
@@ -86,7 +87,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public int maxPlayers;
         public String imageUrl;
 
-        public SanField() {}
+        public SanField() {
+        }
 
         @Ignore
         public SanField(String name, String type, String address, double latitude, double longitude,
@@ -123,7 +125,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public String endTime;
         public Double price;
 
-        public TimeSlot() {}
+        public TimeSlot() {
+        }
 
         @Ignore
         public TimeSlot(int sanId, String startTime, String endTime) {
@@ -218,7 +221,8 @@ public abstract class AppDatabase extends RoomDatabase {
         @ColumnInfo(defaultValue = "0")
         public int slotOrder = 0;
 
-        public BookingSlot() {}
+        public BookingSlot() {
+        }
 
         @Ignore
         public BookingSlot(int bookingId, int slotId, int slotOrder) {
@@ -252,7 +256,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public String paymentMethod;
         public Long paidAt;
 
-        public BookingParticipant() {}
+        public BookingParticipant() {
+        }
 
         @Ignore
         public BookingParticipant(int bookingId, int userId) {
@@ -457,6 +462,9 @@ public abstract class AppDatabase extends RoomDatabase {
         @Query("SELECT * FROM joined_matches WHERE userId = :userId AND status = 'JOINED' ORDER BY joinedAt DESC")
         LiveData<List<JoinedMatch>> observeJoinedMatches(int userId);
 
+        @Query("SELECT * FROM joined_matches WHERE userId = :userId ORDER BY joinedAt DESC")
+        LiveData<List<JoinedMatch>> observeAllMatches(int userId);
+
         @Query("SELECT * FROM joined_matches WHERE userId = :userId AND status = 'JOINED' ORDER BY joinedAt DESC")
         List<JoinedMatch> getJoinedMatchesSync(int userId);
 
@@ -486,12 +494,19 @@ public abstract class AppDatabase extends RoomDatabase {
     }
 
     public abstract UserDao userDao();
+
     public abstract FieldDao fieldDao();
+
     public abstract TimeSlotDao timeSlotDao();
+
     public abstract BookingDao bookingDao();
+
     public abstract BookingSlotDao bookingSlotDao();
+
     public abstract ParticipantDao participantDao();
+
     public abstract JoinedMatchDao joinedMatchDao();
+
     public abstract MigrationMarkerDao migrationMarkerDao();
 
     private static volatile AppDatabase INSTANCE;

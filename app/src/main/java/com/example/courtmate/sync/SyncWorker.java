@@ -46,7 +46,8 @@ public class SyncWorker extends Worker {
         for (AppDatabase.Booking b : pendingBookings) {
             try {
                 if ("PENDING_SYNC".equals(b.chatRoomSyncStatus)) {
-                    Tasks.await(ChatRepository.createRoom(b.bookingId, b.sanId, b.userId), 15, TimeUnit.SECONDS);
+                    int sanId = (b.sanId != null) ? b.sanId : 0;
+                    Tasks.await(ChatRepository.createRoom(b.bookingId, sanId, b.userId), 15, TimeUnit.SECONDS);
                     b.chatRoomSyncStatus = "SYNCED";
                 }
                 b.syncStatus = "SYNCED";
@@ -71,6 +72,6 @@ public class SyncWorker extends Worker {
                 .build();
 
         WorkManager.getInstance(context.getApplicationContext())
-                .enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.KEEP, syncRequest);
+                .enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.APPEND_OR_REPLACE, syncRequest);
     }
 }

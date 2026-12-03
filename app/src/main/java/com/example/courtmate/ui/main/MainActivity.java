@@ -20,10 +20,8 @@ import androidx.navigation.fragment.NavHostFragment;
 
 import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
-import com.example.courtmate.utils.MatchReminderScheduler;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
-import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends BaseActivity {
 
@@ -123,16 +121,6 @@ public class MainActivity extends BaseActivity {
                     }
                 }
         );
-
-        // Test thông báo ngay: mốc -2h sẽ bắn sau ~1 phút kể từ lúc mở app
-        long now = System.currentTimeMillis();
-        long testStartMillis = now + TimeUnit.HOURS.toMillis(2) + TimeUnit.MINUTES.toMillis(1);
-        MatchReminderScheduler.scheduleReminders(
-                this,
-                "test_booking_0503_" + now,
-                "Court 2 - Indoor (05:03 - 06:03)",
-                "Sân cầu lông Tân Bình",
-                testStartMillis
-        );
     }
 }
+
