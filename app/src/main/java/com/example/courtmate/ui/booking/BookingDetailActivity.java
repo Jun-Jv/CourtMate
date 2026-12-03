@@ -4,7 +4,6 @@ import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -26,14 +25,12 @@ import com.example.courtmate.ui.main.MainActivity;
 import com.example.courtmate.utils.CourtBookingStore;
 import com.example.courtmate.utils.RatingStore;
 import com.example.courtmate.utils.ShareHelper;
+import com.example.courtmate.utils.GoogleMapsHelper;
 import com.google.android.material.button.MaterialButton;
 
 public class BookingDetailActivity extends BaseActivity {
 
     public static final String EXTRA_BOOKING_ID = "extra_booking_id";
-
-    private static final double START_LAT = 10.870157;
-    private static final double START_LON = 106.788644;
 
     private String bookingId;
     private AppDatabase.Booking bookingEntity;
@@ -151,14 +148,9 @@ public class BookingDetailActivity extends BaseActivity {
     }
 
     private void openMap(double endLat, double endLon) {
-        String mapUrl = "https://www.google.com/maps/dir/?api=1"
-                + "&origin=" + START_LAT + "," + START_LON
-                + "&destination=" + endLat + "," + endLon
-                + "&travelmode=driving";
-
         Intent intent = new Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse(mapUrl)
+                GoogleMapsHelper.directionsUri(endLat, endLon)
         );
 
         try {

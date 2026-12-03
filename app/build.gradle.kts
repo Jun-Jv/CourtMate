@@ -26,6 +26,10 @@ android {
             "String", "GEMINI_API_KEY",
             "\"${localProps.getProperty("GEMINI_API_KEY", "")}\""
         )
+        buildConfigField(
+            "String", "GRAPHHOPPER_API_KEY",
+            "\"${localProps.getProperty("GRAPHHOPPER_API_KEY", "")}\""
+        )
     }
 
     buildFeatures {
@@ -78,6 +82,7 @@ dependencies {
 
     implementation("com.facebook.android:facebook-android-sdk:17.0.0")
     implementation("com.google.code.gson:gson:2.11.0")
+    implementation("com.google.android.gms:play-services-location:21.3.0")
 
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }

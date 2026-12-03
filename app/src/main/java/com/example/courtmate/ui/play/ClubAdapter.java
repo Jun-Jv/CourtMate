@@ -109,12 +109,40 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
         }
 
         private void bindClubMeta(Club club) {
-            double distance = LocationUtils.calculateDistance(10.870157, 106.788644, club.getLatitude(), club.getLongitude());
-            String distanceStr = itemView.getContext().getString(R.string.club_distance_km, distance);
             int memberCount = ClubManager.getAdjustedMemberCount(itemView.getContext(), club);
             tvDesc.setText(itemView.getContext().getString(
-                    R.string.club_description_meta, club.getSport(), memberCount,
-                    distanceStr, club.getDescription()));
+                    R.string.club_description_meta,
+                    club.getSport(),
+                    memberCount,
+                    itemView.getContext().getString(R.string.club_distance_calculating),
+                    club.getDescription()
+            ));
+            LocationUtils.getCurrentLocation(itemView.getContext(), location -> {
+                if (location == null) {
+                    tvDesc.setText(itemView.getContext().getString(
+                            R.string.club_description_meta,
+                            club.getSport(),
+                            memberCount,
+                            "",
+                            club.getDescription()
+                    ));
+                    return;
+                }
+                double distance = LocationUtils.calculateDistance(
+                        location.getLatitude(),
+                        location.getLongitude(),
+                        club.getLatitude(),
+                        club.getLongitude()
+                );
+                String distanceStr = itemView.getContext().getString(R.string.club_distance_km, distance);
+                tvDesc.setText(itemView.getContext().getString(
+                        R.string.club_description_meta,
+                        club.getSport(),
+                        memberCount,
+                        distanceStr,
+                        club.getDescription()
+                ));
+            });
         }
 
         private void updateJoinButton(MaterialButton btn, boolean isJoined) {

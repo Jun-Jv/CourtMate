@@ -30,7 +30,6 @@ public class MainActivity extends BaseActivity {
     public static final String EXTRA_SELECTED_SPORT = "selectedSport";
 
     private static final int REQ_POST_NOTIFICATIONS = 1001;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

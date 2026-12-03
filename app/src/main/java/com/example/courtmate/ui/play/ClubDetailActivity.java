@@ -4,7 +4,6 @@ import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageButton;
@@ -26,6 +25,7 @@ import com.example.courtmate.ui.chat.ChatRoomActivity;
 import com.example.courtmate.utils.ClubChatManager;
 import com.example.courtmate.utils.ClubManager;
 import com.example.courtmate.utils.NotificationStore;
+import com.example.courtmate.utils.GoogleMapsHelper;
 import com.example.courtmate.utils.ShareHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.auth.FirebaseAuth;
@@ -35,9 +35,6 @@ import java.util.Locale;
 public class ClubDetailActivity extends BaseActivity {
 
     public static final String EXTRA_CLUB_ID = "club_id";
-
-    private static final double START_LAT = 10.870157;
-    private static final double START_LON = 106.788644;
 
     private Club club;
     private MaterialButton btnJoinClub;
@@ -282,14 +279,9 @@ public class ClubDetailActivity extends BaseActivity {
     }
 
     private void openMap(double endLat, double endLon) {
-        String mapUrl = "https://www.google.com/maps/dir/?api=1"
-                + "&origin=" + START_LAT + "," + START_LON
-                + "&destination=" + endLat + "," + endLon
-                + "&travelmode=driving";
-
         Intent intent = new Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse(mapUrl)
+                GoogleMapsHelper.directionsUri(endLat, endLon)
         );
 
         try {

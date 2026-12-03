@@ -5,7 +5,6 @@ import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.Bundle;
 import android.text.SpannableString;
 import android.text.Spanned;
@@ -28,6 +27,8 @@ import com.example.courtmate.ui.base.BaseActivity;
 import com.example.courtmate.utils.CourtBookingStore;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
+import com.example.courtmate.utils.LocationUtils;
+import com.example.courtmate.utils.GoogleMapsHelper;
 import com.example.courtmate.utils.ShareHelper;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
@@ -35,9 +36,6 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 public class MatchDetailActivity extends BaseActivity {
 
     public static final String EXTRA_MATCH_ID = "match_id";
-
-    private static final double START_LAT = 10.870157;
-    private static final double START_LON = 106.788644;
 
     private Match match;
     private MaterialButton btnJoinMatch;
@@ -116,9 +114,26 @@ public class MatchDetailActivity extends BaseActivity {
         updatePricingUI();
 
         tvLocation.setText("📍 " + getString(R.string.match_location_calculating, match.getLocation()));
-        RouteHelper.getDistanceAsync(match.getLatitude(), match.getLongitude(), distanceText -> {
+        LocationUtils.getCurrentLocation(this, location -> {
             if (isFinishing() || isDestroyed()) return;
-            tvLocation.setText("📍 " + getString(R.string.match_location_distance, match.getLocation(), distanceText));
+            if (location == null) {
+                tvLocation.setText("📍 " + match.getLocation());
+                return;
+            }
+            RouteHelper.getDistanceAsync(
+                    location.getLatitude(),
+                    location.getLongitude(),
+                    match.getLatitude(),
+                    match.getLongitude(),
+                    distanceText -> {
+                        if (isFinishing() || isDestroyed()) return;
+                        tvLocation.setText("📍 " + getString(
+                                R.string.match_location_distance,
+                                match.getLocation(),
+                                distanceText
+                        ));
+                    }
+            );
         });
 
         if (btnShare != null) {
@@ -183,14 +198,9 @@ public class MatchDetailActivity extends BaseActivity {
     }
 
     private void openMap(double endLat, double endLon) {
-        String mapUrl = "https://www.google.com/maps/dir/?api=1"
-                + "&origin=" + START_LAT + "," + START_LON
-                + "&destination=" + endLat + "," + endLon
-                + "&travelmode=driving";
-
         Intent intent = new Intent(
                 Intent.ACTION_VIEW,
-                Uri.parse(mapUrl)
+                GoogleMapsHelper.directionsUri(endLat, endLon)
         );
 
         try {
