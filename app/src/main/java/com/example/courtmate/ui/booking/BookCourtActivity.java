@@ -498,7 +498,11 @@ public class BookCourtActivity extends BaseActivity {
 
                     } else {
 
-                        Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(
+                                this,
+                                R.string.booking_select_slot_error,
+                                Toast.LENGTH_SHORT
+                        ).show();
                     }
 
                 } else {

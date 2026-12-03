@@ -48,23 +48,10 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.tvBookingTitle.setText(item.getTitle());
         holder.tvBookingTime.setText(item.getTimeAndCourt());
 
-        String status = item.getStatus();
-        if ("PENDING".equalsIgnoreCase(status)) {
+        if ("PENDING".equalsIgnoreCase(item.getStatus())) {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_pending));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FEF3C7"));
             holder.tvBookingStatus.setTextColor(Color.parseColor("#B45309"));
-        } else if ("CANCELLED".equalsIgnoreCase(status)) {
-            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_cancelled));
-            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FDECEA"));
-            holder.tvBookingStatus.setTextColor(Color.parseColor("#D32F2F"));
-        } else if ("JOINED".equalsIgnoreCase(status)) {
-            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_joined));
-            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#E6F4EA"));
-            holder.tvBookingStatus.setTextColor(Color.parseColor("#1E9E4A"));
-        } else if ("LEFT".equalsIgnoreCase(status)) {
-            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_left));
-            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#F1F3F4"));
-            holder.tvBookingStatus.setTextColor(Color.parseColor("#5F6368"));
         } else {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_confirmed));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#E6F4EA"));
@@ -82,18 +69,8 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
 
         // Bấm vào thẻ lịch đặt -> Mở màn hình Chi tiết đặt sân
         holder.itemView.setOnClickListener(v -> {
-            String id = item.getId();
-            Intent intent;
-            if (id != null && id.startsWith("match:")) {
-                intent = new Intent(context, MatchDetailActivity.class);
-                intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, id.substring("match:".length()));
-            } else if (id != null && id.startsWith("club:")) {
-                intent = new Intent(context, ClubDetailActivity.class);
-                intent.putExtra(ClubDetailActivity.EXTRA_CLUB_ID, id.substring("club:".length()));
-            } else {
-                intent = new Intent(context, BookingDetailActivity.class);
-                intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, id);
-            }
+            Intent intent = new Intent(context, BookingDetailActivity.class);
+            intent.putExtra(BookingDetailActivity.EXTRA_BOOKING_ID, item.getId());
             context.startActivity(intent);
         });
     }
@@ -117,4 +94,3 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         }
     }
 }
-

@@ -1,3 +1,4 @@
+
 package com.example.courtmate.ui.chat;
 
 import android.graphics.Color;
@@ -19,7 +20,8 @@ import com.example.courtmate.model.ChatMessage;
 import java.util.ArrayList;
 import java.util.List;
 
-public class ChatMessageAdapter extends RecyclerView.Adapter<ChatMessageAdapter.MessageViewHolder> {
+public class ChatMessageAdapter
+        extends RecyclerView.Adapter<ChatMessageAdapter.MessageViewHolder> {
 
     private final String currentUid;
     private final List<ChatMessage> messages = new ArrayList<>();
@@ -36,14 +38,19 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<ChatMessageAdapter.
 
     @NonNull
     @Override
-    public MessageViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+    public MessageViewHolder onCreateViewHolder(
+            @NonNull ViewGroup parent, int viewType) {
+
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_chat_message, parent, false);
+
         return new MessageViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(@NonNull MessageViewHolder holder, int position) {
+    public void onBindViewHolder(
+            @NonNull MessageViewHolder holder, int position) {
+
         holder.bind(messages.get(position), currentUid);
     }
 
@@ -59,35 +66,56 @@ public class ChatMessageAdapter extends RecyclerView.Adapter<ChatMessageAdapter.
 
         MessageViewHolder(@NonNull View itemView) {
             super(itemView);
+
             tvSender = itemView.findViewById(R.id.tvSender);
             tvMessage = itemView.findViewById(R.id.tvMessage);
         }
 
         void bind(ChatMessage message, String currentUid) {
+
             boolean mine = currentUid.equals(message.senderId);
-            float density = itemView.getResources().getDisplayMetrics().density;
+
+            float density = itemView.getResources()
+                    .getDisplayMetrics().density;
+
             int gravity = mine ? Gravity.END : Gravity.START;
 
-            tvSender.setText(message.senderName != null ? message.senderName : "");
-            tvSender.setVisibility(mine ? View.GONE : View.VISIBLE);
+            tvSender.setText(
+                    message.senderName != null ? message.senderName : ""
+            );
+
+            tvSender.setVisibility(
+                    mine ? View.GONE : View.VISIBLE
+            );
+
             LinearLayout.LayoutParams senderParams =
                     (LinearLayout.LayoutParams) tvSender.getLayoutParams();
+
             senderParams.gravity = gravity;
             tvSender.setLayoutParams(senderParams);
 
             tvMessage.setText(message.text);
             tvMessage.setMaxWidth((int) (260 * density));
+
             LinearLayout.LayoutParams msgParams =
                     (LinearLayout.LayoutParams) tvMessage.getLayoutParams();
+
             msgParams.gravity = gravity;
             tvMessage.setLayoutParams(msgParams);
 
             GradientDrawable bubble = new GradientDrawable();
             bubble.setCornerRadius(16 * density);
-            bubble.setColor(ContextCompat.getColor(itemView.getContext(),
-                    mine ? R.color.cm_green : R.color.cm_pill_bg));
+
+            bubble.setColor(ContextCompat.getColor(
+                    itemView.getContext(),
+                    mine ? R.color.cm_green : R.color.cm_pill_bg
+            ));
+
             tvMessage.setBackground(bubble);
-            tvMessage.setTextColor(mine ? Color.WHITE : Color.parseColor("#222222"));
+
+            tvMessage.setTextColor(
+                    mine ? Color.WHITE : Color.parseColor("#222222")
+            );
         }
     }
 }
