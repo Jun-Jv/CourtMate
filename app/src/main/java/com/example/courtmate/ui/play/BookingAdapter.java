@@ -49,7 +49,11 @@ public class BookingAdapter extends RecyclerView.Adapter<BookingAdapter.BookingV
         holder.tvBookingTime.setText(item.getTimeAndCourt());
 
         String status = item.getStatus();
-        if ("PENDING".equalsIgnoreCase(status)) {
+        if (MyBookingsActivity.STATUS_COMPLETED.equalsIgnoreCase(status)) {
+            holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_completed));
+            holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#F1F3F4"));
+            holder.tvBookingStatus.setTextColor(Color.parseColor("#5F6368"));
+        } else if ("PENDING".equalsIgnoreCase(status)) {
             holder.tvBookingStatus.setText(context.getString(R.string.my_bookings_status_pending));
             holder.tvBookingStatus.setBackgroundColor(Color.parseColor("#FEF3C7"));
             holder.tvBookingStatus.setTextColor(Color.parseColor("#B45309"));

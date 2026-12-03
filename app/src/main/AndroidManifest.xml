@@ -34,6 +34,10 @@
             android:exported="false" />
 
         <activity
+            android:name="com.example.courtmate.ui.play.ClubMatchesActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.pathfinding.PathfindingActivity"
             android:exported="false" />
 

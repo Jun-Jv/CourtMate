@@ -18,6 +18,7 @@ import com.example.courtmate.utils.LocationUtils;
 import com.example.courtmate.utils.RouteHelper;
 
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.List;
 import java.util.Locale;
 
@@ -180,14 +181,13 @@ public class MatchFragment extends Fragment {
                 continue;
             }
 
-            String matchTime = safeLower(match.getTime());
+            long startMillis = match.getStartMillis();
 
             switch (currentTime) {
 
                 case "time_today":
 
-                    if (!matchTime.contains("today")
-                            && !matchTime.contains("hôm nay")) {
+                    if (!isDayOffset(startMillis, 0)) {
                         continue;
                     }
 
@@ -195,8 +195,7 @@ public class MatchFragment extends Fragment {
 
                 case "time_tomorrow":
 
-                    if (!matchTime.contains("tomorrow")
-                            && !matchTime.contains("ngày mai")) {
+                    if (!isDayOffset(startMillis, 1)) {
                         continue;
                     }
 
@@ -204,11 +203,7 @@ public class MatchFragment extends Fragment {
 
                 case "time_weekend":
 
-                    if (!matchTime.contains("sat")
-                            && !matchTime.contains("sun")
-                            && !matchTime.contains("thứ 7")
-                            && !matchTime.contains("thứ bảy")
-                            && !matchTime.contains("chủ nhật")) {
+                    if (!isWeekend(startMillis)) {
                         continue;
                     }
 
@@ -301,6 +296,29 @@ public class MatchFragment extends Fragment {
                         ? View.GONE
                         : View.VISIBLE
         );
+    }
+
+    private boolean isDayOffset(long millis, int dayOffset) {
+        if (millis <= 0) return false;
+
+        Calendar target = Calendar.getInstance();
+        target.add(Calendar.DAY_OF_YEAR, dayOffset);
+
+        Calendar matchDay = Calendar.getInstance();
+        matchDay.setTimeInMillis(millis);
+
+        return matchDay.get(Calendar.YEAR) == target.get(Calendar.YEAR)
+                && matchDay.get(Calendar.DAY_OF_YEAR) == target.get(Calendar.DAY_OF_YEAR);
+    }
+
+    private boolean isWeekend(long millis) {
+        if (millis <= 0) return false;
+
+        Calendar matchDay = Calendar.getInstance();
+        matchDay.setTimeInMillis(millis);
+
+        int dow = matchDay.get(Calendar.DAY_OF_WEEK);
+        return dow == Calendar.SATURDAY || dow == Calendar.SUNDAY;
     }
 
     private boolean isSameSport(

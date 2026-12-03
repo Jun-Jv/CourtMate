@@ -53,6 +53,7 @@
     <!--  My Bookings  -->
     <string name="my_bookings_title">My bookings</string>
     <string name="my_bookings_tab_upcoming">Upcoming</string>
+    <string name="my_bookings_status_completed">Completed</string>
     <string name="my_bookings_tab_past">Past</string>
     <string name="my_bookings_status_confirmed">Confirmed</string>
     <string name="my_bookings_status_pending">Pending</string>

@@ -1,14 +1,19 @@
 package com.example.courtmate.model;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Calendar;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 public class Match {
     private final String id;
     private final String sport;
     private final String time;
+    private final long startMillis;
     private final String title;
     private final String location;
     private int currentPlayers;
@@ -26,7 +31,8 @@ public class Match {
 
         this.id = id;
         this.sport = sport;
-        this.time = time;
+        this.startMillis = resolveStartMillis(time);
+        this.time = startMillis > 0 ? formatStart(startMillis) : time;
         this.title = title;
         this.location = location;
         this.currentPlayers = currentPlayers;
@@ -56,6 +62,10 @@ public class Match {
 
     public String getTime() {
         return time;
+    }
+
+    public long getStartMillis() {
+        return startMillis;
     }
 
     public String getTitle() {
@@ -100,6 +110,66 @@ public class Match {
 
     public void setJoined(boolean joined) {
         isJoined = joined;
+    }
+
+    private static String formatStart(long millis) {
+        return new SimpleDateFormat("EEE dd/MM '\u00B7' HH:mm", Locale.ENGLISH).format(new Date(millis));
+    }
+
+    private static long resolveStartMillis(String label) {
+        if (label == null || !label.contains(" - ")) return 0L;
+
+        String[] parts = label.split(" - ", 2);
+        String day = parts[0].trim().toLowerCase(Locale.ROOT);
+        String[] hm = parts[1].trim().split(":");
+        if (hm.length < 2) return 0L;
+
+        int hour;
+        int minute;
+        try {
+            hour = Integer.parseInt(hm[0].trim());
+            minute = Integer.parseInt(hm[1].trim());
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
+
+        Calendar cal = Calendar.getInstance();
+        long now = cal.getTimeInMillis();
+        int todayOfWeek = cal.get(Calendar.DAY_OF_WEEK);
+
+        cal.set(Calendar.HOUR_OF_DAY, hour);
+        cal.set(Calendar.MINUTE, minute);
+        cal.set(Calendar.SECOND, 0);
+        cal.set(Calendar.MILLISECOND, 0);
+
+        if (day.equals("today")) {
+            return cal.getTimeInMillis();
+        }
+
+        if (day.equals("tomorrow")) {
+            cal.add(Calendar.DAY_OF_YEAR, 1);
+            return cal.getTimeInMillis();
+        }
+
+        int target = weekdayOf(day);
+        if (target == -1) return 0L;
+
+        cal.add(Calendar.DAY_OF_YEAR, (target - todayOfWeek + 7) % 7);
+        if (cal.getTimeInMillis() < now) {
+            cal.add(Calendar.DAY_OF_YEAR, 7);
+        }
+        return cal.getTimeInMillis();
+    }
+
+    private static int weekdayOf(String day) {
+        if (day.startsWith("mon")) return Calendar.MONDAY;
+        if (day.startsWith("tue")) return Calendar.TUESDAY;
+        if (day.startsWith("wed")) return Calendar.WEDNESDAY;
+        if (day.startsWith("thu")) return Calendar.THURSDAY;
+        if (day.startsWith("fri")) return Calendar.FRIDAY;
+        if (day.startsWith("sat")) return Calendar.SATURDAY;
+        if (day.startsWith("sun")) return Calendar.SUNDAY;
+        return -1;
     }
 
     private static final Map<String, List<Match>> clubMatchesCache =

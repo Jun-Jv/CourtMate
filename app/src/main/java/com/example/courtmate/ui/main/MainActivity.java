@@ -1,6 +1,7 @@
 package com.example.courtmate.ui.main;
 
 import android.Manifest;
+import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Build;
 import android.os.Bundle;
@@ -22,7 +23,11 @@ import com.example.courtmate.R;
 import com.example.courtmate.ui.base.BaseActivity;
 import com.google.android.material.bottomnavigation.BottomNavigationView;
 
+
 public class MainActivity extends BaseActivity {
+
+    public static final String EXTRA_OPEN_PLAY = "open_play";
+    public static final String EXTRA_SELECTED_SPORT = "selectedSport";
 
     private static final int REQ_POST_NOTIFICATIONS = 1001;
 
@@ -120,5 +125,47 @@ public class MainActivity extends BaseActivity {
                     }
                 }
         );
+
+        handleIntent(getIntent());
+    }
+
+    @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        handleIntent(intent);
+    }
+
+    private void handleIntent(Intent intent) {
+        if (intent == null || !intent.getBooleanExtra(EXTRA_OPEN_PLAY, false)) {
+            return;
+        }
+
+        intent.removeExtra(EXTRA_OPEN_PLAY);
+
+        NavHostFragment navHost =
+                (NavHostFragment) getSupportFragmentManager()
+                        .findFragmentById(R.id.nav_host_fragment);
+
+        if (navHost == null) {
+            return;
+        }
+
+        NavController navController = navHost.getNavController();
+
+        Bundle args = new Bundle();
+        args.putString(
+                "selectedSport",
+                intent.getStringExtra(EXTRA_SELECTED_SPORT) != null
+                        ? intent.getStringExtra(EXTRA_SELECTED_SPORT)
+                        : "sport_all"
+        );
+
+        navController.popBackStack(R.id.playFragment, true);
+
+        try {
+            navController.navigate(R.id.playFragment, args);
+        } catch (IllegalArgumentException ignored) {
+        }
     }
 }

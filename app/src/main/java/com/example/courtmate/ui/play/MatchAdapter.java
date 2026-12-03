@@ -15,6 +15,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.example.courtmate.R;
 import com.example.courtmate.model.AppNotification;
 import com.example.courtmate.model.Match;
+import com.example.courtmate.repository.JoinedMatchRepository;
 import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
 import com.google.android.material.button.MaterialButton;
@@ -36,23 +37,17 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
 
     @NonNull
     @Override
-    public MatchViewHolder onCreateViewHolder(
-            @NonNull ViewGroup parent,
-            int viewType
-    ) {
+    public MatchViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         View view = LayoutInflater.from(parent.getContext())
                 .inflate(R.layout.item_match_global, parent, false);
-
         return new MatchViewHolder(view);
     }
 
     @Override
-    public void onBindViewHolder(
-            @NonNull MatchViewHolder holder,
-            int position
-    ) {
+    public void onBindViewHolder(@NonNull MatchViewHolder holder, int position) {
         Match match = matches.get(position);
 
+        holder.btnJoin.setEnabled(true);
         holder.tvSport.setText(match.getSport());
         holder.tvTime.setText(match.getTime());
         holder.tvTitle.setText(match.getTitle());
@@ -65,7 +60,7 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
                 )
         );
 
-        holder.tvLocation.setText("📍 " + match.getLocation());
+        holder.tvLocation.setText("\uD83D\uDCCD " + match.getLocation());
 
         String matchId = match.getId();
 
@@ -73,7 +68,6 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
                 match.getLatitude(),
                 match.getLongitude(),
                 distanceText -> {
-
                     int currentPosition = holder.getBindingAdapterPosition();
 
                     if (currentPosition != RecyclerView.NO_POSITION
@@ -81,103 +75,118 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
                             && matches.get(currentPosition).getId().equals(matchId)) {
 
                         holder.tvLocation.setText(
-                                "📍 " + match.getLocation()
-                                        + " · " + distanceText
+                                "\uD83D\uDCCD " + match.getLocation()
+                                        + " \u00B7 " + distanceText
                         );
                     }
                 }
         );
 
-        updateJoinButtonUI(
-                holder.btnJoin,
-                match.isJoined(),
-                holder.itemView
-        );
+        updateJoinButtonUI(holder.btnJoin, match.isJoined(), holder.itemView);
 
         holder.btnJoin.setOnClickListener(v -> {
 
             int currentPosition = holder.getBindingAdapterPosition();
-
             if (currentPosition == RecyclerView.NO_POSITION) {
                 return;
             }
 
             Match selectedMatch = matches.get(currentPosition);
+            JoinedMatchRepository repo = new JoinedMatchRepository(v.getContext());
+
+            holder.btnJoin.setEnabled(false);
 
             if (!selectedMatch.isJoined()) {
 
-                if (selectedMatch.getCurrentPlayers()
-                        >= selectedMatch.getMaxPlayers()) {
-
+                if (selectedMatch.getCurrentPlayers() >= selectedMatch.getMaxPlayers()) {
                     Toast.makeText(
                             v.getContext(),
                             R.string.match_full_toast,
                             Toast.LENGTH_SHORT
                     ).show();
-
+                    holder.btnJoin.setEnabled(true);
                     return;
                 }
 
-                selectedMatch.setCurrentPlayers(
-                        selectedMatch.getCurrentPlayers() + 1
-                );
-
-                selectedMatch.setJoined(true);
-
-                notifyItemChanged(currentPosition);
-
-                JoinSuccessActivity.start(
+                repo.joinMatch(
                         v.getContext(),
+                        selectedMatch,
                         selectedMatch.getTitle(),
                         selectedMatch.getTime(),
-                        selectedMatch.getLocation()
+                        selectedMatch.getLocation(),
+                        success -> {
+                            holder.btnJoin.setEnabled(true);
+
+                            if (Boolean.TRUE.equals(success)) {
+                                selectedMatch.setCurrentPlayers(
+                                        selectedMatch.getCurrentPlayers() + 1
+                                );
+                                selectedMatch.setJoined(true);
+
+                                int idx = matches.indexOf(selectedMatch);
+                                if (idx != -1) {
+                                    notifyItemChanged(idx);
+                                }
+
+                                JoinSuccessActivity.start(v.getContext(), selectedMatch);
+                            } else {
+                                Toast.makeText(
+                                        v.getContext(),
+                                        R.string.error_generic,
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            }
+                        }
                 );
 
             } else {
 
-                selectedMatch.setCurrentPlayers(
-                        Math.max(0, selectedMatch.getCurrentPlayers() - 1)
-                );
-
-                selectedMatch.setJoined(false);
-
-                notifyItemChanged(currentPosition);
-
-                NotificationStore.addAndNotify(
+                repo.leaveMatch(
                         v.getContext(),
+                        selectedMatch.getId(),
+                        success -> {
+                            holder.btnJoin.setEnabled(true);
 
-                        v.getContext().getString(
-                                R.string.notification_left_match,
-                                selectedMatch.getTitle()
-                        ),
+                            if (Boolean.TRUE.equals(success)) {
+                                selectedMatch.setCurrentPlayers(
+                                        Math.max(0, selectedMatch.getCurrentPlayers() - 1)
+                                );
+                                selectedMatch.setJoined(false);
 
-                        AppNotification.CATEGORY_MATCHES,
-                        AppNotification.TYPE_CANCELLED
+                                int idx = matches.indexOf(selectedMatch);
+                                if (idx != -1) {
+                                    notifyItemChanged(idx);
+                                }
+
+                                NotificationStore.addAndNotify(
+                                        v.getContext(),
+                                        v.getContext().getString(
+                                                R.string.notification_left_match,
+                                                selectedMatch.getTitle()
+                                        ),
+                                        AppNotification.CATEGORY_MATCHES,
+                                        AppNotification.TYPE_CANCELLED
+                                );
+                            } else {
+                                Toast.makeText(
+                                        v.getContext(),
+                                        R.string.error_generic,
+                                        Toast.LENGTH_SHORT
+                                ).show();
+                            }
+                        }
                 );
             }
         });
 
         holder.itemView.setOnClickListener(v -> {
-
-            Intent intent = new Intent(
-                    v.getContext(),
-                    MatchDetailActivity.class
-            );
-
-            intent.putExtra(
-                    MatchDetailActivity.EXTRA_MATCH_ID,
-                    match.getId()
-            );
-
+            Intent intent = new Intent(v.getContext(), MatchDetailActivity.class);
+            intent.putExtra(MatchDetailActivity.EXTRA_MATCH_ID, match.getId());
             v.getContext().startActivity(intent);
         });
     }
 
-    private void updateJoinButtonUI(
-            MaterialButton btn,
-            boolean isJoined,
-            View itemView
-    ) {
+    private void updateJoinButtonUI(MaterialButton btn, boolean isJoined, View itemView) {
 
         if (isJoined) {
 
@@ -185,18 +194,12 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
 
             btn.setBackgroundTintList(
                     ColorStateList.valueOf(
-                            ContextCompat.getColor(
-                                    itemView.getContext(),
-                                    R.color.cm_pill_bg
-                            )
+                            ContextCompat.getColor(itemView.getContext(), R.color.cm_pill_bg)
                     )
             );
 
             btn.setTextColor(
-                    ContextCompat.getColor(
-                            itemView.getContext(),
-                            R.color.cm_green
-                    )
+                    ContextCompat.getColor(itemView.getContext(), R.color.cm_green)
             );
 
         } else {
@@ -205,18 +208,12 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
 
             btn.setBackgroundTintList(
                     ColorStateList.valueOf(
-                            ContextCompat.getColor(
-                                    itemView.getContext(),
-                                    R.color.cm_green
-                            )
+                            ContextCompat.getColor(itemView.getContext(), R.color.cm_green)
                     )
             );
 
             btn.setTextColor(
-                    ContextCompat.getColor(
-                            itemView.getContext(),
-                            android.R.color.white
-                    )
+                    ContextCompat.getColor(itemView.getContext(), android.R.color.white)
             );
         }
     }

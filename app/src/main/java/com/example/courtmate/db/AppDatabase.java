@@ -39,7 +39,7 @@ import java.util.concurrent.Executors;
                 AppDatabase.AiConversation.class,
                 AppDatabase.AiChatMessage.class
         },
-        version = 8,
+        version = 9,
         exportSchema = false
 )
 public abstract class AppDatabase extends RoomDatabase {
@@ -297,6 +297,9 @@ public abstract class AppDatabase extends RoomDatabase {
         public String status = "JOINED";
         public long joinedAt = System.currentTimeMillis();
         public String legacyId;
+
+        @ColumnInfo(defaultValue = "0")
+        public long startMillis;
     }
 
     @Entity(tableName = "migration_markers")
@@ -326,7 +329,8 @@ public abstract class AppDatabase extends RoomDatabase {
         public long updatedAt = System.currentTimeMillis();
         public String lastMessage;
 
-        public AiConversation() {}
+        public AiConversation() {
+        }
 
         @Ignore
         public AiConversation(String title, String lastMessage) {
@@ -355,12 +359,13 @@ public abstract class AppDatabase extends RoomDatabase {
         @PrimaryKey(autoGenerate = true)
         public int messageId;
         public int conversationId;
-        public String senderType; 
+        public String senderType;
         public String text;
         public long timestamp = System.currentTimeMillis();
         public String quickPromptsJson;
 
-        public AiChatMessage() {}
+        public AiChatMessage() {
+        }
 
         @Ignore
         public AiChatMessage(int conversationId, String senderType, String text, String quickPromptsJson) {
@@ -539,6 +544,9 @@ public abstract class AppDatabase extends RoomDatabase {
 
         @Query("UPDATE joined_matches SET status = 'JOINED', joinedAt = :time WHERE userId = :userId AND matchId = :matchId")
         int updateJoinedStatus(int userId, String matchId, long time);
+
+        @Query("UPDATE joined_matches SET time = :time, startMillis = :startMillis WHERE userId = :userId AND matchId = :matchId")
+        int refreshMatchInfo(int userId, String matchId, String time, long startMillis);
     }
 
     @Dao
@@ -808,6 +816,13 @@ public abstract class AppDatabase extends RoomDatabase {
         }
     };
 
+    public static final Migration MIGRATION_8_9 = new Migration(8, 9) {
+        @Override
+        public void migrate(@NonNull SupportSQLiteDatabase db) {
+            db.execSQL("ALTER TABLE `joined_matches` ADD COLUMN `startMillis` INTEGER NOT NULL DEFAULT 0");
+        }
+    };
+
     public static AppDatabase getInstance(final Context context) {
         if (INSTANCE == null) {
             synchronized (AppDatabase.class) {
@@ -816,7 +831,16 @@ public abstract class AppDatabase extends RoomDatabase {
                                     context.getApplicationContext(),
                                     AppDatabase.class,
                                     "san_booking.db")
-                            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8)
+                            .addMigrations(
+                                    MIGRATION_1_2,
+                                    MIGRATION_2_3,
+                                    MIGRATION_3_4,
+                                    MIGRATION_4_5,
+                                    MIGRATION_5_6,
+                                    MIGRATION_6_7,
+                                    MIGRATION_7_8,
+                                    MIGRATION_8_9
+                            )
                             .addCallback(seedCallback)
                             .build();
                 }

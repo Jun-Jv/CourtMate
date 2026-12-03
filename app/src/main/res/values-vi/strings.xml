@@ -58,6 +58,7 @@
     <!-- My Bookings -->
     <string name="my_bookings_title">Lịch đặt của tôi</string>
     <string name="my_bookings_tab_upcoming">Sắp tới</string>
+    <string name="my_bookings_status_completed">Đã xong</string>
     <string name="my_bookings_tab_past">Đã qua</string>
     <string name="my_bookings_status_confirmed">Đã xác nhận</string>
     <string name="my_bookings_status_pending">Chờ xác nhận</string>
