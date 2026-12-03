@@ -111,7 +111,7 @@ public class CancelBookingActivity extends BaseActivity {
                         btnCancel.setEnabled(true);
                         Toast.makeText(
                                 CancelBookingActivity.this,
-                                getString(R.string.error_occurred),
+                                getString(R.string.error_generic),
                                 Toast.LENGTH_SHORT
                         ).show();
                     }

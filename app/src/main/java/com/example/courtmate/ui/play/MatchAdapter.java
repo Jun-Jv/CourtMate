@@ -21,7 +21,10 @@ import com.example.courtmate.utils.RouteHelper;
 import com.google.android.material.button.MaterialButton;
 
 import java.util.List;
-
+import android.app.Activity;
+import android.content.Context;
+import android.content.ContextWrapper;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHolder> {
 
     private List<Match> matches;
@@ -128,7 +131,7 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
                                     notifyItemChanged(idx);
                                 }
 
-                                JoinSuccessActivity.start(v.getContext(), selectedMatch);
+                                showJoinSuccessDialog(v.getContext(), selectedMatch);
                             } else {
                                 Toast.makeText(
                                         v.getContext(),
@@ -185,7 +188,31 @@ public class MatchAdapter extends RecyclerView.Adapter<MatchAdapter.MatchViewHol
             v.getContext().startActivity(intent);
         });
     }
+    private void showJoinSuccessDialog(Context context, Match match) {
+        Activity activity = null;
+        Context c = context;
+        while (c instanceof ContextWrapper) {
+            if (c instanceof Activity) {
+                activity = (Activity) c;
+                break;
+            }
+            c = ((ContextWrapper) c).getBaseContext();
+        }
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
 
+        final Activity host = activity;
+        String message = match.getTitle() + "\n" + match.getTime() + "\n" + match.getLocation();
+
+        new MaterialAlertDialogBuilder(host, R.style.ThemeOverlay_CourtMate_Green)
+                .setTitle(R.string.join_success_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.join_success_view_bookings, (dialog, which) ->
+                        host.startActivity(new Intent(host, MyBookingsActivity.class)))
+                .setNegativeButton(android.R.string.ok, null)
+                .show();
+    }
     private void updateJoinButtonUI(MaterialButton btn, boolean isJoined, View itemView) {
 
         if (isJoined) {

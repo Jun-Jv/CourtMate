@@ -25,6 +25,7 @@ import com.example.courtmate.utils.NotificationStore;
 import com.example.courtmate.utils.RouteHelper;
 import com.example.courtmate.utils.ShareHelper;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 public class MatchDetailActivity extends BaseActivity {
 
@@ -141,9 +142,9 @@ public class MatchDetailActivity extends BaseActivity {
                         match.setJoined(true);
                         updateJoinButtonUI();
                         updatePlayerUI();
-                        JoinSuccessActivity.start(MatchDetailActivity.this, match);
+                        showJoinSuccessDialog();
                     } else {
-                        Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
                         updateJoinButtonUI();
                         updatePlayerUI();
                     }
@@ -164,7 +165,7 @@ public class MatchDetailActivity extends BaseActivity {
                                 AppNotification.TYPE_CANCELLED
                         );
                     } else {
-                        Toast.makeText(this, R.string.error_occurred, Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.error_generic, Toast.LENGTH_SHORT).show();
                         updateJoinButtonUI();
                         updatePlayerUI();
                     }
@@ -204,6 +205,20 @@ public class MatchDetailActivity extends BaseActivity {
 
         layoutAvatars.removeAllViews();
         generateAvatars(layoutAvatars, match.getCurrentPlayers());
+    }
+
+    private void showJoinSuccessDialog() {
+        if (isFinishing() || isDestroyed()) return;
+
+        String message = match.getTitle() + "\n" + match.getTime() + "\n" + match.getLocation();
+
+        new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_CourtMate_Green)
+                .setTitle(R.string.join_success_title)
+                .setMessage(message)
+                .setPositiveButton(R.string.join_success_view_bookings, (dialog, which) ->
+                        startActivity(new Intent(this, MyBookingsActivity.class)))
+                .setNegativeButton(android.R.string.ok, null)
+                .show();
     }
 
     private void updateJoinButtonUI() {

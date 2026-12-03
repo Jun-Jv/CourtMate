@@ -94,9 +94,6 @@
         </activity>
 
         <activity
-            android:name=".ui.play.JoinSuccessActivity"
-            android:exported="false" />
-        <activity
             android:name=".ui.play.MyBookingsActivity"
             android:exported="false" />
 

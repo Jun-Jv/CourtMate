@@ -48,12 +48,7 @@
 
     <!-- Join Success -->
     <string name="join_success_title">Bạn đã tham gia!</string>
-    <string name="join_success_subtitle">Bạn đã tham gia kèo đấu này. Chủ kèo đã được thông báo và chúng tôi sẽ nhắc bạn trước giờ bắt đầu.</string>
     <string name="join_success_view_bookings">Xem lịch đặt của tôi</string>
-    <string name="join_success_back_home">Về trang chủ</string>
-    <string name="join_success_sample_title">Đánh đôi giao lưu - mọi trình độ</string>
-    <string name="join_success_sample_time">Hôm nay, 19 Th11 · 19:00</string>
-    <string name="join_success_sample_location">Sân cầu lông Tân Bình</string>
 
     <!-- My Bookings -->
     <string name="my_bookings_title">Lịch đặt của tôi</string>

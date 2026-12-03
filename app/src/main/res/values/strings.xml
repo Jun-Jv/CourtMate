@@ -44,12 +44,8 @@
     <string name="btn_find_court">Find Route to Court</string>
     <!--  Join Success  -->
     <string name="join_success_title">You\'re in!</string>
-    <string name="join_success_subtitle">You have joined this match. The host has been notified and we will remind you before it starts.</string>
     <string name="join_success_view_bookings">View my bookings</string>
-    <string name="join_success_back_home">Back to home</string>
-    <string name="join_success_sample_title">Friendly doubles - all levels</string>
-    <string name="join_success_sample_time">Today, 19 Nov · 19:00</string>
-    <string name="join_success_sample_location" translatable="false">Tân Bình badminton court</string>
+
     <!--  My Bookings  -->
     <string name="my_bookings_title">My bookings</string>
     <string name="my_bookings_tab_upcoming">Upcoming</string>
