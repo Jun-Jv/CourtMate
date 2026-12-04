@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.courtmate.R;
 import com.example.courtmate.model.Club;
-import com.example.courtmate.utils.LocationUtils;
 
 import java.util.List;
 import java.util.Locale;
@@ -68,7 +67,6 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
 
             tvName.setText(club.getName());
 
-            // Hiển thị chữ viết tắt của sân
             String[] words = club.getName().split(" ");
 
             String initials = words[0].substring(0, 1);
@@ -81,7 +79,6 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
                     initials.toUpperCase(Locale.getDefault())
             );
 
-            // Màu avatar
             int[] colors = {
                     0xFF2E9E6F,
                     0xFF1877F2,
@@ -100,10 +97,8 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
 
             tvLogo.setBackground(bg);
 
-            // Thông tin sân (không hiển thị số thành viên)
             bindClubMeta(club);
 
-            // Nhấn vào thẻ sân để mở chi tiết
             itemView.setOnClickListener(v -> {
 
                 Intent intent = new Intent(
@@ -121,20 +116,7 @@ public class ClubAdapter extends RecyclerView.Adapter<ClubAdapter.ClubViewHolder
         }
 
         private void bindClubMeta(Club club) {
-
-            double distance = LocationUtils.calculateDistance(
-                    10.870157,
-                    106.788644,
-                    club.getLatitude(),
-                    club.getLongitude()
-            );
-
-            String distanceStr = itemView.getContext().getString(
-                    R.string.club_distance_km,
-                    distance
-            );
-
-            String meta = club.getSport() + " · " + distanceStr + " · " + club.getDescription();
+            String meta = club.getSport() + " · " + club.getDescription();
             tvDesc.setText(meta);
         }
     }
