@@ -1,0 +1,32 @@
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram id="chat-ai" name="Chat and AI">
+    <mxGraphModel dx="1350" dy="900" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1350" pageHeight="900">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Messaging &amp; AI chat - class diagram" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=22;fontStyle=1;fontColor=#17365D" vertex="1" parent="1"><mxGeometry x="330" y="20" width="700" height="50" as="geometry"/></mxCell>
+        <mxCell id="list" value="ChatListFragment&#xa;ChatGroupAdapter&#xa;Lists available chat groups" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6" vertex="1" parent="1"><mxGeometry x="60" y="135" width="240" height="90" as="geometry"/></mxCell>
+        <mxCell id="room" value="ChatRoomActivity&#xa;Send / observe messages&#xa;ChatMessageAdapter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6" vertex="1" parent="1"><mxGeometry x="390" y="135" width="250" height="90" as="geometry"/></mxCell>
+        <mxCell id="chatrepo" value="ChatRepository&#xa;listenForMessages()&#xa;sendMessage() / createRoom()&#xa;Firestore chat_groups/messages" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2F0D9;strokeColor=#70AD47;align=left;spacingLeft=10" vertex="1" parent="1"><mxGeometry x="730" y="135" width="290" height="115" as="geometry"/></mxCell>
+        <mxCell id="firestore" value="Firebase Firestore&#xa;Cloud chat groups + messages" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4D6;strokeColor=#C65911" vertex="1" parent="1"><mxGeometry x="1080" y="155" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="aiactivity" value="AiChatActivity&#xa;UI, input, conversation observer&#xa;AiChatMessageAdapter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6" vertex="1" parent="1"><mxGeometry x="60" y="400" width="240" height="100" as="geometry"/></mxCell>
+        <mxCell id="airepo" value="AiChatRepository&#xa;getOrCreateActiveConversation()&#xa;observeMessages() / sendMessage()&#xa;Persists conversation/history in Room" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2F0D9;strokeColor=#70AD47;align=left;spacingLeft=10" vertex="1" parent="1"><mxGeometry x="390" y="390" width="290" height="120" as="geometry"/></mxCell>
+        <mxCell id="query" value="CourtDataQueryHelper&#xa;QueryResult: fields / clubs / matches&#xa;Builds local context from Room + models" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2F0D9;strokeColor=#70AD47" vertex="1" parent="1"><mxGeometry x="730" y="350" width="290" height="100" as="geometry"/></mxCell>
+        <mxCell id="local" value="LocalKnowledgeEngine&#xa;Offline answer / court search fallback" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1"><mxGeometry x="730" y="510" width="290" height="75" as="geometry"/></mxCell>
+        <mxCell id="gemini" value="GeminiApiClient&#xa;generateResponse()&#xa;OkHttp POST + response parsing&#xa;Retries for selected failures" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;align=left;spacingLeft=10" vertex="1" parent="1"><mxGeometry x="390" y="640" width="290" height="110" as="geometry"/></mxCell>
+        <mxCell id="geminiservice" value="Gemini API&#xa;generateContent endpoint" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4D6;strokeColor=#C65911" vertex="1" parent="1"><mxGeometry x="60" y="660" width="240" height="75" as="geometry"/></mxCell>
+        <mxCell id="db" value="AppDatabase&#xa;ai_conversations&#xa;ai_chat_messages" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2F0D9;strokeColor=#70AD47" vertex="1" parent="1"><mxGeometry x="1080" y="410" width="220" height="90" as="geometry"/></mxCell>
+        <mxCell id="e1" style="endArrow=block;html=1" edge="1" parent="1" source="list" target="room"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="endArrow=block;html=1" edge="1" parent="1" source="room" target="chatrepo"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="endArrow=block;html=1" edge="1" parent="1" source="chatrepo" target="firestore"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="endArrow=block;html=1" edge="1" parent="1" source="aiactivity" target="airepo"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="local facts" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="airepo" target="query"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="offline fallback" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="airepo" target="local"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="prompt + history" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="airepo" target="gemini"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" style="endArrow=block;html=1" edge="1" parent="1" source="gemini" target="geminiservice"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" value="read/write" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="airepo" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" value="query local data" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="query" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="note" value="Two separate chat systems: group chat is Firestore-backed; AI conversation history is stored in Room and responses use Gemini when configured." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12" vertex="1" parent="1"><mxGeometry x="730" y="650" width="570" height="90" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

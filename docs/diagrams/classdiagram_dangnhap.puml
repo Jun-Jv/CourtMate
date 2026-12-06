@@ -1,0 +1,93 @@
+@startuml
+title CourtMate - Dang nhap va phien nguoi dung
+
+skinparam classAttributeIconSize 0
+skinparam dpi 200
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #64748B
+skinparam packageBorderColor #CBD5E1
+skinparam packageFontColor #334155
+skinparam packageFontStyle bold
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    FontColor #0F172A
+    AttributeFontColor #334155
+    MethodFontColor #1E293B
+    BackgroundColor<<repository>> #DCFCE7
+    BorderColor<<repository>> #16A34A
+    BackgroundColor<<manager>> #FFEDD5
+    BorderColor<<manager>> #EA580C
+    BackgroundColor<<entity>> #E0F2FE
+    BorderColor<<entity>> #0284C7
+    BackgroundColor<<dao>> #F3E8FF
+    BorderColor<<dao>> #9333EA
+    BackgroundColor<<callback>> #FEF3C7
+    BorderColor<<callback>> #D97706
+    BackgroundColor<<database>> #F1F5F9
+    BorderColor<<database>> #64748B
+}
+left to right direction
+
+package "Account and session logic" #EAF7EF {
+    class SessionManager <<manager>> {
+        + logout(activity: Activity): void {static}
+    }
+
+    class UserRepository <<repository>> {
+        - db: AppDatabase
+        + getOrCreateGuestIdentity(context: Context): String {static}
+        + resetGuestIdentityOnLogout(context: Context): void {static}
+        + getOrCreateUserForSession(context: Context, callback: Callback<Integer>): void
+        + getOrCreateLegacyGuestUserSync(): int
+        + getOrCreateUserId(firebaseUid: String, name: String, phone: String, callback: Callback<Integer>): void
+        + getUserByFirebaseUid(firebaseUid: String, callback: Callback<User>): void
+    }
+
+    interface "UserRepository.Callback<T>" as UserCallback <<callback>> {
+        + onResult(result: T): void
+    }
+}
+
+package "Local user persistence" #F3EFFF {
+    abstract class AppDatabase <<database>> {
+        - INSTANCE: AppDatabase {static}
+        + databaseWriteExecutor: ExecutorService {static}
+        + getInstance(context: Context): AppDatabase {static}
+        + userDao(): UserDao
+    }
+
+    interface UserDao <<dao>> {
+        + insert(user: User): long
+        + login(phone: String, password: String): User
+        + getById(id: int): User
+        + getByFirebaseUid(firebaseUid: String): User
+        + getByGuestKey(guestKey: String): User
+    }
+
+    class "AppDatabase.User" as User <<entity>> {
+        + userId: int
+        + firebaseUid: String
+        + guestKey: String
+        + name: String
+        + phone: String
+        + password: String
+    }
+}
+
+UserRepository --> AppDatabase : database
+UserRepository ..> UserCallback : callback
+SessionManager ..> UserRepository : reset guest identity
+AppDatabase ..> UserDao
+UserDao ..> User
+
+note bottom of UserRepository
+    LoginActivity is excluded by scope.
+    It handles Google/Facebook sign-in directly through Firebase Auth;
+    no custom AuthService or AuthRepository was found.
+    UserDao.login exists in the source but has no call site.
+end note
+@enduml

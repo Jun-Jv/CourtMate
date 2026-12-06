@@ -1,0 +1,114 @@
+@startuml
+title CourtMate - Ho so, thong bao va cai dat
+
+skinparam classAttributeIconSize 0
+skinparam dpi 160
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #64748B
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    FontColor #0F172A
+    AttributeFontColor #334155
+    MethodFontColor #1E293B
+    BackgroundColor<<store>> #DCFCE7
+    BorderColor<<store>> #16A34A
+    BackgroundColor<<model>> #E0F2FE
+    BorderColor<<model>> #0284C7
+    BackgroundColor<<enum>> #EDE9FE
+    BorderColor<<enum>> #7C3AED
+    BackgroundColor<<notification>> #FFE4E6
+    BorderColor<<notification>> #E11D48
+    BackgroundColor<<scheduler>> #DBEAFE
+    BorderColor<<scheduler>> #2563EB
+    BackgroundColor<<receiver>> #FFEDD5
+    BorderColor<<receiver>> #EA580C
+    BackgroundColor<<helper>> #FCE7F3
+    BorderColor<<helper>> #DB2777
+}
+top to bottom direction
+
+class ProfileStore <<store>> {
+    + getFullName(...): String
+    + getPhone(...): String
+    + getLocation(...): String
+    + getSports(...): List<Sport>
+    + save(...): void
+}
+
+enum Sport <<enum>> {
+    BADMINTON
+    PICKLEBALL
+    FOOTBALL
+    TENNIS
+    BASKETBALL
+    VOLLEYBALL
+    TABLE_TENNIS
+    RUNNING
+    + key: String
+    + label: int
+    + fromKey(key: String): Sport
+}
+
+class RatingStore <<store>> {
+    + getAllRatings(...): List<Float>
+    + getFormattedAverageRating(...): String
+    + isTargetRated(...): boolean
+    + submitRatingAndFeedback(...): void
+}
+
+class NotificationStore <<store>> {
+    + getAll(...): List<AppNotification>
+    + getByCategory(...): List<AppNotification>
+    + addAndNotify(...): void
+    + markAsRead(...): void
+    + getLocalizedMessage(...): String
+    + formatRelativeTime(...): String
+}
+
+class AppNotification <<model>> {
+    - id: String
+    - message: String
+    - category: String
+    - iconType: int
+    - timestamp: long
+    - isRead: boolean
+    + setRead(read: boolean): void
+}
+
+class MatchReminderScheduler <<scheduler>> {
+    + scheduleReminders(...): void
+    + cancelReminders(...): void
+}
+
+class MatchReminderReceiver <<receiver>> {
+    + onReceive(...): void
+}
+
+class LocaleHelper <<helper>> {
+    + getLanguage(...): String
+    + setLanguage(...): void
+    + onAttach(...): Context
+}
+
+class ThemeHelper <<helper>> {
+    + getMode(...): String
+    + setMode(...): void
+    + applySaved(...): void
+}
+
+ProfileStore ..> Sport : stores selected sports
+RatingStore ..> NotificationStore : confirmation
+NotificationStore --> AppNotification : persists history
+MatchReminderScheduler ..> MatchReminderReceiver : schedules alarm
+MatchReminderReceiver ..> MatchReminderScheduler : reads alarm data
+MatchReminderReceiver ..> NotificationStore : records reminder
+
+ProfileStore -[hidden]down-> RatingStore
+RatingStore -[hidden]down-> NotificationStore
+NotificationStore -[hidden]down-> MatchReminderScheduler
+MatchReminderScheduler -[hidden]down-> LocaleHelper
+LocaleHelper -[hidden]down-> ThemeHelper
+@enduml

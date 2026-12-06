@@ -45,6 +45,25 @@
     <string name="btn_change_lang">Tiếng Việt</string>
     <string name="title_home">Chào mừng đến với CourtMate</string>
     <string name="btn_find_court">Tìm đường đi tới sân</string>
+    <string name="home_find_nearby_courts">Tìm sân gần đây</string>
+    <string name="home_find_nearby_courts_description">Xem sân theo vị trí hiện tại và mở chỉ đường.</string>
+    <string name="court_finder_title">Sân gần bạn</string>
+    <string name="court_finder_back">Quay lại</string>
+    <string name="court_finder_status_loading">Đang lấy vị trí hiện tại...</string>
+    <string name="court_finder_status_gps">Đã sắp xếp theo khoảng cách GPS, từ gần đến xa.</string>
+    <string name="court_finder_status_area">Không có GPS. Đang hiển thị sân trong khu vực đã lưu: %1$s.</string>
+    <string name="court_finder_status_area_no_match">Không có sân khớp khu vực %1$s. Đang hiển thị tất cả sân; không có khoảng cách.</string>
+    <string name="court_finder_status_no_area">Không có GPS hoặc khu vực đã lưu. Đang hiển thị tất cả sân; không có khoảng cách.</string>
+    <string name="court_finder_search_hint">Tìm theo tên sân, môn thể thao hoặc địa chỉ</string>
+    <string name="court_finder_nearest_sort">Sắp xếp: gần nhất trước</string>
+    <string name="court_finder_empty">Không tìm thấy sân phù hợp.</string>
+    <string name="court_finder_distance_unavailable">Không có khoảng cách</string>
+    <string name="court_finder_distance_meters">Cách %1$d m</string>
+    <string name="court_finder_distance_km">Cách %1$s km</string>
+    <string name="court_finder_hours">Mở cửa %1$s–%2$s</string>
+    <string name="court_finder_price">Từ %1$s/giờ</string>
+    <string name="court_finder_directions">Chỉ đường</string>
+    <string name="court_finder_book">Đặt sân</string>
 
     <!-- Join Success -->
     <string name="join_success_title">Bạn đã tham gia!</string>

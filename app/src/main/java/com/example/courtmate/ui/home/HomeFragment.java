@@ -14,6 +14,7 @@ import androidx.navigation.Navigation;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.example.courtmate.R;
+import com.example.courtmate.ui.booking.CourtFinderActivity;
 import com.example.courtmate.ui.profile.NotificationsActivity;
 import com.example.courtmate.ui.profile.ProfileStore;
 import com.google.firebase.auth.FirebaseAuth;
@@ -127,6 +128,12 @@ public class HomeFragment extends Fragment {
         View cardExplore = view.findViewById(R.id.cardExplore);
         if (cardExplore != null) {
             cardExplore.setOnClickListener(v -> openPlay(v, "sport_all"));
+        }
+
+        View cardNearbyCourts = view.findViewById(R.id.cardNearbyCourts);
+        if (cardNearbyCourts != null) {
+            cardNearbyCourts.setOnClickListener(v ->
+                    startActivity(new Intent(requireContext(), CourtFinderActivity.class)));
         }
 
         View cardAiHome = view.findViewById(R.id.cardHomeAiAssistant);

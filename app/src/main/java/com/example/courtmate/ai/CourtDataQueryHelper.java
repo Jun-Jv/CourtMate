@@ -1,10 +1,12 @@
 package com.example.courtmate.ai;
 
 import android.content.Context;
+import android.location.Location;
 
 import com.example.courtmate.db.AppDatabase;
 import com.example.courtmate.model.Club;
 import com.example.courtmate.model.Match;
+import com.example.courtmate.repository.VenueRepository;
 import com.example.courtmate.ui.profile.ProfileStore;
 
 import java.text.SimpleDateFormat;
@@ -30,6 +32,14 @@ public class CourtDataQueryHelper {
     }
 
     public static QueryResult queryDatabaseForUserPrompt(Context context, String prompt) {
+        return queryDatabaseForUserPrompt(context, prompt, null);
+    }
+
+    public static QueryResult queryDatabaseForUserPrompt(
+            Context context,
+            String prompt,
+            Location currentLocation
+    ) {
         if (context == null || prompt == null) {
             return new QueryResult(new ArrayList<>(), new ArrayList<>(), new ArrayList<>(), "");
         }
@@ -77,7 +87,18 @@ public class CourtDataQueryHelper {
             }
         }
 
-        matchedFields.sort((f1, f2) -> Double.compare(f1.price, f2.price));
+        boolean areaFallbackMatched = false;
+        if (currentLocation != null) {
+            matchedFields = VenueRepository.sortFieldsByDistance(matchedFields, currentLocation);
+        } else {
+            List<AppDatabase.SanField> areaMatches =
+                    VenueRepository.filterFieldsByArea(matchedFields, userLocation);
+            if (!areaMatches.isEmpty()) {
+                matchedFields = areaMatches;
+                areaFallbackMatched = true;
+            }
+            matchedFields.sort((f1, f2) -> Double.compare(f1.price, f2.price));
+        }
 
         List<Club> matchedClubs = new ArrayList<>();
         for (Club club : Club.sampleClubs()) {
@@ -102,19 +123,37 @@ public class CourtDataQueryHelper {
         if (userLocation != null && !userLocation.trim().isEmpty()) {
             summary.append("Khu vực ưu tiên của người dùng: ").append(userLocation).append("\n");
         }
+        if (currentLocation != null) {
+            summary.append("Đã dùng vị trí GPS hiện tại; danh sách sân được sắp xếp gần đến xa.\n");
+        } else if (areaFallbackMatched) {
+            summary.append("Không có GPS; đã giới hạn sân theo khu vực trong hồ sơ.\n");
+        } else if (userLocation != null && !userLocation.trim().isEmpty()) {
+            summary.append("Không có sân khớp khu vực hồ sơ; giữ các sân khớp môn thể thao/giá.\n");
+        }
 
         if (sportType != null) {
             summary.append("Môn thể thao yêu cầu: ").append(sportType).append("\n");
         }
 
         if (!matchedFields.isEmpty()) {
-            summary.append("Danh sách sân đặt lịch thực tế khả dụng từ Room DB (Đã sắp xếp giá tăng dần):\n");
+            summary.append("Danh sách sân đặt lịch thực tế khả dụng từ Room DB (")
+                    .append(currentLocation != null
+                            ? "đã sắp xếp theo khoảng cách GPS gần đến xa"
+                            : "đã sắp xếp giá tăng dần")
+                    .append("):\n");
             for (AppDatabase.SanField f : matchedFields) {
                 summary.append("- Tên sân: ").append(f.name)
                         .append(" | Loại: ").append(f.type)
                         .append(" | Giá: ").append((int) f.price).append("đ/h")
                         .append(" | Địa chỉ: ").append(f.address)
                         .append(" | Giờ mở cửa: ").append(f.openTime).append("-").append(f.closeTime);
+                if (currentLocation != null) {
+                    Double distanceKm = VenueRepository.distanceKm(currentLocation, f);
+                    if (distanceKm != null) {
+                        summary.append(" | Cách vị trí hiện tại: ")
+                                .append(String.format(Locale.getDefault(), "%.1f km", distanceKm));
+                    }
+                }
 
                 if (lower.contains("lịch") || lower.contains("trống") || lower.contains("giờ") || lower.contains("đặt") || lower.contains("còn")) {
                     List<AppDatabase.SlotUsage> usage = db.bookingDao().getSlotUsage(f.sanId, todayDate);

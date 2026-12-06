@@ -1,0 +1,106 @@
+@startuml
+title CourtMate - Chat nhom realtime
+
+skinparam classAttributeIconSize 0
+skinparam dpi 200
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #64748B
+skinparam packageBorderColor #CBD5E1
+skinparam packageFontColor #334155
+skinparam packageFontStyle bold
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    FontColor #0F172A
+    AttributeFontColor #334155
+    MethodFontColor #1E293B
+    BackgroundColor<<model>> #E0F2FE
+    BorderColor<<model>> #0284C7
+    BackgroundColor<<repository>> #DCFCE7
+    BorderColor<<repository>> #16A34A
+    BackgroundColor<<service>> #FFEDD5
+    BorderColor<<service>> #EA580C
+    BackgroundColor<<room>> #DBEAFE
+    BorderColor<<room>> #2563EB
+}
+left to right direction
+
+package "Chat models" #EAF4FF {
+    class ChatGroup <<model>> {
+        + TYPE_CLUB: String {static}
+        + TYPE_COURT: String {static}
+        - id: String
+        - name: String
+        - type: String
+        + getId(): String
+        + getName(): String
+        + getType(): String
+        + sampleGroups(): List<ChatGroup> {static}
+    }
+
+    class ChatMessage <<model>> {
+        + senderId: String
+        + senderName: String
+        + text: String
+        + createdAt: long
+    }
+
+    class "ChatRepository.ChatRoom" as ChatRoom <<room>> {
+        + chatId: String
+        + bookingId: int
+        + sanId: int
+        + memberIds: List<Integer>
+        + lastMessage: String
+        + lastMessageTime: Date
+    }
+
+    class Club <<model>> {
+        - id: String
+        - name: String
+        - sport: String
+        + sampleClubs(): List<Club> {static}
+    }
+}
+
+package "Firestore access and membership" #EAF7EF {
+    class ChatRepository <<repository>> {
+        - COLLECTION_GROUPS: String {static}
+        - COLLECTION_MESSAGES: String {static}
+        - db: FirebaseFirestore
+        + getDb(): FirebaseFirestore {static}
+        + roomId(bookingId: int): String {static}
+        + getMessagesReference(groupId: String): CollectionReference
+        + listenForMessages(groupId: String, listener: EventListener<QuerySnapshot>): ListenerRegistration
+        + sendMessage(groupId: String, senderId: String, senderName: String, text: String): Task<Void>
+        + createRoom(bookingId: int, sanId: int, creatorUserId: int): Task<Void> {static}
+        + addMember(bookingId: int, userId: int): Task<Void> {static}
+    }
+
+    class ClubManager <<service>> {
+        + isJoined(context: Context, clubId: String): boolean {static}
+        + joinClub(context: Context, clubId: String): void {static}
+        + leaveClub(context: Context, clubId: String): void {static}
+    }
+}
+
+ChatRepository ..> ChatRoom : creates booking room
+ChatGroup ..> Club : list uses joined clubs
+ClubManager ..> Club : checks membership
+
+note bottom of ClubManager
+    ChatListFragment builds its group list from Club.sampleClubs()
+    filtered by ClubManager.isJoined(). ChatGroup.sampleGroups()
+    is not used by this current list flow.
+
+    ChatRoomActivity reads and writes Firestore directly rather than
+    calling ChatRepository.listenForMessages() or sendMessage().
+    ChatMessage maps Firestore message documents in that screen.
+
+    ChatRepository.createRoom() is used by the booking SyncWorker;
+    its booking room IDs use the booking_<id> format.
+    AI chat is a separate Room/Gemini module.
+end note
+@enduml
