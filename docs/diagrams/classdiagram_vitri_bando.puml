@@ -1,0 +1,151 @@
+@startuml
+title CourtMate - Vi tri, san gan day va chi duong
+
+skinparam classAttributeIconSize 0
+skinparam dpi 200
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #64748B
+skinparam packageBorderColor #CBD5E1
+skinparam packageFontColor #334155
+skinparam packageFontStyle bold
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    FontColor #0F172A
+    AttributeFontColor #334155
+    MethodFontColor #1E293B
+    BackgroundColor<<location>> #DCFCE7
+    BorderColor<<location>> #16A34A
+    BackgroundColor<<routing>> #DBEAFE
+    BorderColor<<routing>> #2563EB
+    BackgroundColor<<helper>> #FCE7F3
+    BorderColor<<helper>> #DB2777
+    BackgroundColor<<callback>> #FEF3C7
+    BorderColor<<callback>> #D97706
+    BackgroundColor<<repository>> #DCFCE7
+    BorderColor<<repository>> #16A34A
+    BackgroundColor<<entity>> #E0F2FE
+    BorderColor<<entity>> #0284C7
+    BackgroundColor<<database>> #F1F5F9
+    BorderColor<<database>> #64748B
+    BackgroundColor<<store>> #FFEDD5
+    BorderColor<<store>> #EA580C
+}
+left to right direction
+
+package "Nearby court data and logic" #EAF7EF {
+    class VenueRepository <<repository>> {
+        - db: AppDatabase
+        + observeAllFields(): LiveData<List<SanField>>
+        + sortFieldsByDistance(fields: List<SanField>, origin: Location): List<SanField> {static}
+        + distanceKm(origin: Location, field: SanField): Double {static}
+        + filterFieldsByArea(fields: List<SanField>, area: String): List<SanField> {static}
+        + normalizeLocationText(value: String): String {static}
+        - distanceTo(field: SanField, origin: Location): double {static}
+        - isValidCoordinate(latitude: double, longitude: double): boolean {static}
+    }
+
+    abstract class AppDatabase <<database>> {
+        + databaseWriteExecutor: ExecutorService {static}
+        + getInstance(context: Context): AppDatabase {static}
+        + fieldDao(): FieldDao
+    }
+
+    interface FieldDao <<database>> {
+        + observeAll(): LiveData<List<SanField>>
+        + getAll(): List<SanField>
+    }
+
+    class "AppDatabase.SanField" as SanField <<entity>> {
+        + sanId: int
+        + name: String
+        + type: String
+        + address: String
+        + latitude: double
+        + longitude: double
+        + price: long
+    }
+
+    class CourtDataQueryHelper <<helper>> {
+        + queryDatabaseForUserPrompt(context: Context, prompt: String): QueryResult {static}
+        + queryDatabaseForUserPrompt(context: Context, prompt: String, currentLocation: Location): QueryResult {static}
+    }
+
+    class "CourtDataQueryHelper.QueryResult" as QueryResult <<entity>> {
+        + fields: List<SanField>
+        + clubs: List<Club>
+        + matches: List<Match>
+        + contextSummary: String
+    }
+
+    class ProfileStore <<store>> {
+        + getLocation(context: Context): String {static}
+    }
+}
+
+package "Location and navigation helpers" #EAF4FF {
+    class LocationUtils <<location>> {
+        - cachedLocation: Location {static}
+        - cachedAtElapsedRealtime: long {static}
+        - CACHE_TTL_MS: long {static}
+        - MAX_LAST_LOCATION_AGE_NS: long {static}
+        + hasLocationPermission(context: Context): boolean {static}
+        + getCurrentLocation(context: Context, callback: LocationCallback): void {static}
+        + isLocationEnabled(context: Context): boolean {static}
+        - cacheLocation(location: Location): void {static}
+        - isFreshLocation(location: Location): boolean {static}
+        + calculateDistance(lat1: double, lon1: double, lat2: double, lon2: double): double {static}
+    }
+
+    interface "LocationUtils.LocationCallback" as LocationCallback <<callback>> {
+        + onLocation(location: Location): void
+    }
+
+    class RouteHelper <<routing>> {
+        - API_KEY: String {static}
+        - MAX_CACHE_ENTRIES: int {static}
+        - DISTANCE_CACHE: Map<String, String> {static}
+        - IN_FLIGHT: Map<String, List<DistanceCallback>> {static}
+        + getDistanceAsync(startLat: double, startLon: double, endLat: double, endLon: double, callback: DistanceCallback): void {static}
+        - requestDistance(cacheKey: String, startLat: double, startLon: double, endLat: double, endLon: double): void {static}
+        - isValidCoordinate(latitude: double, longitude: double): boolean {static}
+        - postResult(callback: DistanceCallback, result: String): void {static}
+    }
+
+    interface "RouteHelper.DistanceCallback" as DistanceCallback <<callback>> {
+        + onResult(distanceText: String): void
+    }
+
+    class GoogleMapsHelper <<helper>> {
+        + directionsUri(destinationLatitude: double, destinationLongitude: double): Uri {static}
+    }
+}
+
+AppDatabase ..> FieldDao
+FieldDao --> SanField
+VenueRepository --> AppDatabase : reads Room data
+VenueRepository ..> SanField
+VenueRepository ..> LocationUtils : Haversine distance
+CourtDataQueryHelper --> AppDatabase : reads court and booking data
+CourtDataQueryHelper ..> VenueRepository : GPS sorting / area fallback
+CourtDataQueryHelper ..> ProfileStore : saved-area fallback
+CourtDataQueryHelper ..> QueryResult : returns
+LocationUtils ..> LocationCallback : reports device location
+RouteHelper ..> DistanceCallback : returns road distance
+
+note bottom of GoogleMapsHelper
+    CourtFinderActivity and PathfindingActivity are omitted from this
+    Model / Repository / Service diagram, as requested.
+
+    UC02: Home opens the nearby-court screen; it gets device location,
+    observes SanField records, sorts by straight-line distance and shows
+    km/m. If GPS is unavailable, the screen filters by the profile area.
+    Directions pass the selected SanField coordinates to Google Maps.
+
+    RouteHelper is a separate GraphHopper road-distance path used by
+    match lists/details; GoogleMapsHelper only builds a directions URI.
+end note
+@enduml

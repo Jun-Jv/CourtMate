@@ -1,0 +1,416 @@
+@startuml
+title CourtMate - Dat San (Day du cac lop Model / Data / Logic)
+
+skinparam classAttributeIconSize 0
+skinparam dpi 200
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #64748B
+skinparam packageBorderColor #CBD5E1
+skinparam packageFontColor #334155
+skinparam packageFontStyle bold
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    FontColor #0F172A
+    AttributeFontColor #334155
+    MethodFontColor #1E293B
+    BackgroundColor<<repository>> #DCFCE7
+    BorderColor<<repository>> #16A34A
+    BackgroundColor<<manager>> #FFEDD5
+    BorderColor<<manager>> #EA580C
+    BackgroundColor<<service>> #DBEAFE
+    BorderColor<<service>> #2563EB
+    BackgroundColor<<entity>> #E0F2FE
+    BorderColor<<entity>> #0284C7
+    BackgroundColor<<projection>> #F1F5F9
+    BorderColor<<projection>> #64748B
+    BackgroundColor<<dto>> #EDE9FE
+    BorderColor<<dto>> #7C3AED
+    BackgroundColor<<notification>> #FFE4E6
+    BorderColor<<notification>> #E11D48
+    BackgroundColor<<dao>> #F3E8FF
+    BorderColor<<dao>> #9333EA
+    BackgroundColor<<callback>> #FEF3C7
+    BorderColor<<callback>> #D97706
+    BackgroundColor<<legacy>> #F1F5F9
+    BorderColor<<legacy>> #64748B
+    BackgroundColor<<helper>> #FCE7F3
+    BorderColor<<helper>> #DB2777
+}
+left to right direction
+
+package "Repositories and callbacks" #EAF7EF {
+    class BookingRepository <<repository>> {
+        - db: AppDatabase
+        + ensureLegacyBookingsMigratedSync(...): void
+        + createDirectCourtBooking(...): void
+        + createBooking(...): void
+        + createBookingWithSlots(...): void
+        + getBookingByAnyId(...): void
+        + getSlotIdsForBooking(...): void
+        + cancelBooking(...): void
+        - roundUpPerPersonVnd(totalAmountVnd: long, participantCount: int): long {static}
+    }
+
+    interface "BookingRepository.Callback<T>" as BookingCallbackT <<callback>> {
+        + onResult(result: T): void
+    }
+
+    interface "BookingRepository.BookingCallback" as BookingCallback <<callback>> {
+        + onSuccess(bookingId: int): void
+        + onError(errorMessage: String): void
+    }
+
+    class UserRepository <<repository>> {
+        - db: AppDatabase
+        + getOrCreateGuestIdentity(...): String {static}
+        + getOrCreateUserForSession(...): void
+        + getOrCreateLegacyGuestUserSync(): int
+        + getOrCreateUserId(...): void
+        + getUserByFirebaseUid(...): void
+    }
+
+    interface "UserRepository.Callback<T>" as UserCallback <<callback>> {
+        + onResult(result: T): void
+    }
+
+    class VenueRepository <<repository>> {
+        - db: AppDatabase
+        + getFieldById(sanId: int, callback: Callback<SanField>): void
+        + getTimeSlotsForVenue(sanId: int, callback: Callback<List<TimeSlot>>): void
+    }
+
+    interface "VenueRepository.Callback<T>" as VenueCallback <<callback>> {
+        + onResult(result: T): void
+    }
+}
+
+package "Booking models" #EAF4FF {
+    class "AppDatabase.User" as User <<entity>> {
+        + userId: int
+        + firebaseUid: String
+        + guestKey: String
+        + name: String
+        + phone: String
+        + password: String
+    }
+
+    class "AppDatabase.SanField" as SanField <<entity>> {
+        + sanId: int
+        + name: String
+        + type: String
+        + address: String
+        + latitude: double
+        + longitude: double
+        + openTime: String
+        + closeTime: String
+        + ownerName: String
+        + contact: String
+        + price: long
+        + maxPlayers: int
+        + imageUrl: String
+    }
+
+    class "AppDatabase.TimeSlot" as TimeSlot <<entity>> {
+        + slotId: int
+        + sanId: int
+        + startTime: String
+        + endTime: String
+        + price: Long
+    }
+
+    class "AppDatabase.Booking" as Booking <<entity>> {
+        + bookingId: int
+        + legacyBookingId: String
+        + userId: int
+        + sanId: Integer
+        + bookingDate: String
+        + startTime: String
+        + endTime: String
+        + venueName: String
+        + venueAddress: String
+        + courtName: String
+        + contactName: String
+        + contactPhone: String
+        + receptionPhone: String
+        + hours: int
+        + totalPrice: long
+        + pricePerPerson: long
+        + unitPriceVnd: Long
+        + status: String
+        + syncStatus: String
+        + chatRoomSyncStatus: String
+        + inviteCode: String
+        + createdAt: long
+        + cancelledAt: Long
+        + latitude: Double
+        + longitude: Double
+    }
+
+    class "AppDatabase.BookingSlot" as BookingSlot <<entity>> {
+        + bookingId: int
+        + slotId: int
+        + slotOrder: int
+    }
+
+    class "AppDatabase.BookingParticipant" as BookingParticipant <<entity>> {
+        + id: int
+        + bookingId: int
+        + userId: int
+        + status: String
+        + joinedAt: long
+        + paymentStatus: String
+        + paymentMethod: String
+        + paidAt: Long
+    }
+
+    class "AppDatabase.MigrationMarker" as MigrationMarker <<entity>> {
+        + markerKey: String
+        + migratedAt: long
+    }
+
+    class "AppDatabase.SlotUsage" as SlotUsage <<projection>> {
+        + slotId: int
+        + joined: int
+    }
+
+    class BookingRecord <<dto>> {
+        - bookingId: String
+        - venueName: String
+        - venueAddress: String
+        - receptionPhone: String
+        - dateLabel: String
+        - timeSlot: String
+        - courtName: String
+        - hours: int
+        - unitPriceVnd: long
+        - totalAmountVnd: long
+        - contactName: String
+        - contactPhone: String
+        - status: String
+        - latitude: double
+        - longitude: double
+        + setStatus(status: String): void
+    }
+
+    class BookingItem <<dto>> {
+        - id: String
+        - title: String
+        - dayNumber: String
+        - monthShort: String
+        - timeAndCourt: String
+        - status: String
+        - upcoming: boolean
+        - latitude: double
+        - longitude: double
+    }
+
+    class AppNotification <<notification>> {
+        + CATEGORY_MATCHES: String {static}
+        + CATEGORY_CLUBS: String {static}
+        + TYPE_MATCH_JOINED: int {static}
+        + TYPE_BOOKING_CONFIRMED: int {static}
+        + TYPE_CLUB_JOINED: int {static}
+        + TYPE_CANCELLED: int {static}
+        - id: String
+        - message: String
+        - category: String
+        - iconType: int
+        - timestamp: long
+        - isRead: boolean
+        + setRead(read: boolean): void
+    }
+}
+
+package "Room database and DAOs" #F3EFFF {
+    abstract class AppDatabase {
+        - INSTANCE: AppDatabase {static}
+        + databaseWriteExecutor: ExecutorService {static}
+        + getInstance(...): AppDatabase {static}
+        + userDao(): UserDao
+        + fieldDao(): FieldDao
+        + timeSlotDao(): TimeSlotDao
+        + bookingDao(): BookingDao
+        + bookingSlotDao(): BookingSlotDao
+        + participantDao(): ParticipantDao
+        + migrationMarkerDao(): MigrationMarkerDao
+    }
+
+    interface UserDao <<dao>> {
+        + insert(user: User): long
+        + getById(id: int): User
+        + getByFirebaseUid(firebaseUid: String): User
+        + getByGuestKey(guestKey: String): User
+    }
+
+    interface FieldDao <<dao>> {
+        + insertAll(fields: List<SanField>): List<Long>
+        + getAll(): List<SanField>
+        + getById(id: int): SanField
+        + getRowCount(): int
+    }
+
+    interface TimeSlotDao <<dao>> {
+        + insertAll(slots: List<TimeSlot>): void
+        + getBySan(sanId: int): List<TimeSlot>
+        + getById(id: int): TimeSlot
+    }
+
+    interface BookingDao <<dao>> {
+        + insert(booking: Booking): long
+        + getById(id: int): Booking
+        + getByIdAndUserId(id: int, userId: int): Booking
+        + getByLegacyId(legacyId: String, userId: int): Booking
+        + getByInviteCodeAndUserId(code: String, userId: int): Booking
+        + getSlotUsage(sanId: int, date: String): List<SlotUsage>
+        + getPendingSyncBookings(): List<Booking>
+        + updateSyncStatus(bookingId: int, syncStatus: String, chatStatus: String): void
+        + cancelForUser(id: int, userId: int, time: long): int
+    }
+
+    interface BookingSlotDao <<dao>> {
+        + insert(bookingSlot: BookingSlot): long
+        + getSlotIdsForBooking(bookingId: int): List<Integer>
+        + deleteForBooking(bookingId: int): void
+    }
+
+    interface ParticipantDao <<dao>> {
+        + insert(participant: BookingParticipant): long
+        + countJoined(bookingId: int): int
+        + pay(bookingId: int, userId: int, method: String, time: long): void
+        + refundAll(bookingId: int): void
+    }
+
+    interface MigrationMarkerDao <<dao>> {
+        + insert(marker: MigrationMarker): long
+        + getByKey(key: String): MigrationMarker
+    }
+}
+
+package "Stores and booking managers" #FFF4E5 {
+    class CourtBookingStore <<legacy>> {
+        - PREF_NAME: String {static}
+        - KEY_CURRENT_USER: String {static}
+        - RECORDS: List<BookingRecord> {static}
+        - activeUserKey: String {static}
+        + createAndSave(...): BookingRecord {static}
+        + findById(...): BookingRecord {static}
+        + getItemsByTab(...): List<BookingItem> {static}
+        + getAll(...): List<BookingRecord> {static}
+        + formatVnd(amount: long): String {static}
+    }
+
+    class BookingStore <<legacy>> {
+        - ITEMS: List<BookingItem> {static}
+        - initialized: boolean {static}
+        + addBooking(item: BookingItem): void {static}
+        + getByTab(upcoming: boolean): List<BookingItem> {static}
+        + getTotalCount(): int {static}
+    }
+
+    class NotificationStore <<manager>> {
+        - PREF_NAME: String {static}
+        - CHANNEL_ID: String {static}
+        + getAll(...): List<AppNotification> {static}
+        + getByCategory(...): List<AppNotification> {static}
+        + addAndNotify(...): void {static}
+        + markAsRead(...): void {static}
+        + getLocalizedMessage(...): String {static}
+        + formatRelativeTime(timestamp: long): String {static}
+    }
+
+    class RatingStore <<manager>> {
+        - PREF_NAME: String {static}
+        + getAllRatings(...): List<Float> {static}
+        + getFormattedAverageRating(...): String {static}
+        + isTargetRated(targetId: String): boolean {static}
+        + submitRatingAndFeedback(...): void {static}
+    }
+
+    class MatchReminderScheduler <<manager>> {
+        + EXTRA_BOOKING_ID: String {static}
+        + EXTRA_TITLE: String {static}
+        + EXTRA_VENUE: String {static}
+        + EXTRA_REMINDER_STAGE: String {static}
+        + EXTRA_START_MILLIS: String {static}
+        + STAGE_2_HOURS: int {static}
+        + STAGE_1_HOUR: int {static}
+        + STAGE_30_MINS: int {static}
+        + scheduleReminders(...): void {static}
+        + cancelReminders(...): void {static}
+    }
+}
+
+package "Background booking support" #E8F4FA {
+    class SyncWorker <<service>> {
+        + WORK_NAME: String {static}
+        + doWork()
+        + enqueueSyncWork(...): void {static}
+    }
+
+    class MatchReminderReceiver <<service>> {
+        - CHANNEL_ID: String {static}
+        - CHANNEL_NAME: String {static}
+        + onReceive(...): void
+        - createNotificationChannel(...): void
+    }
+}
+
+package "Booking support helpers" #FCE7F3 {
+    class SessionContactHelper <<helper>> {
+        - PREFS_NAME: String {static}
+        - KEY_USER_NAME: String {static}
+        - KEY_USER_PHONE: String {static}
+        + saveCurrentUserContact(...): void {static}
+        + getCurrentUserName(...): String {static}
+        + getCurrentUserPhone(...): String {static}
+    }
+
+    class ShareHelper <<helper>> {
+        + shareBooking(...): void {static}
+        + shareCourt(...): void {static}
+        + shareText(...): void {static}
+    }
+
+    class GoogleMapsHelper <<helper>> {
+        + directionsUri(destinationLatitude: double, destinationLongitude: double) {static}
+    }
+}
+
+BookingRepository --> AppDatabase : database
+BookingRepository ..> UserRepository : legacy user migration
+BookingRepository ..> BookingRecord : imports legacy data
+BookingRepository ..> CourtBookingStore : reads legacy records
+BookingRepository ..> NotificationStore : booking confirmation
+BookingRepository ..> SyncWorker : enqueue sync
+BookingRepository ..> BookingCallback : create result
+BookingRepository ..> BookingCallbackT : query result
+UserRepository --> AppDatabase : database
+UserRepository ..> UserCallback : callback
+VenueRepository --> AppDatabase : database
+VenueRepository ..> VenueCallback : callback
+
+CourtBookingStore ..> BookingRecord : persists
+CourtBookingStore ..> BookingItem : legacy list view
+CourtBookingStore ..> NotificationStore : joined match notice
+CourtBookingStore ..> AppNotification
+BookingStore ..> BookingItem
+NotificationStore ..> AppNotification
+RatingStore ..> NotificationStore
+RatingStore ..> AppNotification
+MatchReminderReceiver ..> MatchReminderScheduler
+MatchReminderReceiver ..> NotificationStore
+MatchReminderReceiver ..> AppNotification
+
+SanField "1" -- "0..*" TimeSlot : sanId
+User "1" -- "0..*" Booking : userId
+SanField "0..1" -- "0..*" Booking : sanId
+Booking "1" -- "0..*" BookingSlot : bookingId
+TimeSlot "1" -- "0..*" BookingSlot : slotId
+Booking "1" -- "0..*" BookingParticipant : bookingId
+User "1" -- "0..*" BookingParticipant : userId
+
+@enduml

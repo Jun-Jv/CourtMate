@@ -1,0 +1,31 @@
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram id="profile-notifications" name="Profile notifications settings">
+    <mxGraphModel dx="1350" dy="900" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1350" pageHeight="900">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Profile, notifications &amp; settings - class diagram" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=22;fontStyle=1;fontColor=#17365D" vertex="1" parent="1"><mxGeometry x="300" y="20" width="750" height="50" as="geometry"/></mxCell>
+        <mxCell id="profile" value="ProfileFragment&#xa;onViewCreated() / onResume()&#xa;bindHeader() / updateStats()&#xa;bindMenu() / applyStoredName()" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450;align=left;spacingLeft=10" vertex="1" parent="1"><mxGeometry x="60" y="130" width="260" height="130" as="geometry"/></mxCell>
+        <mxCell id="store" value="ProfileStore&#xa;save() / getFullName()&#xa;getPhone() / getLocation() / getSports()&#xa;SharedPreferences, keys per user" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2F0D9;strokeColor=#70AD47;align=left;spacingLeft=10" vertex="1" parent="1"><mxGeometry x="410" y="130" width="300" height="130" as="geometry"/></mxCell>
+        <mxCell id="edit" value="EditProfileActivity&#xa;Reads and saves profile fields&#xa;through ProfileStore" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF" vertex="1" parent="1"><mxGeometry x="60" y="340" width="260" height="85" as="geometry"/></mxCell>
+        <mxCell id="stats" value="Profile statistics&#xa;JoinedMatchRepository&#xa;ClubManager / RatingStore" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2F0D9;strokeColor=#70AD47" vertex="1" parent="1"><mxGeometry x="410" y="340" width="300" height="85" as="geometry"/></mxCell>
+        <mxCell id="notifications" value="NotificationsActivity&#xa;selectTab() / refreshList()&#xa;RecyclerView screen" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF" vertex="1" parent="1"><mxGeometry x="820" y="130" width="250" height="100" as="geometry"/></mxCell>
+        <mxCell id="adapter" value="NotificationAdapter&#xa;onBindViewHolder()&#xa;Displays item / read state" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF" vertex="1" parent="1"><mxGeometry x="820" y="300" width="250" height="90" as="geometry"/></mxCell>
+        <mxCell id="notifstore" value="NotificationStore&#xa;addAndNotify() / getByCategory()&#xa;markAsRead() / getAll()&#xa;SharedPreferences + system notification" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2F0D9;strokeColor=#70AD47;align=left;spacingLeft=10" vertex="1" parent="1"><mxGeometry x="820" y="470" width="280" height="120" as="geometry"/></mxCell>
+        <mxCell id="scheduler" value="MatchReminderScheduler&#xa;scheduleReminders() / cancelReminders()&#xa;AlarmManager: 2h, 1h, 30m before" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656" vertex="1" parent="1"><mxGeometry x="410" y="520" width="300" height="100" as="geometry"/></mxCell>
+        <mxCell id="receiver" value="MatchReminderReceiver&#xa;onReceive()&#xa;Builds device notification;&#xa;adds item to NotificationStore" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656" vertex="1" parent="1"><mxGeometry x="60" y="520" width="260" height="100" as="geometry"/></mxCell>
+        <mxCell id="settings" value="SettingsActivity&#xa;bindNotificationRows()&#xa;bindSwitchRow()&#xa;Language / appearance / notification prefs" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#DAE8FC;strokeColor=#6C8EBF;align=left;spacingLeft=10" vertex="1" parent="1"><mxGeometry x="820" y="680" width="280" height="110" as="geometry"/></mxCell>
+        <mxCell id="session" value="SessionManager&#xa;logout()&#xa;sign out identity providers;&#xa;return to LoginActivity" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F8CECC;strokeColor=#B85450" vertex="1" parent="1"><mxGeometry x="60" y="690" width="260" height="95" as="geometry"/></mxCell>
+        <mxCell id="note" value="Important current behavior: the match-reminder switch is persisted by SettingsActivity, but MatchReminderScheduler does not currently read that preference." style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12" vertex="1" parent="1"><mxGeometry x="410" y="700" width="360" height="90" as="geometry"/></mxCell>
+        <mxCell id="e1" value="reads/writes" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="profile" target="store"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" value="edits" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="edit" target="store"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="stats from" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="profile" target="stats"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="endArrow=block;html=1" edge="1" parent="1" source="notifications" target="adapter"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" value="loads by category" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="adapter" target="notifstore"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="fires alarm" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="scheduler" target="receiver"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="adds reminder" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="receiver" target="notifstore"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="stores preferences" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="settings" target="store"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" value="logout click" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="profile" target="session"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

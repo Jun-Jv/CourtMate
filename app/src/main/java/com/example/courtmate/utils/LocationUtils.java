@@ -39,14 +39,14 @@ public class LocationUtils {
             return;
         }
 
-        if (cachedLocation != null
-                && SystemClock.elapsedRealtime() - cachedAtElapsedRealtime < CACHE_TTL_MS) {
-            callback.onLocation(cachedLocation);
+        if (!hasLocationPermission(context)) {
+            callback.onLocation(null);
             return;
         }
 
-        if (!hasLocationPermission(context)) {
-            callback.onLocation(null);
+        if (cachedLocation != null
+                && SystemClock.elapsedRealtime() - cachedAtElapsedRealtime < CACHE_TTL_MS) {
+            callback.onLocation(cachedLocation);
             return;
         }
 
