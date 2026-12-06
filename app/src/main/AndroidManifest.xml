@@ -46,6 +46,10 @@
             android:exported="false" />
 
         <activity
+            android:name=".ui.booking.CourtFinderActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.play.MatchDetailActivity"
             android:exported="false" />
 

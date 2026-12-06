@@ -42,6 +42,25 @@
     <string name="btn_change_lang">English</string>
     <string name="title_home">Welcome to CourtMate</string>
     <string name="btn_find_court">Find Route to Court</string>
+    <string name="home_find_nearby_courts">Find nearby courts</string>
+    <string name="home_find_nearby_courts_description">Browse courts by your location and get directions.</string>
+    <string name="court_finder_title">Nearby courts</string>
+    <string name="court_finder_back">Go back</string>
+    <string name="court_finder_status_loading">Getting your current location...</string>
+    <string name="court_finder_status_gps">Sorted by distance from your current location, nearest first.</string>
+    <string name="court_finder_status_area">GPS unavailable. Showing courts in your saved area: %1$s.</string>
+    <string name="court_finder_status_area_no_match">No courts matched %1$s. Showing all courts; distance unavailable.</string>
+    <string name="court_finder_status_no_area">GPS unavailable and no saved area. Showing all courts; distance unavailable.</string>
+    <string name="court_finder_search_hint">Search by court, sport, or address</string>
+    <string name="court_finder_nearest_sort">Sorted: nearest first</string>
+    <string name="court_finder_empty">No courts found.</string>
+    <string name="court_finder_distance_unavailable">Distance unavailable</string>
+    <string name="court_finder_distance_meters">%1$d m away</string>
+    <string name="court_finder_distance_km">%1$s km away</string>
+    <string name="court_finder_hours">Open %1$s–%2$s</string>
+    <string name="court_finder_price">From %1$s/hour</string>
+    <string name="court_finder_directions">Directions</string>
+    <string name="court_finder_book">Book</string>
     <!--  Join Success  -->
     <string name="join_success_title">You\'re in!</string>
     <string name="join_success_view_bookings">View my bookings</string>

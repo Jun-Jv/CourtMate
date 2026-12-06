@@ -1,0 +1,184 @@
+@startuml
+title CourtMate - Tro ly AI
+
+skinparam classAttributeIconSize 0
+skinparam dpi 200
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #64748B
+skinparam packageBorderColor #CBD5E1
+skinparam packageFontColor #334155
+skinparam packageFontStyle bold
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    FontColor #0F172A
+    AttributeFontColor #334155
+    MethodFontColor #1E293B
+    BackgroundColor<<repository>> #DCFCE7
+    BorderColor<<repository>> #16A34A
+    BackgroundColor<<callback>> #FEF3C7
+    BorderColor<<callback>> #D97706
+    BackgroundColor<<service>> #DBEAFE
+    BorderColor<<service>> #2563EB
+    BackgroundColor<<helper>> #FCE7F3
+    BorderColor<<helper>> #DB2777
+    BackgroundColor<<model>> #E0F2FE
+    BorderColor<<model>> #0284C7
+    BackgroundColor<<database>> #F1F5F9
+    BorderColor<<database>> #64748B
+    BackgroundColor<<entity>> #EDE9FE
+    BorderColor<<entity>> #7C3AED
+    BackgroundColor<<dao>> #F3E8FF
+    BorderColor<<dao>> #9333EA
+}
+left to right direction
+
+package "Conversation and Room persistence" #F3EFFF {
+    class AiChatRepository <<repository>> {
+        - db: AppDatabase
+        - apiClient: GeminiApiClient
+        - gson: Gson
+        + getOrCreateActiveConversation(context: Context, callback: ConversationCallback): void
+        + observeMessages(conversationId: int): LiveData<List<AiChatMessage>>
+        + sendMessage(context: Context, conversationId: int, userText: String, callback: MessageCallback): void
+        - needsCurrentLocation(prompt: String): boolean
+        - generateResponse(context: Context, conversationId: int, safeText: String, callback: MessageCallback, currentLocation: Location): void
+    }
+
+    interface "AiChatRepository.ConversationCallback" as ConversationCallback <<callback>> {
+        + onResult(conversation: AiConversation): void
+    }
+
+    interface "AiChatRepository.MessageCallback" as MessageCallback <<callback>> {
+        + onResponseReady(): void
+        + onError(error: String): void
+    }
+
+    abstract class AppDatabase <<database>> {
+        + databaseWriteExecutor: ExecutorService {static}
+        + getInstance(context: Context): AppDatabase {static}
+        + aiConversationDao(): AiConversationDao
+        + aiChatMessageDao(): AiChatMessageDao
+    }
+
+    interface "AppDatabase.AiConversationDao" as AiConversationDao <<dao>> {
+        + insert(conversation: AiConversation): long
+        + getLatestConversationSync(): AiConversation
+        + observeAll(): LiveData<List<AiConversation>>
+        + updateLastMessage(id: int, lastMessage: String, updatedAt: long): void
+        + deleteById(id: int): void
+    }
+
+    interface "AppDatabase.AiChatMessageDao" as AiChatMessageDao <<dao>> {
+        + insert(message: AiChatMessageEntity): long
+        + observeMessages(conversationId: int): LiveData<List<AiChatMessageEntity>>
+        + getMessagesSync(conversationId: int): List<AiChatMessageEntity>
+        + deleteByConversation(conversationId: int): void
+    }
+
+    class "AppDatabase.AiConversation" as AiConversation <<entity>> {
+        + conversationId: int
+        + title: String
+        + createdAt: long
+        + updatedAt: long
+        + lastMessage: String
+    }
+
+    class "AppDatabase.AiChatMessage" as AiChatMessageEntity <<entity>> {
+        + messageId: int
+        + conversationId: int
+        + senderType: String
+        + text: String
+        + timestamp: long
+        + quickPromptsJson: String
+    }
+
+    class "model.AiChatMessage" as AiChatMessage <<model>> {
+        + SENDER_USER: String {static}
+        + SENDER_BOT: String {static}
+        + SENDER_TYPING: String {static}
+        - id: String
+        - senderType: String
+        - text: String
+        - timestamp: long
+        - quickPrompts: List<String>
+        + isUser(): boolean
+        + isTyping(): boolean
+    }
+}
+
+package "Gemini and local knowledge" #EAF4FF {
+    class GeminiApiClient <<service>> {
+        + DEFAULT_GEMINI_MODEL: String {static}
+        - client: OkHttpClient
+        - gson: Gson
+        + getApiKey(context: Context): String {static}
+        + saveApiKey(context: Context, apiKey: String): void {static}
+        + generateResponse(context: Context, systemPrompt: String, history: List<AiChatMessage>, userPrompt: String, callback: ApiCallback): void
+        - executeWithRetry(request: Request, attemptCount: int, callback: ApiCallback): void
+        - buildRequestBodyJson(systemPrompt: String, history: List<AiChatMessage>, userPrompt: String): String
+        - parseResponseJson(jsonResponse: String): String
+    }
+
+    interface "GeminiApiClient.ApiCallback" as ApiCallback <<callback>> {
+        + onSuccess(responseText: String): void
+        + onError(errorMessage: String): void
+    }
+
+    class CourtDataQueryHelper <<helper>> {
+        + queryDatabaseForUserPrompt(context: Context, prompt: String): QueryResult {static}
+        + queryDatabaseForUserPrompt(context: Context, prompt: String, currentLocation: Location): QueryResult {static}
+    }
+
+    class "CourtDataQueryHelper.QueryResult" as QueryResult <<model>> {
+        + fields: List<SanField>
+        + clubs: List<Club>
+        + matches: List<Match>
+        + contextSummary: String
+    }
+
+    class LocalKnowledgeEngine <<helper>> {
+        + queryOfflineKnowledge(prompt: String): LocalAnswer {static}
+        + formatCourtSearchResult(fields: List<SanField>, filterContext: String): String {static}
+        + getDefaultFallbackAnswer(): LocalAnswer {static}
+    }
+
+    class "LocalKnowledgeEngine.LocalAnswer" as LocalAnswer <<model>> {
+        + text: String
+        + quickPrompts: List<String>
+    }
+}
+
+AiChatRepository --> AppDatabase : stores conversation and messages
+AiChatRepository ..> GeminiApiClient : requests response
+AiChatRepository ..> CourtDataQueryHelper : prepares app context
+AiChatRepository ..> LocalKnowledgeEngine : offline fallback
+AiChatRepository ..> ConversationCallback : returns active conversation
+AiChatRepository ..> MessageCallback : completes send
+GeminiApiClient ..> ApiCallback : returns API result
+GeminiApiClient ..> AiChatMessage : sends conversation history
+CourtDataQueryHelper ..> QueryResult : returns
+LocalKnowledgeEngine ..> LocalAnswer : returns
+AppDatabase ..> AiConversationDao
+AppDatabase ..> AiChatMessageDao
+AiConversationDao --> AiConversation
+AiChatMessageDao --> AiChatMessageEntity
+AiConversation "1" -- "0..*" AiChatMessageEntity : conversationId
+
+note bottom of LocalKnowledgeEngine
+    AiChatActivity and AiChatMessageAdapter are omitted from this
+    Model / Repository / Service diagram.
+
+    CourtDataQueryHelper builds context from Room courts and sample
+    Club/Match data; it can use GPS sorting or saved profile area.
+    LocationUtils, VenueRepository, ProfileStore and SanField belong
+    to other modules and are not expanded here.
+
+    GeminiApiClient calls Gemini asynchronously and retries selected
+    network / HTTP failures. If Gemini fails, AiChatRepository stores
+    an offline answer from LocalKnowledgeEngine in Room.
+end note
+@enduml

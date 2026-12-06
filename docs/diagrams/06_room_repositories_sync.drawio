@@ -1,0 +1,37 @@
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram id="room-sync" name="Room repositories sync">
+    <mxGraphModel dx="1400" dy="950" grid="1" gridSize="10" page="1" pageScale="1" pageWidth="1400" pageHeight="950">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="title" value="Local data layer - Room, repositories &amp; background sync" style="text;html=1;strokeColor=none;fillColor=none;align=center;fontSize=22;fontStyle=1;fontColor=#17365D" vertex="1" parent="1"><mxGeometry x="270" y="20" width="860" height="50" as="geometry"/></mxCell>
+        <mxCell id="bookingrepo" value="BookingRepository&#xa;Booking CRUD / transaction&#xa;Legacy booking migration&#xa;Schedules sync work" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366" vertex="1" parent="1"><mxGeometry x="60" y="145" width="240" height="105" as="geometry"/></mxCell>
+        <mxCell id="userrepo" value="UserRepository&#xa;Firebase UID / guest identity&#xa;maps session → local userId" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366" vertex="1" parent="1"><mxGeometry x="360" y="145" width="240" height="105" as="geometry"/></mxCell>
+        <mxCell id="venuerepo" value="VenueRepository&#xa;Observe fields / get slots" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366" vertex="1" parent="1"><mxGeometry x="660" y="145" width="240" height="85" as="geometry"/></mxCell>
+        <mxCell id="joinedrepo" value="JoinedMatchRepository&#xa;Join / leave / observe local matches" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366" vertex="1" parent="1"><mxGeometry x="960" y="145" width="240" height="85" as="geometry"/></mxCell>
+        <mxCell id="ai" value="AiChatRepository&#xa;AI conversation/message persistence" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#D5E8D4;strokeColor=#82B366" vertex="1" parent="1"><mxGeometry x="60" y="315" width="240" height="85" as="geometry"/></mxCell>
+        <mxCell id="db" value="AppDatabase : RoomDatabase&#xa;Database: san_booking.db | schema v10&#xa;Singleton + migrations + write executor" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E2F0D9;strokeColor=#70AD47;fontStyle=1" vertex="1" parent="1"><mxGeometry x="510" y="315" width="350" height="100" as="geometry"/></mxCell>
+        <mxCell id="worker" value="SyncWorker : Worker&#xa;Reads pending booking rows&#xa;Creates Firestore chat room;&#xa;updates sync flags / retries" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4D6;strokeColor=#C65911" vertex="1" parent="1"><mxGeometry x="960" y="315" width="240" height="110" as="geometry"/></mxCell>
+        <mxCell id="workdb" value="WorkManager&#xa;androidx.work.workdb&#xa;Library-owned queue/state database" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FCE4D6;strokeColor=#C65911" vertex="1" parent="1"><mxGeometry x="960" y="520" width="240" height="85" as="geometry"/></mxCell>
+        <mxCell id="firestore" value="ChatRepository&#xa;Firestore chat_groups / messages&#xa;createRoom() for pending booking" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1D5E7;strokeColor=#9673A6" vertex="1" parent="1"><mxGeometry x="960" y="690" width="240" height="90" as="geometry"/></mxCell>
+        <mxCell id="user" value="User&#xa;PK userId&#xa;Firebase UID or guest key" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1"><mxGeometry x="60" y="520" width="200" height="75" as="geometry"/></mxCell>
+        <mxCell id="fields" value="SanField + TimeSlot&#xa;fields 1 ── * time_slots" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1"><mxGeometry x="310" y="520" width="210" height="75" as="geometry"/></mxCell>
+        <mxCell id="booking" value="Booking&#xa;userId → User&#xa;sanId → SanField (nullable)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1"><mxGeometry x="570" y="520" width="230" height="75" as="geometry"/></mxCell>
+        <mxCell id="relations" value="BookingParticipant&#xa;BookingSlot&#xa;JoinedMatch&#xa;MigrationMarker&#xa;AiConversation → AiChatMessage" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#F5F5F5;strokeColor=#666666" vertex="1" parent="1"><mxGeometry x="570" y="690" width="230" height="100" as="geometry"/></mxCell>
+        <mxCell id="prefs" value="Outside Room&#xa;Profile / notifications / settings use SharedPreferences&#xa;Firebase Auth + Firestore are separate services" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656" vertex="1" parent="1"><mxGeometry x="60" y="690" width="420" height="100" as="geometry"/></mxCell>
+        <mxCell id="e1" style="endArrow=block;html=1" edge="1" parent="1" source="bookingrepo" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="endArrow=block;html=1" edge="1" parent="1" source="userrepo" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="endArrow=block;html=1" edge="1" parent="1" source="venuerepo" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="endArrow=block;html=1" edge="1" parent="1" source="joinedrepo" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="endArrow=block;html=1" edge="1" parent="1" source="ai" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" value="enqueue work" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="bookingrepo" target="worker"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="schedule state" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="worker" target="workdb"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="reads/update flags" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="worker" target="db"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e9" value="create room" style="endArrow=block;html=1;fontSize=11" edge="1" parent="1" source="worker" target="firestore"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e10" style="endArrow=block;html=1" edge="1" parent="1" source="db" target="booking"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e11" style="endArrow=block;html=1" edge="1" parent="1" source="db" target="fields"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e12" style="endArrow=block;html=1" edge="1" parent="1" source="db" target="relations"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="note" value="The arrows show current implementation, not a full cloud sync design. Room and Firestore hold different data; WorkManager's database is internal to the library." style="text;html=1;strokeColor=none;fillColor=none;align=left;fontSize=12;fontColor=#555555" vertex="1" parent="1"><mxGeometry x="310" y="830" width="900" height="45" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

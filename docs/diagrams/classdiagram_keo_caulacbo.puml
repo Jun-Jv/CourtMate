@@ -1,0 +1,209 @@
+@startuml
+title CourtMate - Keo va cau lac bo
+
+skinparam classAttributeIconSize 0
+skinparam dpi 200
+skinparam linetype ortho
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #64748B
+skinparam packageBorderColor #CBD5E1
+skinparam packageFontColor #334155
+skinparam packageFontStyle bold
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    FontColor #0F172A
+    AttributeFontColor #334155
+    MethodFontColor #1E293B
+    BackgroundColor<<model>> #E0F2FE
+    BorderColor<<model>> #0284C7
+    BackgroundColor<<repository>> #DCFCE7
+    BorderColor<<repository>> #16A34A
+    BackgroundColor<<database>> #F1F5F9
+    BorderColor<<database>> #64748B
+    BackgroundColor<<entity>> #DBEAFE
+    BorderColor<<entity>> #2563EB
+    BackgroundColor<<dao>> #F3E8FF
+    BorderColor<<dao>> #9333EA
+    BackgroundColor<<service>> #FFEDD5
+    BorderColor<<service>> #EA580C
+    BackgroundColor<<callback>> #FEF3C7
+    BorderColor<<callback>> #D97706
+    BackgroundColor<<notification>> #FFE4E6
+    BorderColor<<notification>> #E11D48
+    BackgroundColor<<helper>> #FCE7F3
+    BorderColor<<helper>> #DB2777
+}
+left to right direction
+
+package "Club and match models" #EAF4FF {
+    class Club <<model>> {
+        - id: String
+        - name: String
+        - sport: String
+        - memberCount: int
+        - address: String
+        - latitude: double
+        - longitude: double
+        + sampleClubs(): List<Club> {static}
+        + getMemberCount(): int
+        + setMemberCount(memberCount: int): void
+    }
+
+    class Match <<model>> {
+        - id: String
+        - sport: String
+        - startMillis: long
+        - currentPlayers: int
+        - maxPlayers: int
+        - latitude: double
+        - longitude: double
+        - courtHourlyPriceVnd: long
+        - durationHours: int
+        - totalCourtPrice: long
+        - isJoined: boolean
+        + getMatchesForClub(club: Club): List<Match> {static}
+        + getGlobalMatches(): List<Match> {static}
+        + getTotalCourtPrice(): long
+        + syncJoinedState(joined: boolean): void
+    }
+
+    class MatchPricing <<helper>> {
+        + DEFAULT_HOURLY_COURT_PRICE_VND: long {static}
+        + DEFAULT_MATCH_DURATION_HOURS: int {static}
+        + calculateTotalCourtPrice(hourlyPriceVnd: long, durationHours: int): long {static}
+        + getShareCount(currentPlayers: int, viewerJoined: boolean): int {static}
+        + calculatePerPersonShare(totalAmountVnd: long, participantCount: int): long {static}
+    }
+}
+
+package "Club membership" #FFF4E5 {
+    class ClubManager <<service>> {
+        + isJoined(context: Context, clubId: String): boolean {static}
+        + joinClub(context: Context, clubId: String): void {static}
+        + leaveClub(context: Context, clubId: String): void {static}
+        + getAdjustedMemberCount(context: Context, club: Club): int {static}
+        + getJoinedClubsCount(context: Context): int {static}
+        + getLeftClubIds(context: Context): Set<String> {static}
+    }
+
+    class ClubChatManager <<service>> {
+        + isJoined(context: Context, clubId: String): boolean {static}
+        + joinChat(context: Context, clubId: String): void {static}
+        + leaveChat(context: Context, clubId: String): void {static}
+    }
+}
+
+package "Joined matches and Room" #F3EFFF {
+    class JoinedMatchRepository <<repository>> {
+        - db: AppDatabase
+        - userRepository: UserRepository
+        + observeAllMatches(userId: int): LiveData<List<JoinedMatch>>
+        + joinMatch(context: Context, match: Match, title: String, time: String, location: String, callback: Callback<Boolean>): void
+        + leaveMatch(context: Context, matchId: String, callback: Callback<Boolean>): void
+        + isJoined(context: Context, matchId: String, callback: Callback<Boolean>): void
+        + countJoinedMatches(context: Context, callback: Callback<Integer>): void
+        + getActiveJoinedMatchIdsForUser(context: Context, callback: Callback<Set<String>>): void
+        - ensureLegacyJoinedMatchesMigratedSync(context: Context, currentUserId: int): void
+    }
+
+    interface "JoinedMatchRepository.Callback<T>" as JoinedMatchCallback <<callback>> {
+        + onResult(result: T): void
+    }
+
+    interface "UserRepository.Callback<T>" as UserCallback <<callback>> {
+        + onResult(result: T): void
+    }
+
+    abstract class AppDatabase <<database>> {
+        - INSTANCE: AppDatabase {static}
+        + databaseWriteExecutor: ExecutorService {static}
+        + getInstance(context: Context): AppDatabase {static}
+        + joinedMatchDao(): JoinedMatchDao
+    }
+
+    interface "AppDatabase.JoinedMatchDao" as JoinedMatchDao <<dao>> {
+        + insert(match: JoinedMatch): long
+        + observeJoinedMatches(userId: int): LiveData<List<JoinedMatch>>
+        + getJoinedMatchesSync(userId: int): List<JoinedMatch>
+        + getByMatchId(userId: int, matchId: String): JoinedMatch
+        + leaveMatch(userId: int, matchId: String): int
+        + updateJoinedStatus(userId: int, matchId: String, time: long): int
+    }
+
+    class "AppDatabase.JoinedMatch" as JoinedMatch <<entity>> {
+        + id: int
+        + userId: int
+        + matchId: String
+        + title: String
+        + time: String
+        + location: String
+        + latitude: double
+        + longitude: double
+        + status: String
+        + joinedAt: long
+        + legacyId: String
+        + startMillis: long
+    }
+
+    class "AppDatabase.User" as User <<entity>> {
+        + userId: int
+        + firebaseUid: String
+        + guestKey: String
+        + name: String
+    }
+
+    class UserRepository <<repository>> {
+        - db: AppDatabase
+        + getOrCreateUserForSession(context: Context, callback: Callback<Integer>): void
+        + getOrCreateLegacyGuestUserSync(): int
+    }
+}
+
+package "Join notifications" #FCE7F3 {
+    class NotificationStore <<service>> {
+        + addAndNotify(context: Context, message: String, category: String, iconType: int): void {static}
+        + getByCategory(context: Context, category: String): List<AppNotification> {static}
+        + markAsRead(context: Context, id: String): void {static}
+    }
+
+    class AppNotification <<notification>> {
+        + CATEGORY_MATCHES: String {static}
+        + TYPE_BOOKING_CONFIRMED: int {static}
+        - id: String
+        - message: String
+        - category: String
+        - timestamp: long
+        - isRead: boolean
+    }
+}
+
+Club ..> Match : getMatchesForClub
+Match ..> MatchPricing : calculates court share
+ClubManager ..> Club : membership state
+ClubChatManager ..> Club : local chat membership
+JoinedMatchRepository --> AppDatabase : transaction / queries
+JoinedMatchRepository --> UserRepository : resolve current user
+JoinedMatchRepository ..> Match : join / leave state
+JoinedMatchRepository ..> JoinedMatchCallback : result
+AppDatabase ..> JoinedMatchDao
+JoinedMatchDao --> JoinedMatch
+User "1" -- "0..*" JoinedMatch : userId
+AppDatabase ..> User
+UserRepository --> AppDatabase
+UserRepository ..> UserCallback : result
+JoinedMatchRepository ..> NotificationStore : notify on join
+NotificationStore --> AppNotification
+
+note bottom of ClubChatManager
+    UI classes (Fragments, Activities, Adapters and ViewHolders) are
+    excluded from this data / logic class diagram.
+
+    Club.sampleClubs(), Match.getGlobalMatches() and
+    Match.getMatchesForClub() provide in-memory sample data.
+    Joined-match participation is stored in Room.
+    Club and club-chat membership flags use SharedPreferences.
+end note
+@enduml

@@ -1,0 +1,145 @@
+@startuml
+title CourtMate - Room Database schema va quan he
+
+skinparam classAttributeIconSize 0
+skinparam dpi 170
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName "Segoe UI"
+skinparam ArrowColor #475569
+skinparam class {
+    BackgroundColor #FFFFFF
+    BorderColor #475569
+    FontColor #0F172A
+    AttributeFontColor #334155
+    MethodFontColor #1E293B
+    BackgroundColor<<database>> #EDE9FE
+    BorderColor<<database>> #7C3AED
+    BackgroundColor<<identity>> #DCFCE7
+    BorderColor<<identity>> #16A34A
+    BackgroundColor<<venue>> #E0F2FE
+    BorderColor<<venue>> #0284C7
+    BackgroundColor<<booking>> #DBEAFE
+    BorderColor<<booking>> #2563EB
+    BackgroundColor<<junction>> #FFEDD5
+    BorderColor<<junction>> #EA580C
+    BackgroundColor<<history>> #FCE7F3
+    BorderColor<<history>> #DB2777
+    BackgroundColor<<meta>> #F1F5F9
+    BorderColor<<meta>> #64748B
+}
+top to bottom direction
+
+class AppDatabase <<Room v10>> {
+    - INSTANCE: AppDatabase {static}
+    + databaseWriteExecutor: ExecutorService {static}
+    + getInstance(context: Context): AppDatabase {static}
+    + userDao(): UserDao
+    + fieldDao(): FieldDao
+    + timeSlotDao(): TimeSlotDao
+    + bookingDao(): BookingDao
+    + bookingSlotDao(): BookingSlotDao
+    + participantDao(): ParticipantDao
+    + joinedMatchDao(): JoinedMatchDao
+    + migrationMarkerDao(): MigrationMarkerDao
+    + aiConversationDao(): AiConversationDao
+    + aiChatMessageDao(): AiChatMessageDao
+}
+
+class User <<identity>> {
+    + PK userId: int [auto]
+    + UQ phone: String
+    + UQ firebaseUid: String
+    + UQ guestKey: String
+}
+
+class SanField <<venue>> {
+    + PK sanId: int [auto]
+    + name: String
+    + latitude: double
+    + longitude: double
+    + price: long
+}
+
+class TimeSlot <<venue>> {
+    + PK slotId: int [auto]
+    + FK sanId: int
+    + startTime: String
+    + endTime: String
+}
+
+class Booking <<booking>> {
+    + PK bookingId: int [auto]
+    + FK userId: int
+    + FK sanId: Integer [nullable]
+    + bookingDate: String
+    + status: String
+    + UQ inviteCode: String
+    + UQ (legacyBookingId, userId)
+}
+
+class BookingSlot <<junction>> {
+    + PK, FK bookingId: int
+    + PK, FK slotId: int
+    + slotOrder: int
+    --
+    Composite PK: (bookingId, slotId)
+}
+
+class BookingParticipant <<junction>> {
+    + PK id: int [auto]
+    + FK bookingId: int
+    + FK userId: int
+    + status: String
+    + paymentStatus: String
+    --
+    UQ (bookingId, userId)
+}
+
+class JoinedMatch <<booking>> {
+    + PK id: int [auto]
+    + FK userId: int
+    + matchId: String [not FK]
+    + status: String
+    --
+    UQ (matchId, userId)
+    UQ (legacyId, userId)
+}
+
+class MigrationMarker <<meta>> {
+    + PK markerKey: String
+    + migratedAt: long
+}
+
+class AiConversation <<history>> {
+    + PK conversationId: int [auto]
+    + title: String
+    + updatedAt: long
+}
+
+class AiChatMessage <<history>> {
+    + PK messageId: int [auto]
+    + FK conversationId: int
+    + senderType: String
+    + timestamp: long
+}
+
+SanField "1" -- "0..*" TimeSlot : FK sanId\nON DELETE CASCADE
+User "1" -- "0..*" Booking : FK userId\nON DELETE CASCADE
+SanField "0..1" -- "0..*" Booking : FK sanId\nON DELETE SET NULL
+Booking "1" -- "0..*" BookingSlot : FK bookingId\nON DELETE CASCADE
+TimeSlot "1" -- "0..*" BookingSlot : FK slotId\nON DELETE CASCADE
+Booking "1" -- "0..*" BookingParticipant : FK bookingId\nON DELETE CASCADE
+User "1" -- "0..*" BookingParticipant : FK userId\nON DELETE CASCADE
+User "1" -- "0..*" JoinedMatch : FK userId\nON DELETE CASCADE
+AiConversation "1" -- "0..*" AiChatMessage : FK conversationId\nON DELETE CASCADE
+
+note bottom
+PK = primary key; FK = foreign key; UQ = unique index.
+BookingSlot bridges Booking and TimeSlot (logical many-to-many).
+BookingParticipant bridges Booking and User (logical many-to-many).
+There is no one-to-one relationship in the current Room schema.
+JoinedMatch.matchId is not a foreign key; Match is not a Room entity.
+SlotUsage is a query projection, not a table in @Database.
+end note
+@enduml
